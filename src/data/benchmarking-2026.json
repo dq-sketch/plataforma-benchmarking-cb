@@ -1,0 +1,457 @@
+{
+  "edicao": "2026",
+  "amostra": {
+    "machos": {
+      "peso_entrada": { "min": 300, "media": 379.9, "mediana": 380.2, "max": 455.2, "q1": null, "q3": null, "n": null },
+      "peso_saida": { "min": 447.4, "media": 551.2, "mediana": 550, "max": 690, "q1": null, "q3": null, "n": null },
+      "dias_cocho": { "min": 60, "media": 107.9, "mediana": 105, "max": 180, "q1": null, "q3": null, "n": null },
+      "cms": { "min": 8.4, "media": 10.4, "mediana": 10.5, "max": 13, "q1": null, "q3": null, "n": null },
+      "gmd": { "min": 1.3, "media": 1.6, "mediana": 1.6, "max": 2.2, "q1": null, "q3": null, "n": null },
+      "gmc": { "min": 0.8, "media": 1.1, "mediana": 1.1, "max": 1.5, "q1": null, "q3": null, "n": null },
+      "ca": { "min": 5.3, "media": 6.6, "mediana": 6.6, "max": 8.8, "q1": null, "q3": null, "n": null },
+      "eb": { "min": 114, "media": 147.3, "mediana": 145, "max": 197.1, "q1": null, "q3": null, "n": null },
+      "rc": { "min": 53.2, "media": 55.8, "mediana": 55.8, "max": 58.5, "q1": null, "q3": null, "n": null }
+    },
+    "femeas": {
+      "peso_entrada": { "min": 289.6, "media": 337.7, "mediana": 331.1, "max": 480, "q1": null, "q3": null, "n": null },
+      "peso_saida": { "min": 393.2, "media": 461.5, "mediana": 450, "max": 591, "q1": null, "q3": null, "n": null },
+      "dias_cocho": { "min": 43, "media": 94.2, "mediana": 90, "max": 180, "q1": null, "q3": null, "n": null },
+      "cms": { "min": 6.2, "media": 9.3, "mediana": 9, "max": 12.7, "q1": null, "q3": null, "n": null },
+      "gmd": { "min": 1, "media": 1.3, "mediana": 1.3, "max": 1.9, "q1": null, "q3": null, "n": null },
+      "gmc": { "min": 0.6, "media": 0.8, "mediana": 0.8, "max": 1, "q1": null, "q3": null, "n": null },
+      "ca": { "min": 5.6, "media": 6.8, "mediana": 6.9, "max": 8.5, "q1": null, "q3": null, "n": null },
+      "eb": { "min": 141.2, "media": 173.8, "mediana": 174, "max": 208.6, "q1": null, "q3": null, "n": null },
+      "rc": { "min": 50, "media": 52.8, "mediana": 53, "max": 55.5, "q1": null, "q3": null, "n": null }
+    },
+    "unica": {
+      "custo_nutricional": { "min": 8.5, "media": 12.5, "mediana": 12.5, "max": 16.54, "q1": null, "q3": null, "n": null },
+      "custo_operacional": { "min": 0.5, "media": 2.17, "mediana": 2, "max": 6, "q1": null, "q3": null, "n": null },
+      "diaria": { "min": 10.54, "media": 14.44, "mediana": 14.3, "max": 21, "q1": null, "q3": null, "n": null },
+      "custo_arroba": { "min": 154.69, "media": 211.65, "mediana": 215, "max": 286.21, "q1": null, "q3": null, "n": null }
+    }
+  },
+  "estados": {
+    "machos": {
+      "AC": {
+        "peso_entrada": { "valor": 390, "amostraReduzida": true },
+        "peso_saida": { "valor": 560, "amostraReduzida": true },
+        "dias_cocho": { "valor": 90, "amostraReduzida": true },
+        "gmd": { "valor": 1.8, "amostraReduzida": true },
+        "gmc": { "valor": null, "amostraReduzida": true },
+        "cms": { "valor": 12.3, "amostraReduzida": true },
+        "eb": { "valor": 158.1, "amostraReduzida": true },
+        "rc": { "valor": 54.5, "amostraReduzida": true }
+      },
+      "BA": {
+        "peso_entrada": { "valor": 358.6, "amostraReduzida": false },
+        "peso_saida": { "valor": 541.4, "amostraReduzida": false },
+        "dias_cocho": { "valor": 109.2, "amostraReduzida": false },
+        "gmd": { "valor": 1.6, "amostraReduzida": false },
+        "gmc": { "valor": 1, "amostraReduzida": false },
+        "cms": { "valor": 10, "amostraReduzida": false },
+        "eb": { "valor": 150.5, "amostraReduzida": false },
+        "rc": { "valor": 55.8, "amostraReduzida": false }
+      },
+      "ES": {
+        "peso_entrada": { "valor": 398, "amostraReduzida": false },
+        "peso_saida": { "valor": 578.2, "amostraReduzida": false },
+        "dias_cocho": { "valor": 107, "amostraReduzida": false },
+        "gmd": { "valor": 1.5, "amostraReduzida": false },
+        "gmc": { "valor": 1.1, "amostraReduzida": false },
+        "cms": { "valor": 9.4, "amostraReduzida": false },
+        "eb": { "valor": 143, "amostraReduzida": false },
+        "rc": { "valor": 54.6, "amostraReduzida": false }
+      },
+      "GO": {
+        "peso_entrada": { "valor": 359.9, "amostraReduzida": false },
+        "peso_saida": { "valor": 550.2, "amostraReduzida": false },
+        "dias_cocho": { "valor": 112, "amostraReduzida": false },
+        "gmd": { "valor": 1.6, "amostraReduzida": false },
+        "gmc": { "valor": 1, "amostraReduzida": false },
+        "cms": { "valor": 9.9, "amostraReduzida": false },
+        "eb": { "valor": 141.9, "amostraReduzida": false },
+        "rc": { "valor": 55.7, "amostraReduzida": false }
+      },
+      "MA": {
+        "peso_entrada": { "valor": 375, "amostraReduzida": false },
+        "peso_saida": { "valor": 552.8, "amostraReduzida": false },
+        "dias_cocho": { "valor": 96.6, "amostraReduzida": false },
+        "gmd": { "valor": 1.7, "amostraReduzida": false },
+        "gmc": { "valor": 1.2, "amostraReduzida": false },
+        "cms": { "valor": 10.2, "amostraReduzida": false },
+        "eb": { "valor": 148.8, "amostraReduzida": false },
+        "rc": { "valor": 55, "amostraReduzida": false }
+      },
+      "MG": {
+        "peso_entrada": { "valor": 370, "amostraReduzida": false },
+        "peso_saida": { "valor": 560.7, "amostraReduzida": false },
+        "dias_cocho": { "valor": 119, "amostraReduzida": false },
+        "gmd": { "valor": 1.5, "amostraReduzida": false },
+        "gmc": { "valor": 1, "amostraReduzida": false },
+        "cms": { "valor": 10.4, "amostraReduzida": false },
+        "eb": { "valor": 144.9, "amostraReduzida": false },
+        "rc": { "valor": 56.1, "amostraReduzida": false }
+      },
+      "MS": {
+        "peso_entrada": { "valor": 389.3, "amostraReduzida": false },
+        "peso_saida": { "valor": 574.4, "amostraReduzida": false },
+        "dias_cocho": { "valor": 102.8, "amostraReduzida": false },
+        "gmd": { "valor": 1.6, "amostraReduzida": false },
+        "gmc": { "valor": 1.2, "amostraReduzida": false },
+        "cms": { "valor": 10.6, "amostraReduzida": false },
+        "eb": { "valor": 141.1, "amostraReduzida": false },
+        "rc": { "valor": 56.1, "amostraReduzida": false }
+      },
+      "MT": {
+        "peso_entrada": { "valor": 384.7, "amostraReduzida": false },
+        "peso_saida": { "valor": 556.7, "amostraReduzida": false },
+        "dias_cocho": { "valor": 110.8, "amostraReduzida": false },
+        "gmd": { "valor": 1.6, "amostraReduzida": false },
+        "gmc": { "valor": 1.1, "amostraReduzida": false },
+        "cms": { "valor": 10.3, "amostraReduzida": false },
+        "eb": { "valor": 140.8, "amostraReduzida": false },
+        "rc": { "valor": 56.6, "amostraReduzida": false }
+      },
+      "PA": {
+        "peso_entrada": { "valor": 403.2, "amostraReduzida": false },
+        "peso_saida": { "valor": 560.1, "amostraReduzida": false },
+        "dias_cocho": { "valor": 96, "amostraReduzida": false },
+        "gmd": { "valor": 1.6, "amostraReduzida": false },
+        "gmc": { "valor": 1.2, "amostraReduzida": false },
+        "cms": { "valor": 10.7, "amostraReduzida": false },
+        "eb": { "valor": 136.9, "amostraReduzida": false },
+        "rc": { "valor": 55.8, "amostraReduzida": false }
+      },
+      "PI": {
+        "peso_entrada": { "valor": 355.1, "amostraReduzida": true },
+        "peso_saida": { "valor": 510.2, "amostraReduzida": true },
+        "dias_cocho": { "valor": 136, "amostraReduzida": true },
+        "gmd": { "valor": 1.3, "amostraReduzida": true },
+        "gmc": { "valor": 0.9, "amostraReduzida": true },
+        "cms": { "valor": 9.5, "amostraReduzida": true },
+        "eb": { "valor": 164.3, "amostraReduzida": true },
+        "rc": { "valor": 55.6, "amostraReduzida": true }
+      },
+      "PR": {
+        "peso_entrada": { "valor": 356.7, "amostraReduzida": false },
+        "peso_saida": { "valor": 562, "amostraReduzida": false },
+        "dias_cocho": { "valor": 116.2, "amostraReduzida": false },
+        "gmd": { "valor": 1.5, "amostraReduzida": false },
+        "gmc": { "valor": 1, "amostraReduzida": false },
+        "cms": { "valor": null, "amostraReduzida": false },
+        "eb": { "valor": null, "amostraReduzida": false },
+        "rc": { "valor": 55.8, "amostraReduzida": false }
+      },
+      "RJ": {
+        "peso_entrada": { "valor": 405, "amostraReduzida": true },
+        "peso_saida": { "valor": 515.7, "amostraReduzida": true },
+        "dias_cocho": { "valor": 90, "amostraReduzida": true },
+        "gmd": { "valor": 1.8, "amostraReduzida": true },
+        "gmc": { "valor": 1.1, "amostraReduzida": true },
+        "cms": { "valor": 10.6, "amostraReduzida": true },
+        "eb": { "valor": 197.1, "amostraReduzida": true },
+        "rc": { "valor": 54.8, "amostraReduzida": true }
+      },
+      "RO": {
+        "peso_entrada": { "valor": 396.1, "amostraReduzida": false },
+        "peso_saida": { "valor": 574.4, "amostraReduzida": false },
+        "dias_cocho": { "valor": 100.5, "amostraReduzida": false },
+        "gmd": { "valor": 1.7, "amostraReduzida": false },
+        "gmc": { "valor": 1.2, "amostraReduzida": false },
+        "cms": { "valor": 10.7, "amostraReduzida": false },
+        "eb": { "valor": 139.6, "amostraReduzida": false },
+        "rc": { "valor": 56.1, "amostraReduzida": false }
+      },
+      "RS": {
+        "peso_entrada": { "valor": 368.5, "amostraReduzida": false },
+        "peso_saida": { "valor": 430.3, "amostraReduzida": false },
+        "dias_cocho": { "valor": 112.5, "amostraReduzida": false },
+        "gmd": { "valor": 1.5, "amostraReduzida": false },
+        "gmc": { "valor": 0.9, "amostraReduzida": false },
+        "cms": { "valor": 10.1, "amostraReduzida": false },
+        "eb": { "valor": 174.9, "amostraReduzida": false },
+        "rc": { "valor": 54.1, "amostraReduzida": false }
+      },
+      "SC": {
+        "peso_entrada": { "valor": null, "amostraReduzida": true },
+        "peso_saida": { "valor": 482.5, "amostraReduzida": true },
+        "dias_cocho": { "valor": 140, "amostraReduzida": true },
+        "gmd": { "valor": 1.5, "amostraReduzida": true },
+        "gmc": { "valor": null, "amostraReduzida": true },
+        "cms": { "valor": 10, "amostraReduzida": true },
+        "eb": { "valor": 145, "amostraReduzida": true },
+        "rc": { "valor": 55.4, "amostraReduzida": true }
+      },
+      "SP": {
+        "peso_entrada": { "valor": 373.5, "amostraReduzida": false },
+        "peso_saida": { "valor": 552.3, "amostraReduzida": false },
+        "dias_cocho": { "valor": 107.5, "amostraReduzida": false },
+        "gmd": { "valor": 1.5, "amostraReduzida": false },
+        "gmc": { "valor": 1, "amostraReduzida": false },
+        "cms": { "valor": 10.7, "amostraReduzida": false },
+        "eb": { "valor": 158.2, "amostraReduzida": false },
+        "rc": { "valor": 55.6, "amostraReduzida": false }
+      },
+      "TO": {
+        "peso_entrada": { "valor": 418.6, "amostraReduzida": false },
+        "peso_saida": { "valor": 557, "amostraReduzida": false },
+        "dias_cocho": { "valor": 94, "amostraReduzida": false },
+        "gmd": { "valor": 1.5, "amostraReduzida": false },
+        "gmc": { "valor": 1.1, "amostraReduzida": false },
+        "cms": { "valor": 10.6, "amostraReduzida": false },
+        "eb": { "valor": 151.9, "amostraReduzida": false },
+        "rc": { "valor": 55.3, "amostraReduzida": false }
+      }
+    },
+    "femeas": {
+      "AC": {
+        "peso_entrada": { "valor": 380, "amostraReduzida": true },
+        "peso_saida": { "valor": 470, "amostraReduzida": true },
+        "dias_cocho": { "valor": 70, "amostraReduzida": true },
+        "gmd": { "valor": null, "amostraReduzida": true },
+        "gmc": { "valor": null, "amostraReduzida": true },
+        "cms": { "valor": 11.5, "amostraReduzida": true },
+        "eb": { "valor": null, "amostraReduzida": true },
+        "rc": { "valor": 51.5, "amostraReduzida": true }
+      },
+      "BA": {
+        "peso_entrada": { "valor": 323.6, "amostraReduzida": false },
+        "peso_saida": { "valor": 439.7, "amostraReduzida": false },
+        "dias_cocho": { "valor": 88.2, "amostraReduzida": false },
+        "gmd": { "valor": 1.4, "amostraReduzida": false },
+        "gmc": { "valor": 0.8, "amostraReduzida": false },
+        "cms": { "valor": 8.3, "amostraReduzida": false },
+        "eb": { "valor": 161.4, "amostraReduzida": false },
+        "rc": { "valor": 52.3, "amostraReduzida": false }
+      },
+      "ES": {
+        "peso_entrada": { "valor": 397.5, "amostraReduzida": true },
+        "peso_saida": { "valor": 411, "amostraReduzida": true },
+        "dias_cocho": { "valor": 76.5, "amostraReduzida": true },
+        "gmd": { "valor": 1.2, "amostraReduzida": true },
+        "gmc": { "valor": 0.6, "amostraReduzida": true },
+        "cms": { "valor": 8.2, "amostraReduzida": true },
+        "eb": { "valor": 194, "amostraReduzida": true },
+        "rc": { "valor": 51.1, "amostraReduzida": true }
+      },
+      "GO": {
+        "peso_entrada": { "valor": 423, "amostraReduzida": false },
+        "peso_saida": { "valor": 487.3, "amostraReduzida": false },
+        "dias_cocho": { "valor": 122.3, "amostraReduzida": false },
+        "gmd": { "valor": 1.2, "amostraReduzida": false },
+        "gmc": { "valor": 0.8, "amostraReduzida": false },
+        "cms": { "valor": null, "amostraReduzida": false },
+        "eb": { "valor": null, "amostraReduzida": false },
+        "rc": { "valor": 53.1, "amostraReduzida": false }
+      },
+      "MA": {
+        "peso_entrada": { "valor": 300, "amostraReduzida": true },
+        "peso_saida": { "valor": 431, "amostraReduzida": true },
+        "dias_cocho": { "valor": 80, "amostraReduzida": true },
+        "gmd": { "valor": 1.4, "amostraReduzida": true },
+        "gmc": { "valor": 0.9, "amostraReduzida": true },
+        "cms": { "valor": null, "amostraReduzida": true },
+        "eb": { "valor": 160, "amostraReduzida": true },
+        "rc": { "valor": 53, "amostraReduzida": true }
+      },
+      "MG": {
+        "peso_entrada": { "valor": 320.8, "amostraReduzida": false },
+        "peso_saida": { "valor": 493.9, "amostraReduzida": false },
+        "dias_cocho": { "valor": 113.7, "amostraReduzida": false },
+        "gmd": { "valor": 1.3, "amostraReduzida": false },
+        "gmc": { "valor": 0.8, "amostraReduzida": false },
+        "cms": { "valor": 9.1, "amostraReduzida": false },
+        "eb": { "valor": 176.1, "amostraReduzida": false },
+        "rc": { "valor": 52.8, "amostraReduzida": false }
+      },
+      "MS": {
+        "peso_entrada": { "valor": 379.3, "amostraReduzida": false },
+        "peso_saida": { "valor": 549.3, "amostraReduzida": false },
+        "dias_cocho": { "valor": 92.5, "amostraReduzida": false },
+        "gmd": { "valor": 1.4, "amostraReduzida": false },
+        "gmc": { "valor": 0.9, "amostraReduzida": false },
+        "cms": { "valor": 10.5, "amostraReduzida": false },
+        "eb": { "valor": 181.6, "amostraReduzida": false },
+        "rc": { "valor": 53.5, "amostraReduzida": false }
+      },
+      "MT": {
+        "peso_entrada": { "valor": 330.9, "amostraReduzida": false },
+        "peso_saida": { "valor": 430.7, "amostraReduzida": false },
+        "dias_cocho": { "valor": 97.8, "amostraReduzida": false },
+        "gmd": { "valor": 1.3, "amostraReduzida": false },
+        "gmc": { "valor": 0.8, "amostraReduzida": false },
+        "cms": { "valor": 8.3, "amostraReduzida": false },
+        "eb": { "valor": 181.3, "amostraReduzida": false },
+        "rc": { "valor": 52.9, "amostraReduzida": false }
+      },
+      "PA": {
+        "peso_entrada": { "valor": 334.3, "amostraReduzida": false },
+        "peso_saida": { "valor": 456.2, "amostraReduzida": false },
+        "dias_cocho": { "valor": 81, "amostraReduzida": false },
+        "gmd": { "valor": 1.2, "amostraReduzida": false },
+        "gmc": { "valor": 0.8, "amostraReduzida": false },
+        "cms": { "valor": 8.8, "amostraReduzida": false },
+        "eb": { "valor": 165.2, "amostraReduzida": false },
+        "rc": { "valor": 52.4, "amostraReduzida": false }
+      },
+      "PI": {
+        "peso_entrada": { "valor": 316.6, "amostraReduzida": true },
+        "peso_saida": { "valor": 447.8, "amostraReduzida": true },
+        "dias_cocho": { "valor": 93.5, "amostraReduzida": true },
+        "gmd": { "valor": 1.6, "amostraReduzida": true },
+        "gmc": { "valor": 0.9, "amostraReduzida": true },
+        "cms": { "valor": 8.8, "amostraReduzida": true },
+        "eb": { "valor": 165.5, "amostraReduzida": true },
+        "rc": { "valor": 52.6, "amostraReduzida": true }
+      },
+      "PR": {
+        "peso_entrada": { "valor": 300, "amostraReduzida": false },
+        "peso_saida": { "valor": 445, "amostraReduzida": false },
+        "dias_cocho": { "valor": 85, "amostraReduzida": false },
+        "gmd": { "valor": 1.1, "amostraReduzida": false },
+        "gmc": { "valor": 0.7, "amostraReduzida": false },
+        "cms": { "valor": null, "amostraReduzida": false },
+        "eb": { "valor": null, "amostraReduzida": false },
+        "rc": { "valor": 53.5, "amostraReduzida": false }
+      },
+      "RJ": {
+        "peso_entrada": { "valor": 347.5, "amostraReduzida": true },
+        "peso_saida": { "valor": 456.4, "amostraReduzida": true },
+        "dias_cocho": { "valor": 83.8, "amostraReduzida": true },
+        "gmd": { "valor": 1.6, "amostraReduzida": true },
+        "gmc": { "valor": 0.9, "amostraReduzida": true },
+        "cms": { "valor": 10.1, "amostraReduzida": true },
+        "eb": { "valor": 154.2, "amostraReduzida": true },
+        "rc": { "valor": 52.2, "amostraReduzida": true }
+      },
+      "RO": {
+        "peso_entrada": { "valor": 323.3, "amostraReduzida": false },
+        "peso_saida": { "valor": 453.1, "amostraReduzida": false },
+        "dias_cocho": { "valor": 105, "amostraReduzida": false },
+        "gmd": { "valor": 1.4, "amostraReduzida": false },
+        "gmc": { "valor": 0.8, "amostraReduzida": false },
+        "cms": { "valor": 9.5, "amostraReduzida": false },
+        "eb": { "valor": 170.8, "amostraReduzida": false },
+        "rc": { "valor": 53.3, "amostraReduzida": false }
+      },
+      "RS": {
+        "peso_entrada": { "valor": 365.6, "amostraReduzida": true },
+        "peso_saida": { "valor": 480.4, "amostraReduzida": true },
+        "dias_cocho": { "valor": 89, "amostraReduzida": true },
+        "gmd": { "valor": 1.4, "amostraReduzida": true },
+        "gmc": { "valor": 0.8, "amostraReduzida": true },
+        "cms": { "valor": 11.2, "amostraReduzida": true },
+        "eb": { "valor": 192.3, "amostraReduzida": true },
+        "rc": { "valor": 52.6, "amostraReduzida": true }
+      },
+      "SC": {
+        "peso_entrada": { "valor": 300, "amostraReduzida": true },
+        "peso_saida": { "valor": 480, "amostraReduzida": true },
+        "dias_cocho": { "valor": 120, "amostraReduzida": true },
+        "gmd": { "valor": 1.3, "amostraReduzida": true },
+        "gmc": { "valor": null, "amostraReduzida": true },
+        "cms": { "valor": null, "amostraReduzida": true },
+        "eb": { "valor": null, "amostraReduzida": true },
+        "rc": { "valor": 53, "amostraReduzida": true }
+      },
+      "SP": {
+        "peso_entrada": { "valor": 331.2, "amostraReduzida": false },
+        "peso_saida": { "valor": 475, "amostraReduzida": false },
+        "dias_cocho": { "valor": 81.7, "amostraReduzida": false },
+        "gmd": { "valor": 1.2, "amostraReduzida": false },
+        "gmc": { "valor": null, "amostraReduzida": false },
+        "cms": { "valor": 9.5, "amostraReduzida": false },
+        "eb": { "valor": 162.5, "amostraReduzida": false },
+        "rc": { "valor": 52.3, "amostraReduzida": false }
+      },
+      "TO": {
+        "peso_entrada": { "valor": 325.7, "amostraReduzida": false },
+        "peso_saida": { "valor": 446.4, "amostraReduzida": false },
+        "dias_cocho": { "valor": 97.5, "amostraReduzida": false },
+        "gmd": { "valor": 1.4, "amostraReduzida": false },
+        "gmc": { "valor": 0.9, "amostraReduzida": false },
+        "cms": { "valor": 12.1, "amostraReduzida": false },
+        "eb": { "valor": null, "amostraReduzida": false },
+        "rc": { "valor": 54, "amostraReduzida": false }
+      }
+    },
+    "custos": {
+      "MA": {
+        "custo_nutricional": { "valor": 13.27, "amostraReduzida": false },
+        "custo_operacional": { "valor": 2.69, "amostraReduzida": false },
+        "diaria": { "valor": 15.96, "amostraReduzida": false }
+      },
+      "ES": {
+        "custo_nutricional": { "valor": 13.5, "amostraReduzida": true },
+        "custo_operacional": { "valor": 2, "amostraReduzida": true },
+        "diaria": { "valor": 15.5, "amostraReduzida": true }
+      },
+      "MS": {
+        "custo_nutricional": { "valor": 12.83, "amostraReduzida": false },
+        "custo_operacional": { "valor": 2.6, "amostraReduzida": false },
+        "diaria": { "valor": 15.43, "amostraReduzida": false }
+      },
+      "RS": {
+        "custo_nutricional": { "valor": 12.9, "amostraReduzida": false },
+        "custo_operacional": { "valor": 2.16, "amostraReduzida": false },
+        "diaria": { "valor": 15.06, "amostraReduzida": false }
+      },
+      "GO": {
+        "custo_nutricional": { "valor": 12.21, "amostraReduzida": false },
+        "custo_operacional": { "valor": 2.83, "amostraReduzida": false },
+        "diaria": { "valor": 15.04, "amostraReduzida": false }
+      },
+      "SP": {
+        "custo_nutricional": { "valor": 12.63, "amostraReduzida": false },
+        "custo_operacional": { "valor": 2.17, "amostraReduzida": false },
+        "diaria": { "valor": 14.8, "amostraReduzida": false }
+      },
+      "PR": {
+        "custo_nutricional": { "valor": 13.08, "amostraReduzida": false },
+        "custo_operacional": { "valor": 1.7, "amostraReduzida": false },
+        "diaria": { "valor": 14.78, "amostraReduzida": false }
+      },
+      "MG": {
+        "custo_nutricional": { "valor": 12.56, "amostraReduzida": false },
+        "custo_operacional": { "valor": 2.2, "amostraReduzida": false },
+        "diaria": { "valor": 14.76, "amostraReduzida": false }
+      },
+      "RO": {
+        "custo_nutricional": { "valor": 12.35, "amostraReduzida": false },
+        "custo_operacional": { "valor": 2.35, "amostraReduzida": false },
+        "diaria": { "valor": 14.7, "amostraReduzida": false }
+      },
+      "BA": {
+        "custo_nutricional": { "valor": 12.97, "amostraReduzida": false },
+        "custo_operacional": { "valor": 1.68, "amostraReduzida": false },
+        "diaria": { "valor": 14.65, "amostraReduzida": false }
+      },
+      "AC": {
+        "custo_nutricional": { "valor": 12.65, "amostraReduzida": true },
+        "custo_operacional": { "valor": 2, "amostraReduzida": true },
+        "diaria": { "valor": 14.65, "amostraReduzida": true }
+      },
+      "TO": {
+        "custo_nutricional": { "valor": 12.38, "amostraReduzida": true },
+        "custo_operacional": { "valor": 1.75, "amostraReduzida": true },
+        "diaria": { "valor": 14.13, "amostraReduzida": true }
+      },
+      "PA": {
+        "custo_nutricional": { "valor": 12.01, "amostraReduzida": false },
+        "custo_operacional": { "valor": 1.86, "amostraReduzida": false },
+        "diaria": { "valor": 13.87, "amostraReduzida": false }
+      },
+      "MT": {
+        "custo_nutricional": { "valor": 10.72, "amostraReduzida": false },
+        "custo_operacional": { "valor": 2.29, "amostraReduzida": false },
+        "diaria": { "valor": 13.01, "amostraReduzida": false }
+      }
+    }
+  },
+  "mediaGeralEstados": {
+    "machos": { "peso_entrada": 379.9, "peso_saida": 551.2, "dias_cocho": 107.9, "gmd": 1.6, "gmc": 1.1, "cms": 10.4, "eb": 147.3, "rc": 55.8 },
+    "femeas": { "peso_entrada": 337.7, "peso_saida": 461.5, "dias_cocho": 94.2, "gmd": 1.3, "gmc": 0.8, "cms": 9.3, "eb": 173.8, "rc": 52.8 },
+    "custos": { "custo_nutricional": 12.5, "custo_operacional": 2.17, "diaria": 14.67 }
+  },
+  "depreciacao": { "inclui": 2.35, "naoInclui": 1.82 }
+}

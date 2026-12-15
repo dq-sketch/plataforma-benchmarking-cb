@@ -84,6 +84,10 @@ describe('indicadores', () => {
     );
   });
 
+  it('a ajuda da conversão alimentar não afirma critério que o relatório não traz', () => {
+    expect(indicadorPorId('ca').ajuda).not.toContain('Menor é melhor');
+  });
+
   it('nenhum texto contém "GCM"', () => {
     const textos = INDICADORES.flatMap((i) => [i.id, i.nome, i.unidade, i.ajuda, i.nota ?? '']);
     for (const t of textos) expect(t).not.toMatch(/GCM/i);

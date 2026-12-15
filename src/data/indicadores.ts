@@ -80,7 +80,7 @@ export const INDICADORES: Indicador[] = [
     casas: 1,
     direcao: 'menor',
     grupo: 'zootecnico',
-    ajuda: 'Quilos de matéria seca consumidos para cada quilo de peso vivo ganho. Menor é melhor.',
+    ajuda: 'Quilos de matéria seca consumidos para cada quilo de peso vivo ganho.',
     nota: null,
   },
   {

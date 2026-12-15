@@ -33,7 +33,7 @@
 
 ---
 
-### Tarefa 1: Esqueleto do projeto, testes e verificação do `dist/`
+### Task 1: Esqueleto do projeto, testes e verificação do `dist/`
 
 **Files:**
 - Create: `package.json`, `vite.config.ts`, `tsconfig.json`, `index.html`, `.gitignore`, `src/main.tsx`, `src/App.tsx`, `tests/setup.ts`, `tests/fumaca.test.tsx`, `scripts/verificar-dist.mjs`
@@ -50,7 +50,7 @@
 
 ---
 
-### Tarefa 2: Tipos e metadados dos indicadores
+### Task 2: Tipos e metadados dos indicadores
 
 **Files:**
 - Create: `src/data/tipos.ts`, `src/data/indicadores.ts`, `tests/indicadores.test.ts`
@@ -70,7 +70,7 @@ peso_entrada "Peso de entrada" · kg · 1 · neutro — peso_saida "Peso de saí
 
 ---
 
-### Tarefa 3: Dados de referência e conferência automática
+### Task 3: Dados de referência e conferência automática
 
 **Files:**
 - Create: `src/data/benchmarking-2026.json`, `src/data/base.ts`, `scripts/conferir-dados.ts`, `tests/dados.test.ts`, `tests/conferir-dados.test.ts`
@@ -92,7 +92,7 @@ Conteúdo do JSON (transcrever do relatório; nada além disso): estatísticas `
 
 ---
 
-### Tarefa 4: Leitura e validação dos números digitados
+### Task 4: Leitura e validação dos números digitados
 
 **Files:**
 - Create: `src/lib/numero.ts`, `src/lib/validacao.ts`, `tests/numero.test.ts`, `tests/validacao.test.ts`
@@ -111,7 +111,7 @@ Regras: apara espaços; um só separador (`,` ou `.`) é decimal; com os dois, o
 
 ---
 
-### Tarefa 5: Comparação com a amostra
+### Task 5: Comparação com a amostra
 
 **Files:**
 - Create: `src/lib/comparacao.ts`, `tests/comparacao.test.ts`
@@ -130,7 +130,7 @@ Regras: `relacionar` aplica a tolerância `[ref − 0,5u, ref + 0,5u)` sem erro 
 
 ---
 
-### Tarefa 6: Barras da comparação entre estados
+### Task 6: Barras da comparação entre estados
 
 **Files:**
 - Create: `src/lib/estados.ts`, `tests/estados.test.ts`
@@ -149,7 +149,7 @@ Regras: ordem pelo valor, "melhor no topo" (`maior`: decrescente; `menor`: cresc
 
 ---
 
-### Tarefa 7: Estado do formulário e persistência
+### Task 7: Estado do formulário e persistência
 
 **Files:**
 - Create: `src/state/formulario.ts`, `tests/formulario.test.ts`
@@ -168,7 +168,7 @@ Regras: `irParaEtapa(≥ 2)` só com ao menos uma categoria; `irParaEtapa(≥ 3)
 
 ---
 
-### Tarefa 8: Fundação visual (tokens, fontes, logos, cabeçalho e etapas)
+### Task 8: Fundação visual (tokens, fontes, logos, cabeçalho e etapas)
 
 **Files:**
 - Create: `src/index.css`, `src/lib/contraste.ts`, `src/components/Cabecalho.tsx`, `src/components/Etapas.tsx`, `src/assets/` (logos), `scripts/capturas.mjs`, `tests/contraste.test.ts`, `tests/etapas.test.tsx`
@@ -188,7 +188,7 @@ Regras: `irParaEtapa(≥ 2)` só com ao menos uma categoria; `irParaEtapa(≥ 3)
 
 ---
 
-### Tarefa 9: Etapas 1 e 2 (categorias e preenchimento)
+### Task 9: Etapas 1 e 2 (categorias e preenchimento)
 
 **Files:**
 - Create: `src/components/Passo1Categorias.tsx`, `src/components/Passo2Indicadores.tsx`, `src/components/Campo.tsx`, `tests/passo1.test.tsx`, `tests/campo.test.tsx`, `tests/passo2.test.tsx`
@@ -208,7 +208,7 @@ Comportamento: etapa 1 tem três opções "Machos", "Fêmeas", "Ambas" (Ambas ma
 
 ---
 
-### Tarefa 10: Etapa 3 (resultados em cartões)
+### Task 10: Etapa 3 (resultados em cartões)
 
 **Files:**
 - Create: `src/lib/formato.ts`, `src/components/Selo.tsx`, `src/components/NotaDepreciacao.tsx`, `src/components/Passo3Resumo.tsx`, `tests/formato.test.ts`, `tests/passo3.test.tsx`
@@ -228,7 +228,7 @@ Comportamento: cartões agrupados em "Machos", "Fêmeas", "Custos da operação"
 
 ---
 
-### Tarefa 11: Ponto de parada — prévia privada para o cliente
+### Task 11: Ponto de parada — prévia privada para o cliente
 
 **Files:**
 - Nenhum arquivo de código novo.
@@ -239,7 +239,7 @@ Comportamento: cartões agrupados em "Machos", "Fêmeas", "Custos da operação"
 
 ---
 
-### Tarefa 12: Régua e etapa 4 (comparação com a amostra)
+### Task 12: Régua e etapa 4 (comparação com a amostra)
 
 **Files:**
 - Create: `src/lib/regua.ts`, `src/components/Regua.tsx`, `src/components/Passo4Amostra.tsx`, `tests/regua.test.ts`, `tests/regua-componente.test.tsx`, `tests/passo4.test.tsx`
@@ -260,7 +260,7 @@ Regras: domínio = `[min, max]`; se o valor sair, o domínio se estende até o v
 
 ---
 
-### Tarefa 13: Etapa 5 (comparação entre estados)
+### Task 13: Etapa 5 (comparação entre estados)
 
 **Files:**
 - Create: `src/components/BarrasEstados.tsx`, `src/components/Passo5Estados.tsx`, `tests/barras-estados.test.tsx`, `tests/passo5.test.tsx`
@@ -280,7 +280,7 @@ Comportamento: seletor de grupo (abas "Machos"/"Fêmeas" conforme marcado, mais 
 
 ---
 
-### Tarefa 14: Entrega para a TI e verificação final
+### Task 14: Entrega para a TI e verificação final
 
 **Files:**
 - Create: `GUIA-TI.md`, `README.md`

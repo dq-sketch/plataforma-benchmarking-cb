@@ -1,1 +1,66 @@
 @import "tailwindcss";
+
+/*
+ * Único lugar do projeto onde ficam valores visuais (cores, fontes, raios).
+ * Os arquivos .tsx só usam as classes abaixo (bg-fundo, text-texto, border-linha, font-titulo...).
+ *
+ * Cores: os valores em hexadecimal ficam em `--cor-*` (é isto que tests/contraste.test.ts lê).
+ * O Tailwind v4 só cria classes de cor a partir de `--color-*`, por isso cada `--cor-x`
+ * tem um apelido `--color-x` logo abaixo (bg-x, text-x, border-x...).
+ */
+@theme static {
+  /* fundos escuros do site */
+  --cor-fundo: #09171B;
+  --cor-fundo-2: #1A2D33;
+  --cor-fundo-3: #14272C;
+  /* áreas de gráfico e cartões em fundo claro (creme) */
+  --cor-grafico: #FEF9EF;
+  /* texto: creme sobre fundo escuro; escuro sobre creme/dourado */
+  --cor-texto: #FEF9EF;
+  --cor-texto-escuro: #09171B;
+  /* dourado, bege e cobre. Nunca usar como texto sobre fundo claro. */
+  --cor-dourado: #DBBD8D;
+  --cor-bege: #B39975;
+  --cor-cobre: #BC7E36; /* "Você" (marcador do produtor) */
+  --cor-verde: #1F4937; /* favorável */
+  --cor-linha: var(--cor-dourado); /* linhas finas douradas */
+}
+
+@theme inline {
+  --color-fundo: var(--cor-fundo);
+  --color-fundo-2: var(--cor-fundo-2);
+  --color-fundo-3: var(--cor-fundo-3);
+  --color-grafico: var(--cor-grafico);
+  --color-texto: var(--cor-texto);
+  --color-texto-escuro: var(--cor-texto-escuro);
+  --color-dourado: var(--cor-dourado);
+  --color-bege: var(--cor-bege);
+  --color-cobre: var(--cor-cobre);
+  --color-verde: var(--cor-verde);
+  --color-linha: var(--cor-linha);
+}
+
+@theme {
+  /* Anton (títulos); Barlow empacotada. Bahnschrift só como primeira opção (não empacotada). */
+  --font-titulo: 'Anton', Impact, sans-serif;
+  --font-sans: Bahnschrift, 'Barlow', sans-serif;
+  --radius-chip: 0.5rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2 {
+    font-family: var(--font-titulo);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--cor-dourado);
+    outline-offset: 2px;
+  }
+}

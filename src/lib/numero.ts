@@ -20,3 +20,10 @@ export function lerNumero(texto: string): number | null {
   const n = Number(normal);
   return Number.isFinite(n) ? n : null;
 }
+
+const FORMATO = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 6, useGrouping: false });
+
+/** Número em português: vírgula decimal, sem separador de milhar (ex.: 1234,5). */
+export function formatarNumero(n: number): string {
+  return FORMATO.format(n);
+}

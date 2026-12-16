@@ -1,5 +1,6 @@
 // Tira capturas de tela de dist/ em 360, 768 e 1280 px (pasta capturas/, ignorada no git).
-// Falha (código 1) se houver rolagem horizontal em qualquer largura.
+// Cada cena grava um arquivo por largura; as cenas com `armazenado` pré-enchem o sessionStorage antes de abrir a página.
+// Falha (código 1) se houver rolagem horizontal ou alvo de toque menor que 44 px em qualquer largura.
 // Uso: npm run build && node scripts/capturas.mjs
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -12,6 +13,42 @@ const { chromium } = require('playwright');
 
 const LARGURAS = [360, 768, 1280];
 const PASTA = resolve('capturas');
+const CHAVE = 'confina-benchmarking-2026';
+const ALVO_MINIMO = 44;
+
+const sem = { machos: {}, femeas: {}, custos: {} };
+const CENAS = [
+  { nome: 'app', armazenado: null },
+  {
+    nome: 'passo1',
+    armazenado: { etapa: 1, categorias: { machos: true, femeas: true }, uf: 'MT', depreciacao: null, valores: sem },
+  },
+  {
+    // Um valor com aviso de faixa (gmd 2,5), um inválido (gmc abc) e vários válidos, nas duas categorias.
+    nome: 'passo2',
+    armazenado: {
+      etapa: 2,
+      categorias: { machos: true, femeas: true },
+      uf: 'MT',
+      depreciacao: 'nao',
+      valores: {
+        machos: { peso_entrada: '380', peso_saida: '545,5', gmd: '2,5', gmc: 'abc', rc: '58.5' },
+        femeas: { gmd: '1,4' },
+        custos: { diaria: '14,44', custo_arroba: '1.250' },
+      },
+    },
+  },
+  {
+    nome: 'passo2-femeas',
+    armazenado: {
+      etapa: 2,
+      categorias: { machos: false, femeas: true },
+      uf: null,
+      depreciacao: null,
+      valores: sem,
+    },
+  },
+];
 
 if (!existsSync(resolve('dist', 'index.html'))) {
   console.error('dist/index.html não encontrado. Rode "npm run build" antes.');
@@ -72,22 +109,48 @@ try {
   await esperarServidor(url, servidor);
   mkdirSync(PASTA, { recursive: true });
   navegador = await chromium.launch();
-  for (const largura of LARGURAS) {
-    const pagina = await navegador.newPage({ viewport: { width: largura, height: 800 }, deviceScaleFactor: 1 });
-    await pagina.goto(url, { waitUntil: 'networkidle' });
-    await pagina.evaluate(() => document.fonts.ready);
-    const { scrollWidth, innerWidth } = await pagina.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-    }));
-    const arquivo = resolve(PASTA, `app-${largura}.png`);
-    await pagina.screenshot({ path: arquivo, fullPage: true });
-    console.log(`${largura}px: ${arquivo}`);
-    if (scrollWidth > innerWidth) {
-      estourou = true;
-      console.error(`ERRO: rolagem horizontal em ${largura}px (scrollWidth ${scrollWidth} > ${innerWidth})`);
+  for (const cena of CENAS) {
+    for (const largura of LARGURAS) {
+      const pagina = await navegador.newPage({ viewport: { width: largura, height: 800 }, deviceScaleFactor: 1 });
+      if (cena.armazenado) {
+        await pagina.addInitScript(
+          ([chave, texto]) => window.sessionStorage.setItem(chave, texto),
+          [CHAVE, JSON.stringify(cena.armazenado)],
+        );
+      }
+      await pagina.goto(url, { waitUntil: 'networkidle' });
+      await pagina.evaluate(() => document.fonts.ready);
+      const { scrollWidth, innerWidth } = await pagina.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      const pequenos = await pagina.evaluate((minimo) => {
+        const alvos = document.querySelectorAll(
+          'button, select, input:not([type="radio"]), label:has(input[type="radio"])',
+        );
+        const lista = [];
+        for (const el of alvos) {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          if (r.width < minimo || r.height < minimo) {
+            lista.push(`${el.tagName.toLowerCase()} "${(el.textContent || el.id).trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
+          }
+        }
+        return lista;
+      }, ALVO_MINIMO);
+      const arquivo = resolve(PASTA, `${cena.nome}-${largura}.png`);
+      await pagina.screenshot({ path: arquivo, fullPage: true });
+      console.log(`${cena.nome} ${largura}px: ${arquivo}`);
+      if (scrollWidth > innerWidth) {
+        estourou = true;
+        console.error(`ERRO: rolagem horizontal em ${cena.nome} ${largura}px (scrollWidth ${scrollWidth} > ${innerWidth})`);
+      }
+      for (const p of pequenos) {
+        estourou = true;
+        console.error(`ERRO: alvo de toque menor que ${ALVO_MINIMO}px em ${cena.nome} ${largura}px: ${p}`);
+      }
+      await pagina.close();
     }
-    await pagina.close();
   }
 } catch (e) {
   console.error(e);

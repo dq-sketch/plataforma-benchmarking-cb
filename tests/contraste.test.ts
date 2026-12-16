@@ -58,6 +58,8 @@ describe('contraste das cores do tema (src/index.css)', () => {
     ['bege (texto de apoio) sobre fundo escuro 2', 'bege', 'fundo-2'],
     ['texto escuro sobre creme', 'texto-escuro', 'grafico'],
     ['verde sobre creme', 'verde', 'grafico'],
+    ['texto creme sobre verde (opção marcada, botão)', 'texto', 'verde'],
+    ['texto de erro sobre creme', 'erro', 'grafico'],
     ['texto escuro sobre dourado (etapa atual)', 'texto-escuro', 'dourado'],
   ];
   it.each(textoSobreFundo)('%s >= 4,5', (_rotulo, texto, fundo) => {
@@ -70,6 +72,8 @@ describe('contraste das cores do tema (src/index.css)', () => {
     ['anel de foco dourado sobre fundo escuro', 'dourado', 'fundo'],
     ['anel de foco dourado sobre fundo escuro 2', 'dourado', 'fundo-2'],
     ['anel de foco das áreas claras sobre creme', 'foco-claro', 'grafico'],
+    ['borda de campo (fundo-2) sobre creme', 'fundo-2', 'grafico'],
+    ['borda de erro sobre creme', 'erro', 'grafico'],
   ];
   it.each(graficos)('%s >= 3', (_rotulo, a, b) => {
     expect(razaoContraste(cor(a), cor(b))).toBeGreaterThanOrEqual(3);

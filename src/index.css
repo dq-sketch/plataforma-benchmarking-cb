@@ -23,6 +23,7 @@
   --cor-bege: #B39975;
   --cor-cobre: #BC7E36; /* "Você" (marcador do produtor) */
   --cor-verde: #1F4937; /* favorável */
+  --cor-erro: #8B1E14; /* texto e borda de erro sobre creme (sempre acompanhado de texto) */
   --cor-linha: var(--cor-dourado); /* linhas finas douradas */
   --cor-foco-claro: var(--cor-texto-escuro); /* anel de foco em áreas claras (o dourado some no creme) */
 }
@@ -38,6 +39,7 @@
   --color-bege: var(--cor-bege);
   --color-cobre: var(--cor-cobre);
   --color-verde: var(--cor-verde);
+  --color-erro: var(--cor-erro);
   --color-linha: var(--cor-linha);
   --color-foco-claro: var(--cor-foco-claro);
 }

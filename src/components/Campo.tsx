@@ -1,0 +1,70 @@
+import { useId } from 'react';
+import type { Estatistica, Indicador } from '../data/tipos';
+import { formatarNumero } from '../lib/numero';
+import { validarEntrada } from '../lib/validacao';
+import { BORDA_CAMPO, BORDA_ERRO, CAMPO_CLARO } from './estilos';
+
+type Props = {
+  indicador: Indicador;
+  // Só serve para o aviso de "fora do que foi observado"; os números da amostra não aparecem aqui.
+  estatistica: Estatistica | null;
+  valor: string;
+  aoMudar: (texto: string) => void;
+};
+
+export default function Campo({ indicador, estatistica, valor, aoMudar }: Props) {
+  const id = useId();
+  const idAjuda = `${id}-ajuda`;
+  const idEco = `${id}-eco`;
+  const idMensagem = `${id}-mensagem`;
+  const resultado = validarEntrada(valor, indicador, estatistica);
+
+  const invalido = resultado.estado === 'invalido';
+  const aviso = resultado.estado === 'ok' ? resultado.aviso : null;
+  const eco = resultado.estado === 'ok' ? `Entendi: ${formatarNumero(resultado.valor)}` : null;
+
+  const descricao = [idAjuda, eco ? idEco : null, invalido || aviso ? idMensagem : null]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <div className="flex h-full flex-col">
+      <label htmlFor={id} className="block text-base font-bold">
+        {indicador.nome} <span className="font-medium">({indicador.unidade})</span>
+      </label>
+      <p id={idAjuda} className="mt-1 text-sm">
+        {indicador.ajuda}
+      </p>
+      {/* Em colunas, o campo desce até o fim do bloco: os campos da mesma linha ficam alinhados. */}
+      <div className="mt-auto pt-2">
+        <input
+          id={id}
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          enterKeyHint="next"
+          value={valor}
+          onChange={(e) => aoMudar(e.target.value)}
+          aria-invalid={invalido ? 'true' : undefined}
+          aria-describedby={descricao}
+          className={`${CAMPO_CLARO} ${invalido ? BORDA_ERRO : BORDA_CAMPO}`}
+        />
+        {eco && (
+          <p id={idEco} className="mt-1 text-sm">
+            {eco}
+          </p>
+        )}
+        {invalido && (
+          <p id={idMensagem} role="alert" className="mt-1 text-sm font-bold text-erro">
+            {resultado.motivo}
+          </p>
+        )}
+        {aviso && (
+          <p id={idMensagem} role="status" className="mt-1 border-l-4 border-cobre pl-2 text-sm font-medium">
+            {aviso}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}

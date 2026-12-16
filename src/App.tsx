@@ -1,20 +1,62 @@
-import { useState } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 import Cabecalho from './components/Cabecalho';
-import Etapas, { type Etapa } from './components/Etapas';
+import ComecarDeNovo from './components/ComecarDeNovo';
+import EmConstrucao from './components/EmConstrucao';
+import Etapas from './components/Etapas';
+import Passo1Categorias from './components/Passo1Categorias';
+import Passo2Indicadores from './components/Passo2Indicadores';
+import { etapaMaximaDe } from './lib/etapaMaxima';
+import { ESTADO_INICIAL, carregarEstado, reduzir, salvarEstado } from './state/formulario';
+
+// Em modo privado ou com o armazenamento bloqueado, até ler `window.sessionStorage` pode lançar erro.
+function armazenamento(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
 
 export default function App() {
-  // Provisório: a Tarefa 9 liga o estado real das etapas.
-  const [etapa, setEtapa] = useState<Etapa>(1);
-  const etapaMaxima: Etapa = 1;
+  const [estado, despachar] = useReducer(reduzir, undefined, () => {
+    const storage = armazenamento();
+    return storage ? carregarEstado(storage) : ESTADO_INICIAL;
+  });
+
+  useEffect(() => {
+    const storage = armazenamento();
+    if (storage) salvarEstado(storage, estado);
+  }, [estado]);
+
+  // Ao trocar de etapa, leva o foco ao título dela (o botão que o usuário apertou deixa de existir).
+  const principal = useRef<HTMLElement>(null);
+  const etapaAnterior = useRef(estado.etapa);
+  useEffect(() => {
+    if (etapaAnterior.current === estado.etapa) return;
+    etapaAnterior.current = estado.etapa;
+    principal.current?.querySelector('h2')?.focus();
+  }, [estado.etapa]);
 
   return (
     <>
       <Cabecalho />
-      <Etapas etapa={etapa} etapaMaxima={etapaMaxima} aoIr={setEtapa} />
-      <main className="mx-auto max-w-5xl px-4 py-6">
+      <Etapas
+        etapa={estado.etapa}
+        etapaMaxima={etapaMaximaDe(estado)}
+        aoIr={(etapa) => despachar({ tipo: 'irParaEtapa', etapa })}
+      />
+      <main ref={principal} className="mx-auto max-w-5xl px-4 py-6">
         <h1 className="text-2xl leading-tight sm:text-4xl">
           Onde minha propriedade está posicionada em relação aos resultados do Confina Brasil?
         </h1>
+        <div className="mt-6">
+          {estado.etapa === 1 && <Passo1Categorias estado={estado} despachar={despachar} />}
+          {estado.etapa === 2 && <Passo2Indicadores estado={estado} despachar={despachar} />}
+          {estado.etapa >= 3 && <EmConstrucao />}
+        </div>
+        <div className="mt-6">
+          <ComecarDeNovo aoConfirmar={() => despachar({ tipo: 'limpar' })} />
+        </div>
       </main>
     </>
   );

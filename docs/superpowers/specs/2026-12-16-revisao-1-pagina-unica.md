@@ -38,3 +38,15 @@ o “escopo de dados” da seção 3. O restante (regras de comparação, toler�
   escolhidos, gráfico, nota, fonte).
 - Em cada indicador do produtor: régua (mín–máx, mediana, média, **você**; eixo esticado se ele sai da amostra) + frase “Você: X · acima da média (+6%) ·
   Favorável · Melhor que a mediana e a média” e apoio “pelo menos metade…”. Em gráficos por estado entra a barra “Você”.
+
+---
+
+## Revisão 2 — decisões do cliente após a prévia 2 (2026-12-16)
+
+1. **Idades de entrada e saída saem da ferramenta** (campos do produtor, réguas da Tabela 18 e qualquer texto que as use). Não é um indicador desejado.
+2. **Capítulo "Índices técnicos" mantém a estrutura atual** (sem abas, sem recolher) por enquanto.
+3. **Casas decimais como no relatório oficial:** 1 casa para os indicadores técnicos (peso, dias, CMS, GMD, GMC, CA, EB, RC) e 2 casas para os custos. Vale para réguas, rótulos, barras por estado e valores mostrados; a conferência é feita contra o texto do relatório (`docs/fonte/topico-3.6-benchmarking-confina-brasil-2026.md`).
+4. **Corrigir todos os erros de português** do HTML do cliente nos textos exibidos (inclui "em linha com da média", "igual da média geral", "igual que a média", "gmd", "consumo de ms" e quaisquer outros). A paridade com o HTML passa a ser provada **depois** de aplicar uma lista nomeada de correções de texto (um único arquivo), nunca por exceção solta.
+5. **IEP**: confirmado — quadros publicados entram; o enquadramento do produtor nos grupos não entra.
+6. O restante dos dados (capítulos além do 3.6) será trazido pelo cliente depois para conferência contra o relatório; até lá os capítulos reproduzem o HTML e o site/guia da TI dizem isso.
+7. O botão de estados da barra no celular mostra "N estados" (e "Meus dados" quando nenhum).

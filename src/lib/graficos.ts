@@ -41,6 +41,11 @@ export function ehDestaque(uf: string | undefined, ufs: readonly string[]): bool
   return !!uf && ufs.includes(ufDoRotulo(uf));
 }
 
+/** Número do produtor que vale como valor: finito e maior que zero (vazio, zero e negativo não são valor). */
+export function valorProdutorValido(v: number | null | undefined): v is number {
+  return v != null && Number.isFinite(v) && v > 0;
+}
+
 /** Fração (0 a 1) do comprimento da barra: valor inválido, negativo ou `max` inválido dão 0; acima do máximo, 1. */
 export function larguraBarra(v: number, max: number): number {
   if (!Number.isFinite(max) || max <= 0 || Number.isNaN(v)) return 0;
@@ -94,7 +99,7 @@ export function prepararBarras(
     destaque: !i.voce && (!!i.destaque || ehDestaque(i.uf, ufs)),
   }));
   const p = op.valorProdutor;
-  if (p != null && Number.isFinite(p)) {
+  if (valorProdutorValido(p)) {
     linhas.push({ rotulo: op.rotuloProdutor ?? ROTULO_PRODUTOR_PADRAO, valor: p, serie: 0, voce: true, destaque: false });
   }
   if (op.ordenar) {

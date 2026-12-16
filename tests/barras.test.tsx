@@ -10,6 +10,7 @@ import {
   prepararBarras,
   ufDoRotulo,
   ufsSemDado,
+  valorProdutorValido,
   type ItemBarra,
 } from '../src/lib/graficos';
 
@@ -157,6 +158,49 @@ describe('Barras com a Figura 34 real (giros por ano)', () => {
       expect(container.querySelector('[data-voce]')).toBeNull();
       unmount();
     }
+  });
+
+  it.each([0, -1, -3, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NaN, null, undefined])(
+    'valorProdutor=%s não desenha "Você": sem barra, sem losango, sem texto',
+    (v) => {
+      const { container } = render(
+        <Barras itens={GIROS} ufsDestaque={[]} unidade="" casas={1} ordenar={1} media={MEDIA} valorProdutor={v} />,
+      );
+      expect(rotulos(container)).toHaveLength(15);
+      expect(container.querySelector('[data-voce]')).toBeNull();
+      expect(container.querySelector('.marcador-voce')).toBeNull();
+      expect(screen.queryByText('Sua propriedade')).not.toBeInTheDocument();
+      expect(screen.queryByRole('img', { name: /Sua propriedade/ })).not.toBeInTheDocument();
+    },
+  );
+
+  it('valor ignorado do produtor não muda o máximo nem a posição da média', () => {
+    const base = render(<Barras itens={GIROS} ufsDestaque={[]} unidade="" casas={1} media={MEDIA} />);
+    const esperado = (base.container.querySelector('[data-media]') as HTMLElement).style.getPropertyValue('--frac');
+    base.unmount();
+    for (const v of [0, -1, Number.POSITIVE_INFINITY]) {
+      const { container, unmount } = render(
+        <Barras itens={GIROS} ufsDestaque={[]} unidade="" casas={1} media={MEDIA} valorProdutor={v} />,
+      );
+      expect((container.querySelector('[data-media]') as HTMLElement).style.getPropertyValue('--frac')).toBe(esperado);
+      unmount();
+    }
+    expect(prepararBarras(GIROS, { valorProdutor: 0 }).max).toBeCloseTo(2.6 * 1.04, 10);
+    expect(prepararBarras(GIROS, { valorProdutor: -50 }).max).toBeCloseTo(2.6 * 1.04, 10);
+    expect(prepararBarras(GIROS, { valorProdutor: Number.POSITIVE_INFINITY }).max).toBeCloseTo(2.6 * 1.04, 10);
+  });
+
+  it('valor positivo pequeno do produtor continua desenhando a barra', () => {
+    const { container } = render(<Barras itens={GIROS} ufsDestaque={[]} unidade="" casas={2} valorProdutor={0.05} />);
+    expect(container.querySelectorAll('[data-voce]')).toHaveLength(1);
+    expect(screen.getByRole('img', { name: 'Sua propriedade: 0,05' })).toBeInTheDocument();
+  });
+
+  it('valorProdutorValido: só número finito e maior que zero', () => {
+    expect([2, 0.01, 1e6].map(valorProdutorValido)).toEqual([true, true, true]);
+    expect([0, -0, -1, Number.NaN, Infinity, -Infinity, null, undefined].map(valorProdutorValido)).toEqual(
+      Array(8).fill(false),
+    );
   });
 
   it('a linha da média fica na posição larguraBarra(2,1, max) em cada barra', () => {

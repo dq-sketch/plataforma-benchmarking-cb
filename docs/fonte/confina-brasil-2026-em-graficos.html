@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Confina Brasil 2026 em gráficos</title>
+<meta name="claude:search" content="Releitura visual e interativa do levantamento Confina Brasil 2026, elaborado pela Scot Consultoria, sobre confinamento de bovinos de corte. O leitor escolhe seus estados para destaque e pode informar seus próprios índices para se comparar ao benchmarking. Cartões em rolagem vertical, com títulos grandes, conclusão de cada figura e gráficos de barras, linhas e faixas em verde e mostarda. Funciona como um relatório de benchmarking pecuário para celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: boletim técnico de campo, direto, para quem toca confinamento.
+   IDEA: o relatório de benchmarking do Confina Brasil, refeito como um caderno de bolso que se lê com o polegar.
+   PICTURE: cada figura vira um cartão: título grande, a conclusão dita em voz alta e o gráfico redesenhado; seus estados em vermelho, você em tinta preta.
+   COLOUR and TYPE: verde-pasto e mostarda do relatório original, vermelho de marcação; Barlow Condensed para títulos e números, Barlow no texto.
+   LAYOUT: uma coluna de leitura, capítulos com barra de navegação fixa, painel de configuração no início. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ee,#101a15);--card:light-dark(#ffffff,#17241d);--ink:light-dark(#16221c,#e9efe9);--mut:light-dark(#5d6b63,#9fb0a6);--line:light-dark(#e3e0d6,#2a3a31);--c0:light-dark(#2f6b4f,#4f9a75);--c1:light-dark(#d99a26,#d9a030);--c2:light-dark(#7d8a99,#8d99a8);--c3:light-dark(#c9a774,#b9794a);--c4:light-dark(#d8d4c8,#3b4b42);--hl:light-dark(#c63d2f,#ff7d68);--deep:light-dark(#1f3d30,#0b140f);--good:light-dark(#1f7a4a,#5fcf8e);--bad:light-dark(#b8342a,#ff8a78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--deep);color:#eef3ee;padding:calc(env(safe-area-inset-top) + 36px) 0 28px}
+.hero h1{font-size:clamp(38px,10vw,58px);color:#fff}
+.hero h1 span{color:#e9b04a}
+.hero p.lead{font-size:17px;color:#cfdcd3;margin:14px 0 0;max-width:60ch}
+.cred{margin-top:18px;font-size:14px;color:#b8c9be;border-top:1px solid #355445;padding-top:12px}
+.cred b{color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+@media(min-width:620px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:#2a4c3c;border-radius:12px;padding:12px 14px}
+.kpi .num{font-size:34px;color:#fff;white-space:nowrap}
+.kpi small{display:block;font-size:13px;color:#c6d6cb;line-height:1.3}
+</style>
+<header class="hero"><div class="wrap">
+<h1>Confina Brasil 2026, <span>em gráficos</span></h1>
+<p class="lead">Os principais resultados do levantamento nacional de confinamentos, redesenhados para ler no celular: cada figura com a conclusão que ela traz, seus estados em destaque e, se quiser, os seus próprios números lado a lado com o benchmarking.</p>
+<div class="kpis">
+<div class="kpi"><span class="num">1,59</span><small>kg/cab./dia de GMD médio dos machos</small></div>
+<div class="kpi"><span class="num">147,3</span><small>kg de MS por @ produzida (eficiência biológica)</small></div>
+<div class="kpi"><span class="num">R$ 211,65</span><small>custo médio por @ produzida</small></div>
+<div class="kpi"><span class="num">0,43%</span><small>mortalidade anual média</small></div>
+</div>
+<p class="cred">Dados, figuras originais e análises: <b>Confina Brasil</b>, elaborado pela <b>Scot Consultoria</b>. Esta página é apenas uma forma diferente, mais visual, de apresentar o resultado do estudo deles; todos os números vêm do relatório.</p>
+</div></header>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;gap:8px;align-items:center;height:52px}
+.nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;font-size:14px;font-weight:600;color:var(--mut);text-decoration:none;padding:6px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.nav a.on{background:var(--c0);border-color:var(--c0);color:#fff}
+.ufbtn{flex:none;border:0;background:var(--hl);color:#fff;font-weight:700;border-radius:99px;padding:7px 12px;font-size:14px;min-height:36px;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+</style>
+<div class="top"><div class="wrap"><nav class="nav" id="nav"></nav><button class="ufbtn" id="ufbtn" data-act="setup">Meus dados</button></div></div>
+
+<style>
+.setup{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 16px;margin:20px 0 8px}
+.setup h2{font-size:30px}
+.setup h3{font-size:24px;margin:22px 0 4px}div.me{margin-top:8px;border-top:1px solid var(--line);padding-top:2px}
+.setup p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:12px}
+.chip{min-height:44px;border:1.5px solid var(--line);background:transparent;border-radius:10px;font-weight:700;cursor:pointer;font-size:16px}
+.chip[aria-pressed=true]{background:var(--hl);border-color:var(--hl);color:#fff}
+.chip:focus-visible,.mbtn:focus-visible,.go:focus-visible,input:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+details.me{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
+details.me summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;font-size:22px;padding:8px 0;list-style:none}
+details.me summary::after{content:" +";color:var(--c1)}
+details.me[open] summary::after{content:" −"}
+.fg{margin:14px 0 4px;font-weight:700;font-size:13px;color:var(--c0);text-transform:none}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:620px){.fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fields label{display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:13px;color:var(--mut);line-height:1.25}
+.fields input{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);width:100%}
+.row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.go{min-height:46px;border:0;border-radius:12px;padding:0 18px;font-weight:700;background:var(--c0);color:#fff;cursor:pointer}
+.go.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+</style>
+<main class="wrap">
+<section class="setup" id="setup">
+<h2>Comece por você</h2>
+<p>Informe seu estado e seus números. Em seguida vêm os índices técnicos do estudo, já comparados com os seus, e depois o restante do levantamento.</p>
+<h3>1. Seu estado</h3>
+<p>Escolha um ou mais. Eles aparecem destacados em <b style="color:var(--hl)">vermelho</b> em todos os gráficos que trazem dados por estado, e as conclusões passam a falar deles.</p>
+<div class="chips" id="chips"></div>
+<div class="me" id="medet">
+<h3>2. Seus índices</h3>
+<p>Preencha o que tiver. Cada número aparece no gráfico correspondente, com a sua posição em relação ao benchmarking. Os campos vazios mostram a média do estudo. Nada sai do seu aparelho.</p>
+<div id="fields"></div>
+</div>
+<div class="row2"><button class="go" data-act="start">Ver meus índices técnicos</button><button class="go ghost" data-act="clear">Limpar meus dados</button></div>
+</section>
+<div id="main"></div>
+</main>
+
+<style>
+.ch{padding-top:34px}
+.ch>h2{font-size:clamp(34px,9vw,46px);color:var(--c0)}
+.ch>p{color:var(--mut);margin:8px 0 6px;max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 16px 14px;margin:16px 0}
+.fn{font-size:13px;font-weight:600;color:var(--mut)}
+.card h3{font-size:clamp(27px,7.4vw,36px);margin:4px 0 10px}
+.tk{font-size:17px;margin:0 0 14px}
+.tk b{color:var(--c0)}
+.tk .h{color:var(--hl);font-weight:700}
+.src{font-size:13px;color:var(--mut);margin:14px 0 0;border-top:1px solid var(--line);padding-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:0 0 10px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+u.sw{width:12px;height:12px;border-radius:3px;display:inline-block;text-decoration:none}
+.c4{background:var(--c4)}.c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2)}.c3{background:var(--c3)}
+.bars{display:flex;flex-direction:column;gap:6px}
+.br,.gr{display:grid;grid-template-columns:var(--lw,40%) minmax(0,1fr);gap:8px;align-items:center;min-height:28px}
+.bl{font-size:14px;line-height:1.2;text-align:right;color:var(--ink)}
+.bt{position:relative;display:flex;align-items:center;height:22px}
+.bt i{display:block;height:100%;background:var(--c0);border-radius:0 4px 4px 0;flex:none;min-width:2px}
+.bt i.c1{background:var(--c1)}.bt i.c2{background:var(--c2)}.bt i.c3{background:var(--c3)}
+.bt b{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:16px;margin-left:6px;white-space:nowrap}
+.bt s{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--ink);opacity:.55}
+.gr .bt{height:14px;margin:2px 0}.gr .bt b{font-size:14px}
+.gr.hl{background:color-mix(in srgb,var(--hl) 9%,transparent);border-radius:8px;padding:2px 0}.br.hl .bl,.gr.hl .bl{color:var(--hl);font-weight:700}
+.br.hl .bt i{background:var(--hl)}
+.br.you .bl{font-weight:700}.br.you .bt i{background:var(--ink)}
+.avgk{font-size:13px;color:var(--mut);margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.avgk s{width:18px;border-top:2px dashed var(--ink);opacity:.55}
+.stk{display:flex;flex-direction:column;gap:8px}
+.sr{display:grid;grid-template-columns:var(--lw,3.4em) minmax(0,1fr);gap:8px;align-items:center}
+.sb{display:flex;gap:2px;height:26px}
+.sb i{display:flex;align-items:center;justify-content:center;border-radius:3px;overflow:hidden}
+.sb i em{font-style:normal;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:14px;letter-spacing:-.2px;color:#fff;white-space:nowrap}
+.sb i.c1 em,.sb i.c3 em{color:#1a1a1a}.sb i.c4 em{color:var(--ink)}
+.sb i.c2 em{color:#fff}
+.sr.hl .bl{color:var(--hl);font-weight:700}
+.sr.hl .sb{outline:2.5px solid var(--hl);outline-offset:2px;border-radius:4px}
+.sr.you .bl{font-weight:700}
+.sd{grid-column:2;margin:0;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 12px}
+.sd span{display:inline-flex;gap:5px;align-items:center}
+.sd u{width:9px;height:9px;border-radius:2px;display:inline-block}
+.tot{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:15px;margin-left:6px;white-space:nowrap;align-self:center}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+</style>
+
+<style>
+.fig{position:relative;height:240px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:14px;fill:var(--ink)}
+.fig .ax{fill:var(--mut);font-family:Barlow,system-ui,sans-serif;font-size:12px}
+.dn{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.dn{flex-wrap:nowrap}.dn svg{width:min(170px,38vw);height:auto;flex:none}
+.dn ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;flex:1 1 0}
+.dn li{display:grid;grid-template-columns:14px auto;gap:2px 8px;align-items:start;font-size:15px;line-height:1.25}
+.dn li{font-size:14px}.dn li b{grid-column:2;font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:24px}
+.dn u{width:14px;height:14px;border-radius:3px;margin-top:3px}
+.rg{padding:10px 0;border-top:1px solid var(--line)}
+.rg:first-child{border-top:0}
+.rh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rh .bl{text-align:left;font-weight:600}
+.rv{font-size:14px;color:var(--mut);white-space:nowrap}
+.rv b{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:22px;color:var(--ink)}
+.rt{position:relative;height:30px;margin:6px 0 2px}
+.rt::before{content:"";position:absolute;left:0;right:0;top:14px;border-top:1px solid var(--line)}
+.rb{position:absolute;top:9px;height:12px;background:color-mix(in srgb,var(--c0) 28%,transparent);border-radius:6px}
+.rmed{position:absolute;top:5px;height:20px;border-left:2px solid var(--c0)}
+.rmean{position:absolute;top:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--c1);border:2px solid var(--card)}
+.ryou{position:absolute;top:3px;width:14px;height:14px;margin-left:-7px;background:var(--ink);transform:rotate(45deg);border:2px solid var(--card)}
+.rs{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);gap:6px}
+.rs span{white-space:nowrap}
+.rs .flag{color:var(--hl);font-weight:700;outline:2px solid var(--hl);outline-offset:2px;border-radius:3px;padding:0 3px}
+.rkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:0 0 4px}
+.rkey span{display:inline-flex;align-items:center;gap:6px}
+.rkey i{display:inline-block}
+.bd{margin:6px 0 0;font-size:14px;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.bd.good{background:color-mix(in srgb,var(--good) 14%,transparent)}
+.bd.good b.q{color:var(--good)}
+.bd.bad{background:color-mix(in srgb,var(--bad) 13%,transparent)}
+.bd.bad b.q{color:var(--bad)}
+.sp{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.6em;gap:8px;align-items:center;min-height:30px}
+.sp .t{position:relative;height:22px}
+.sp .t::before{content:"";position:absolute;left:0;right:0;top:11px;border-top:1px solid var(--line)}
+.sp .v{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:15px;text-align:right;white-space:nowrap}
+.sp.hl .bl,.sp.hl .v{color:var(--hl);font-weight:700}
+.sp.hl .rb{background:color-mix(in srgb,var(--hl) 30%,transparent)}
+.sp.hl .rmean{background:var(--hl)}
+.youline{position:absolute;top:-4px;bottom:-4px;border-left:2px solid var(--ink)}
+.mbtns{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}
+.mbtn{flex:none;min-height:40px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-weight:600;cursor:pointer;font-size:14px}
+.mbtn[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.grp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gc{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.gc h4{margin:0;font-size:15px;line-height:1.15}
+.gc .num{font-size:26px;white-space:nowrap}
+.gc small{font-size:12px;color:var(--mut);display:block;line-height:1.2}
+.gc.me{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.gc.me h4::after{content:" · você";color:var(--hl)}
+.mx{display:grid;grid-template-columns:5.6em repeat(3,minmax(0,1fr));gap:4px;font-size:13px}
+.mx>div{padding:8px 4px;text-align:center;border-radius:6px}
+.mx .hd{color:var(--mut);font-weight:600;line-height:1.15}
+.mx .rl{text-align:right;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:flex-end;line-height:1.15}
+.mx .cell{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-size:20px}
+.calc{border:1.5px dashed var(--line);border-radius:12px;padding:12px;margin-top:12px;font-size:15px}
+.calc .num{font-size:30px;color:var(--hl)}
+<style>
+.an .bt i,.an .sb,.an .rb{transform:scaleX(0);transform-origin:0 50%;transition:transform .8s cubic-bezier(.22,.8,.25,1) var(--d,0ms)}
+.an.in .bt i,.an.in .sb,.an.in .rb{transform:none}
+.gr.an .bt+.bt i{transition-delay:calc(var(--d,0ms) + 140ms)}
+.an .bt b,.an .bt s,.an .sb em,.an .tot,.an .rmed,.an .rmean,.an .ryou,.an .youline,.an .sd,.an .rs,.an .bd,.an .v{opacity:0;transition:opacity .45s ease calc(var(--d,0ms) + 480ms)}
+.gr.an .bt+.bt b{transition-delay:calc(var(--d,0ms) + 620ms)}
+.an.in .bt b,.an.in .bt s,.an.in .sb em,.an.in .tot,.an.in .rmed,.an.in .rmean,.an.in .ryou,.an.in .youline,.an.in .sd,.an.in .rs,.an.in .bd,.an.in .v{opacity:1}
+.an .bt s{transition-delay:var(--d,0ms)}.an.in .bt s{opacity:.55}
+.fig.an .ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1) var(--d,0ms)}
+.fig.an.in .ln{stroke-dashoffset:0}
+.fig.an .pt{opacity:0;transition:opacity .35s ease calc(var(--d,0ms) + var(--i)*200ms + 150ms)}
+.fig.an.in .pt{opacity:1}
+.dn.an circle{stroke-dasharray:0 400;transition:stroke-dasharray .7s cubic-bezier(.3,.7,.3,1) calc(var(--d,0ms) + var(--i)*500ms)}
+.dn.an.in circle{stroke-dasharray:var(--len) 400}
+.dn.an li{opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;transition-delay:calc(var(--d,0ms) + var(--i)*500ms + 300ms)}
+.dn.an.in li{opacity:1;transform:none}
+.cell.an,.gc.an,.calc.an{opacity:0;transform:scale(.9);transition:opacity .45s ease var(--d,0ms),transform .45s cubic-bezier(.3,1.4,.5,1) var(--d,0ms)}
+.cell.an.in,.gc.an.in,.calc.an.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.an .bt i,.an .sb,.an .rb,.dn.an li,.cell.an,.gc.an,.calc.an{transform:none!important}.an *,.an{opacity:1!important}.fig.an .ln{stroke-dashoffset:0!important}.dn.an circle{stroke-dasharray:var(--len) 400!important}}
+</style>
+
+<script>
+{
+const UFN={AC:'Acre',BA:'Bahia',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MG:'Minas Gerais',MS:'Mato Grosso do Sul',MT:'Mato Grosso',PA:'Pará',PI:'Piauí',PR:'Paraná',RJ:'Rio de Janeiro',RO:'Rondônia',RS:'Rio Grande do Sul',SC:'Santa Catarina',SP:'São Paulo',TO:'Tocantins'};
+const UFS=Object.keys(UFN);
+let S={ufs:[],me:{},m24:'eb',lot:0};
+try{const s=JSON.parse(localStorage.getItem('cb26')||'null');if(s&&typeof s==='object'){if(Array.isArray(s.ufs))S.ufs=s.ufs.filter(u=>UFN[u]);if(s.me&&typeof s.me==='object')S.me=s.me;if(s.m24)S.m24=s.m24;if(s.lot!=null)S.lot=+s.lot||0}}catch(e){}
+const save=()=>{try{localStorage.setItem('cb26',JSON.stringify(S))}catch(e){}};
+const nf=(v,d=1)=>v==null||isNaN(v)?'–':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pc=(v,d=1)=>nf(v,d)+'%';
+const clean=u=>u.replace('*','');
+const isH=u=>!!u&&S.ufs.includes(clean(u));
+const me=k=>{const v=S.me[k];if(v===''||v==null)return null;const n=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isNaN(n)?null:n};
+const meRaw=k=>{const v=S.me[k];if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
+const M=k=>['cap','colab'].includes(k)?me(k):meRaw(k);
+const sel=()=>S.ufs.slice();
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+const H=s=>`<span class=h>${s}</span>`;
+const SRC='Fonte: Confina Brasil / elaborado por Scot Consultoria.';
+const STAR='* Estados com amostra reduzida: leia como indicativo.';
+
+/* ---------- campos do usuário ---------- */
+const FIELDS=[
+ ['Operação',[['cap','Capacidade estática (cab.)','ex.: 8000'],['giros','Giros por ano','2,1'],['raio','Raio de reposição (km)','431'],['colab','Colaboradores no confinamento','–'],['tratos','Tratos por dia','4']]],
+ ['Entrada e saída (machos)',[['ie','Idade de entrada (meses)','20,4'],['is','Idade de saída (meses)','24,7'],['pe','Peso de entrada (kg)','379,9'],['ps','Peso de saída (kg)','551,2']]],
+ ['Desempenho (machos)',[['dias','Dias de cocho','107,9'],['cms','Consumo de MS (kg/cab./dia)','10,4'],['gmd','GMD (kg/cab./dia)','1,6'],['gmc','GMC (kg/cab./dia)','1,1'],['ca','Conversão alimentar (kg MS/kg PV)','6,6'],['eb','Eficiência biológica (kg MS/@)','147,3'],['rc','Rendimento de carcaça (%)','55,8'],['vol','Volumoso na dieta (%)','17,2']]],
+ ['Custos e sanidade',[['nutr','Custo nutricional (R$/cab./dia)','12,50'],['oper','Custo operacional (R$/cab./dia)','2,17'],['diaria','Diária (R$/cab./dia)','14,44'],['arroba','Custo por @ produzida (R$)','211,65'],['mort','Mortalidade anual (%)','0,43']]]
+];
+document.getElementById('fields').innerHTML=FIELDS.map(([g,fs])=>`<p class=fg>${g}</p><div class=fields>${fs.map(([k,l,p])=>`<label>${l}<input id="f-${k}" data-k="${k}" inputmode="decimal" autocomplete="off" placeholder="${p}" value="${S.me[k]!=null?String(S.me[k]).replace(/"/g,''):''}"></label>`).join('')}</div>`).join('');
+if(Object.values(S.me).some(v=>v!==''&&v!=null))document.getElementById('medet').open=true;
+
+/* ---------- motores de gráfico ---------- */
+const W=(v,max)=>`calc((100% - 72px)*${Math.max(0,Math.min(1,v/max)).toFixed(4)})`;
+function leg(ser,cls){return `<div class=leg>${ser.map((s,i)=>`<span><u class="sw c${cls?cls[i]:i}"></u>${s}</span>`).join('')}</div>`}
+function bars(items,o={}){
+ o=Object.assign({unit:'%',dec:1,pre:''},o);
+ let it=items.map(x=>Object.assign({},x));
+ if(o.meKey&&M(o.meKey)!=null)it.push({l:'Você',v:M(o.meKey),you:1});
+ if(o.sort)it.sort((a,b)=>o.sort*(b.v-a.v));
+ const max=o.max||Math.max(...it.map(x=>x.v),o.avg?o.avg.v:0)*1.04;
+ const lab=v=>`${o.pre}${nf(v,o.dec)}${o.unit}`;
+ return `${o.avg?`<p class=avgk><s></s>${o.avg.l}: ${lab(o.avg.v)}</p>`:''}<div class=bars style="--lw:${o.lw||'40%'}">${it.map(x=>{const h=isH(x.uf)||x.hl;return `<div class="br an${h?' hl':''}${x.you?' you':''}"><span class=bl>${x.l}</span><span class=bt><i class="c${x.c||0}" style="width:${W(x.v,max)}"></i><b>${lab(x.v)}</b>${o.avg?`<s style="left:${W(o.avg.v,max)}"></s>`:''}</span></div>`}).join('')}</div>`;
+}
+function groups(items,ser,o={}){
+ o=Object.assign({unit:'%',dec:1,pre:''},o);
+ const max=o.max||Math.max(...items.flatMap(x=>x.v.filter(v=>v!=null)))*1.04;
+ return leg(ser,o.cls)+`<div class=bars style="--lw:${o.lw||'40%'}">${items.map(x=>`<div class="gr an${isH(x.uf)||x.hl?' hl':''}"><span class=bl>${x.l}</span><div>${x.v.map((v,i)=>v==null?'':`<span class=bt><i class="c${o.cls?o.cls[i]:i}" style="width:${W(v,max)}"></i><b>${o.pre}${nf(v,o.dec)}${o.unit}</b></span>`).join('')}</div></div>`).join('')}</div>`;
+}
+function stack(rows,ser,o={}){
+ o=Object.assign({min:13,dec:1,unit:'%',pre:''},o);
+ const cls=o.cls||ser.map((_,i)=>i);
+ return leg(ser,cls)+`<div class=stk style="--lw:${o.lw||'3.4em'}">${rows.map(r=>{
+  const h=isH(r.uf)||r.hl;const tot=r.v.reduce((a,b)=>a+(b||0),0);
+  const wid=o.abs?`width:calc((100% - 52px)*${(tot/o.abs).toFixed(4)})`:'';
+  const segs=r.v.map((v,i)=>v>0?`<i class=c${cls[i]} style="flex:${v} 1 0"><em>${(o.abs?v/o.abs*100:v)>=o.min?o.pre+nf(v,o.dec)+(o.abs?'':'%'):''}</em></i>`:'').join('');
+  const showD=o.detail==='all'||(h&&o.detail!=='none')||r.you;
+  const det=showD?`<p class=sd>${ser.map((s,i)=>r.v[i]>0?`<span><u class=c${cls[i]}></u>${s} ${o.pre}${nf(r.v[i],o.dec)}${o.abs?'':'%'}</span>`:'').join('')}</p>`:'';
+  return `<div class="sr an${h?' hl':''}${r.you?' you':''}"><span class=bl>${r.l}</span><div style="display:flex"><div class=sb style="${o.abs?wid:'flex:1'}">${segs}</div>${o.abs?`<span class=tot>${o.pre}${nf(tot,o.dec2??o.dec)}</span>`:''}</div>${det}</div>`}).join('')}</div>`;
+}
+let figN=0;const DRAW=[];
+function line(xs,series,o){
+ const id='lf'+(figN++);
+ DRAW.push([id,s=>{
+  const Wd=s.clientWidth,Ht=s.clientHeight,ml=8,mr=14,mt=26,mb=28;
+  const x=i=>ml+16+i*(Wd-ml-mr-32)/(xs.length-1),y=v=>mt+(o.max-v)/(o.max-o.min)*(Ht-mt-mb);
+  let g='';
+  for(let k=0;k<=4;k++){const v=o.min+(o.max-o.min)*k/4;g+=`<line x1="${ml}" x2="${Wd-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`}
+  xs.forEach((t,i)=>g+=`<text class=ax x="${x(i)}" y="${Ht-6}" text-anchor="middle">${t}</text>`);
+  series.forEach((se,j)=>{
+   const pts=se.v.map((v,i)=>[x(i),y(v)]);
+   let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i],cx=(x0+x1)/2;d+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`}
+   g+=`<path class=ln pathLength="1" d="${d}" fill="none" stroke="var(--c${se.c})" stroke-width="2.5"/>`;
+   pts.forEach(([px,py],i)=>{const below=se.below?se.below(i):false;g+=`<circle class=pt style="--i:${i}" cx="${px}" cy="${py}" r="4.5" fill="var(--c${se.c})" stroke="var(--card)" stroke-width="2"/><text class=pt style="--i:${i}" x="${px}" y="${below?py+20:py-10}" text-anchor="middle">${nf(se.v[i],o.dec)}${o.unit||''}</text>`});
+  });
+  s.innerHTML=g;
+ }]);
+ return (series.length>1?leg(series.map(s=>s.n),series.map(s=>s.c)):'')+`<div class="fig an" style="height:${o.h||230}px"><svg id="${id}" role="img" aria-label="${o.aria||''}"></svg></div>`;
+}
+function donut(parts){
+ const tot=parts.reduce((a,p)=>a+p.v,0);let acc=0;const C=2*Math.PI*44;
+ const arcs=parts.map((p,i)=>{const len=p.v/tot*C;const a=`<circle style="--i:${i};--len:${Math.max(0,len-1.2).toFixed(2)}" cx=60 cy=60 r=44 fill=none stroke="var(--c${p.c})" stroke-width=22 stroke-dasharray="${Math.max(0,len-1.2)} ${C}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`;acc+=len;return a}).join('');
+ return `<div class="dn an"><svg viewBox="0 0 120 120" role="img" aria-label="${parts.map(p=>p.l+' '+pc(p.v)).join(', ')}">${arcs}</svg><ul>${parts.map((p,i)=>`<li style="--i:${i}"><u class=c${p.c}></u><span>${p.l}</span><b>${pc(p.v)}</b></li>`).join('')}</ul></div>`;
+}
+function judge(v,r){
+ const diff=(v-r.mean)/r.mean,near=Math.abs(diff)<0.02;
+ const rel=near?'na média':diff>0?'acima da média':'abaixo da média';
+ let q='';if(r.dir&&!near)q=((diff>0)===(r.dir>0))?'good':'bad';
+ let p;if(v<=r.min)p=0;else if(v>=r.max)p=100;else if(v<=r.med)p=(v-r.min)/(r.med-r.min||1)*50;else p=50+(v-r.med)/(r.max-r.med||1)*50;
+ if(r.dir<0)p=100-p;
+ return {rel,q,diff,p};
+}
+function badge(v,r){
+ const j=judge(v,r);const qtxt=j.q==='good'?'<b class=q>favorável</b>':j.q==='bad'?'<b class=q>desfavorável</b>':'';
+ return `<p class="bd ${j.q}">Você: <b>${nf(v,r.d)}${r.u==='%'?'%':' '+r.u}</b> · ${j.rel}${Math.abs(j.diff)>=0.02?` (${j.diff>0?'+':''}${nf(j.diff*100,0)}%)`:''}${qtxt?' · '+qtxt:''}${r.dir?` · melhor que ~${Math.round(j.p)}% da amostra (estimado)`:''}</p>`;
+}
+const RKEY=`<div class=rkey><span><i class=rb style="position:static;display:inline-block;width:22px"></i>mín. a máx.</span><span><i class=rmed style="position:static;height:14px"></i>mediana</span><span><i class=rmean style="position:static;margin:0"></i>média</span><span><i class=ryou style="position:static;margin:0 2px;width:11px;height:11px"></i>você</span></div>`;
+function ranges(rows,o={}){
+ return RKEY+rows.map(r=>{
+  const v=r.k?M(r.k):null;let lo=Math.min(r.min,v??r.min),hi=Math.max(r.max,v??r.max);const pad=(hi-lo)*0.04||1;lo-=pad;hi+=pad;
+  const P=x=>((x-lo)/(hi-lo)*100).toFixed(2)+'%';
+  const f=(x,w)=>`<span class="${r.flag===w?'flag':''}">${w==='min'?'mín.':w==='med'?'mediana':'máx.'} ${nf(x,r.d)}</span>`;
+  return `<div class="rg an"><div class=rh><span class=bl>${r.l}</span><span class=rv>média <b>${nf(r.mean,r.d)}</b>${r.u==='%'?'%':' '+r.u}</span></div><div class=rt><span class=rb style="left:${P(r.min)};width:calc(${P(r.max)} - ${P(r.min)})"></span><span class=rmed style="left:${P(r.med)}"></span><span class=rmean style="left:${P(r.mean)}"></span>${v!=null?`<span class=ryou style="left:${P(v)}"></span>`:''}</div><div class=rs>${f(r.min,'min')}${f(r.med,'med')}${f(r.max,'max')}</div>${v!=null?badge(v,r):''}</div>`}).join('');
+}
+function spans(rows,o){
+ const v=o.k?M(o.k):null;const hi=Math.max(o.max,v||0)*1.03;const P=x=>(x/hi*100).toFixed(2)+'%';
+ return `<div class=rkey><span><i class=rb style="position:static;display:inline-block;width:22px"></i>mín. a máx.</span><span><i class=rmean style="position:static;margin:0"></i>média</span>${o.k?'<span><i style="border-left:2px solid var(--ink);height:14px"></i>você</span>':''}</div><div class=bars>${rows.map(r=>`<div class="sp an${isH(r.uf)?' hl':''}"><span class=bl>${r.uf}</span><span class=t><span class=rb style="left:${P(r.min)};width:max(3px,calc(${P(r.max)} - ${P(r.min)}))"></span><span class=rmean style="left:${P(r.mean)}"></span>${v!=null?`<span class=youline style="left:${P(v)}"></span>`:''}</span><span class=v>${nf(r.mean,o.d)}${o.u}</span></div>`).join('')}</div>`;
+}
+
+/* ---------- dados ---------- */
+const D={};
+D.giros=[['RO*',2.6],['SP',2.4],['RS*',2.3],['BA',2.2],['MG',2.2],['MT',2.2],['PR*',2.1],['PI*',2.0],['MA*',1.9],['GO',1.8],['PA',1.7],['ES*',1.6],['TO',1.6],['SC*',1.3],['RJ*',0.9]];
+D.raio=[['SP',662],['MG',469],['PA',465],['ES',448],['TO',425],['MS',413],['MT',412],['BA',395],['RO',390],['PR',383],['SC*',375],['AC*',325],['RS',305],['GO',292],['MA',290],['PI*',290]];
+D.vias=[['RJ*',0,100,0],['ES*',0,69.3,30.7],['PR',5.5,94.1,0.4],['PA',14.6,74.1,11.3],['AC*',15,85,0],['RO',28.2,60,11.9],['RS*',37.9,58.8,3.3],['GO',44.5,24.7,30.8],['MT',47.8,25.9,26.3],['MS',50,35.7,14.2],['BA',55.6,22.6,21.8],['MA',61.7,34.5,3.8],['SP',66,16.9,17],['MG',66.9,29.9,3.2],['TO',68.9,27.4,3.7],['SC*',100,0,0],['PI*',100,0,0]];
+D.frig=[['MG',77.8,11.1,11.1,0],['MS',62.5,12.5,12.5,12.5],['PA',62.5,0,37.5,0],['RO',60,20,10,10],['MT',50,18.8,18.8,12.5],['AC*',50,0,50,0],['SP',43.8,25,0,31.3],['GO',37.5,37.5,25,0],['PI*',33.3,66.7,0,0],['ES*',33.3,33.3,33.3,0],['BA',33.3,25,8.3,33.3],['PR',22.2,22.2,22.2,33.3],['MA',20,20,40,20],['TO*',0,50,50,0]];
+D.recria=[['GO',25],['MT',23.5],['RO',23.1],['SP',20],['BA',20],['PA',17.6],['MG',15.4],['TO',14.3],['MS',11.1],['PR',10]];
+D.auto=[['SP',78.9,57.9],['MG',57.1,57.1],['ES*',66.7,66.7],['BA',25,25],['MA*',75,75],['TO',20,20],['PA',33.3,44.4],['MT',57.1,64.3],['RO',72.7,54.5],['GO',71.4,85.7],['MS',71.4,71.4],['PR',20,20]];
+D.custo=[['MA',13.27,2.69,15.96],['ES*',13.5,2,15.5],['MS',12.83,2.6,15.43],['RS',12.9,2.16,15.06],['GO',12.21,2.83,15.04],['SP',12.63,2.17,14.8],['PR',13.08,1.7,14.78],['MG',12.56,2.2,14.76],['RO',12.35,2.35,14.7],['BA',12.97,1.68,14.65],['AC*',12.65,2,14.65],['TO*',12.38,1.75,14.13],['PA',12.01,1.86,13.87],['MT',10.72,2.29,13.01]];
+D.vol=[['BA',23.4],['ES*',20.5],['TO*',19.3],['RO',18],['PR',17.3],['MT',17.1],['SP',16.8],['MS',16.4],['MA*',15],['AC*',15],['GO',14],['MG*',13.3],['PA',13.2],['PI*',10.1]];
+D.adit=[['MS',100,0,0,0,0,0,0],['GO',83.3,0,0,0,0,0,16.7],['PA',76.9,23.1,0,0,0,0,0],['RO',76.9,7.7,0,15.4,0,0,0],['TO',75,25,0,0,0,0,0],['BA',71.4,21.4,7.1,0,0,0,0],['MT',65,20,10,0,0,5,0],['PR',61.5,30.8,0,7.7,0,0,0],['MG',58.3,25,16.7,0,0,0,0],['SP',53.6,39.3,3.6,3.6,0,0,0],['MA',50,37.5,12.5,0,0,0,0],['PI*',50,0,0,0,0,0,50],['AC*',50,0,0,50,0,0,0],['ES',40,20,20,0,20,0,0]];
+D.sil=[['RO',100],['ES*',100],['BA',92.3],['PA',90],['MG',88.9],['SP',80],['PR',80],['MA',80],['MT',76.5],['GO',75],['PI',66.7],['MS',62.5],['TO',60],['AC*',33.3]];
+D.mort=[['ES*',.09,.09,.09,.09],['RO*',.08,.19,.10,.38],['PA',.07,.19,.20,.35],['MA*',.14,.21,.20,.30],['TO*',.23,.23,.23,.23],['SP',.09,.32,.30,.50],['MT',.14,.42,.30,1.26],['GO',.32,.43,.39,.60],['MG*',.39,.47,.55,1.00],['BA',.23,.44,.60,.69],['AC*',.60,.60,.60,.60],['MS*',.19,.83,1.00,1.30],['PI*',1,1,1,1],['PR*',.92,1.06,1.06,1.20]];
+D.lot=[['SP',[8.6,19.3,18.3,31.3],[7.5,16.9,16.4,25]],['PR',[5,5,5,5],[4,9.1,5.3,18.2]],['MS',[21.9,32.8,32.8,43.8],[12.5,21.5,17.5,43.8]],['MT',[29.4,48.6,34.8,87.5],[14.3,23.6,15,50]],['ES*',[15,22.5,22.5,30],[12,21,21,30]],['GO*',[15.8,19.9,19.9,24],[12,12.3,12.3,12.5]],['TO*',[25,25,25,25],[10,15.5,16,20.5]],['PA',[20,20,20,20],[10.9,15.3,13.5,22.2]],['RO',[20,24.9,25,29.6],[11.1,14.5,13.9,17.8]]];
+/* tabela por estado: pe ps dias gmd gmc cms eb rc */
+D.st={AC:['*',390,560,90,1.8,null,12.3,158.1,54.5],BA:['',358.6,541.4,109.2,1.6,1.0,10,150.5,55.8],ES:['',398,578.2,107,1.5,1.1,9.4,143,54.6],GO:['',359.9,550.2,112,1.6,1.0,9.9,141.9,55.7],MA:['',375,552.8,96.6,1.7,1.2,10.2,148.8,55],MG:['',370,560.7,119,1.5,1.0,10.4,144.9,56.1],MS:['',389.3,574.4,102.8,1.6,1.2,10.6,141.1,56.1],MT:['',384.7,556.7,110.8,1.6,1.1,10.3,140.8,56.6],PA:['',403.2,560.1,96,1.6,1.2,10.7,136.9,55.8],PI:['*',355.1,510.2,136,1.3,0.9,9.5,164.3,55.6],PR:['',356.7,562,116.2,1.5,1.0,null,null,55.8],RJ:['*',405,515.7,90,1.8,1.1,10.6,197.1,54.8],RO:['',396.1,574.4,100.5,1.7,1.2,10.7,139.6,56.1],RS:['',368.5,430.3,112.5,1.5,0.9,10.1,174.9,54.1],SC:['*',null,482.5,140,1.5,null,10,145,55.4],SP:['',373.5,552.3,107.5,1.5,1.0,10.7,158.2,55.6],TO:['',418.6,557,94,1.5,1.1,10.6,151.9,55.3]};
+D.geral=[379.9,551.2,107.9,1.6,1.1,10.4,147.3,55.8];
+const MET=[['pe','Peso de entrada','kg',1,0],['ps','Peso de saída','kg',1,0],['dias','Dias de cocho','dias',1,0],['gmd','GMD','kg/dia',1,1],['gmc','GMC','kg/dia',1,1],['cms','Consumo de MS','kg/dia',1,0],['eb','Eficiência biológica','kg MS/@',1,-1],['rc','Rendimento de carcaça','%',1,1]];
+const st=(u,k)=>D.st[u]?D.st[u][1+MET.findIndex(m=>m[0]===k)]:null;
+const byUF=(arr,u)=>arr.find(r=>clean(r[0])===u);
+const capCls=(c,b)=>{if(c==null)return -1;for(let i=0;i<b.length;i++)if(c<=b[i])return i;return b.length};
+const C5=[2000,5000,10000,20000],C6=[1500,3000,5000,10000,20000];
+
+/* ---------- textos dinâmicos por estado ---------- */
+function perUF(arr,fn,none){const s=sel().map(u=>[u,byUF(arr,u)]).filter(x=>x[1]);if(!sel().length)return none||'';if(!s.length)return ` ${H(list(sel()))} não ${sel().length>1?'aparecem':'aparece'} neste recorte.`;return ' '+s.map(([u,r])=>fn(u,r)).join(' ')}
+
+/* ---------- capítulos e cartões ---------- */
+const CH=[
+['indices','Índices técnicos','O benchmarking de desempenho do macho confinado: peso e idade, ganho, consumo, eficiência, rendimento e mortalidade. Os seus números, se preenchidos acima, aparecem marcados com o losango preto.'],
+['iep','Índice de Eficiência Produtiva','O índice criado pela Scot Consultoria para comparar eficiência entre confinamentos.'],
+['custos','Custos','Quanto custa a diária e a arroba produzida, por estado e por porte.'],
+['manejo','Manejo do lote','Como os confinadores montam os lotes, quando vendem e quantas vezes giram os currais no ano.'],
+['reposicao','Reposição','De onde vem o boi que entra no cocho, de quão longe e de que raça. A reposição é apontada como o maior desafio do setor.'],
+['venda','Venda e mercado','Para quantos frigoríficos se vende, que bonificações existem e quem já protege preço.'],
+['gestao','Gestão e tecnologia','Softwares, ferramentas, automação e consultorias.'],
+['nutricao','Nutrição','O que vai no cocho: dietas, ingredientes, aditivos e manejo de trato.'],
+['sanidade','Sanidade e bem-estar','Protocolos e o que adoece e mata no confinamento. A mortalidade por estado está em Índices técnicos.'],
+['infra','Infraestrutura e ambiente','Espaço, piso, cobertura, drenagem e destino dos dejetos.'],
+['pessoas','Pessoas e desafios','Equipe por porte de confinamento e o que tira o sono do pecuarista.']
+];
+const K=[];const card=(ch,fig,t,tk,chart,note)=>K.push({ch,fig,t,tk,chart,note});
+
+/* MANEJO */
+card('manejo','Figura 27','Critérios para formar os lotes',()=>`O <b>peso inicial</b> é citado por <b>91,2%</b> dos confinamentos e é o critério principal em <b>48,2%</b>. Somando o <b>padrão racial</b> (27,2%), peso e raça são o critério número um em <b>75,4%</b> dos casos, ou seja, em três de cada quatro confinamentos. Os demais critérios quase não decidem nada sozinhos.`,
+()=>groups([['Peso inicial',91.2,48.2],['Padrão racial',46.5,27.2],['Lote do proprietário (boitel)',16.7,12.3],['Frame corporal',11.4,4.4],['Condição corporal (escore)',4.4,2.6],['Idade ou dentição',3.5,2.6],['Outro critério',2.6,2.6]].map(r=>({l:r[0],v:[r[1],r[2]]})),['Critérios citados','Principal critério'],{cls:[1,0],max:100}),'Múltipla resposta.');
+card('manejo','Figura 28','Critérios para definir o momento da venda',()=>`O <b>grau de acabamento</b> é o critério mais citado (49,5%), mas quem decide de fato são as <b>datas pré-definidas</b> (38,4% como principal) e a <b>curva de consumo</b> (30,3%). Na prática, o boi sai mais pela agenda e pelo cocho do que pelo olho no animal; preço e peso vivo pesam pouco.`,
+()=>groups([['Grau de acabamento',49.5,17.2],['Datas pré-definidas (contrato ou operacional)',43.4,38.4],['Curva de consumo',43.4,30.3],['Preço atual e expectativa',14.1,6.1],['Peso vivo',11.1,8.1],['Outro critério',4.0,0]].map(r=>({l:r[0],v:[r[1],r[2]]})),['Critérios citados','Principal critério'],{cls:[1,0]}),'Múltipla resposta. O critério principal é o ordenado em primeiro lugar.');
+card('manejo','Figura 32','Mês de início do primeiro e do segundo giro',()=>`O <b>1º giro</b> começa entre março e junho (86% dos casos), com pico em <b>junho (31%)</b>. O <b>2º giro</b> se concentra em <b>agosto (50%)</b>. Janeiro, fevereiro e outubro a dezembro não aparecem como início de ciclo.`,
+()=>groups([['Março',10.3,null],['Abril',24.1,null],['Maio',20.7,null],['Junho',31.0,null],['Julho',6.9,12.5],['Agosto',null,50.0],['Setembro',3.4,31.3]].map(r=>({l:r[0],v:[r[1],r[2]]})),['Início do 1º giro','Início do 2º giro'],{lw:'5.5em',max:55}));
+card('manejo','Figura 34','Giros por ano em quem opera o ano todo',()=>`A média nacional é de <b>2,1 giros por ano</b>.`+perUF(D.giros,(u,r)=>`${H(u)} roda ${nf(r[1])} giros, ${r[1]>2.1?'acima':r[1]<2.1?'abaixo':'em linha com'} da média${r[1]<2.1?`: ${nf((1-r[1]/2.1)*100,0)}% menos uso anual da mesma estrutura`:''}.`),
+()=>bars(D.giros.map(r=>({l:r[0],v:r[1],uf:r[0]})),{unit:'',dec:1,avg:{v:2.1,l:'Média geral'},lw:'3.4em',meKey:'giros',sort:1}),STAR);
+
+/* REPOSIÇÃO */
+card('reposicao','Figura 36','Vias de reposição por estado',()=>`Cada estado tem seu modelo: no Sudeste e no Centro-Oeste predomina a compra de <b>boi magro</b>; no Norte e no Paraná, a de <b>bezerro</b>.`+perUF(D.vias,(u,r)=>{const c=r[1]+r[2];return `No ${H(u)}, <b>${pc(c)}</b> da reposição é compra de animais${c>0?` e, desse total, <b>${pc(r[2]/c*100)}</b> são bezerros`:''}${r[3]>0?`; ${pc(r[3])} entra via boitel`:''}.`}),
+()=>stack(D.vias.map(r=>({l:r[0],uf:r[0],v:[r[1],r[2],r[3]]})),['Compra de boi magro','Compra de bezerro','Boitel'],{cls:[0,1,2]}),STAR);
+card('reposicao','Figura 37','Como se compra o bezerro',()=>`A <b>compra direta do produtor</b> é a primeira opção de metade dos confinadores (50,9%), seguida pela produção própria, o <b>bezerro crioulo</b> (32,1%). O corretor domina a segunda opção (43,5%) e o <b>leilão</b> quase nunca é o caminho principal (1,8%).`,
+()=>stack([['1ª opção',50.9,15.2,32.1,1.8],['2ª opção',23.9,43.5,10.9,21.7],['3ª opção',8.3,8.3,41.7,41.7]].map(r=>({l:r[0],v:r.slice(1)})),['Direto do produtor','Corretor','Bezerro crioulo','Leilão'],{cls:[1,0,2,3],lw:'4.6em',detail:'all'}));
+card('reposicao','Figura 38','Como se compra o boi magro',()=>`No boi magro a negociação direta é ainda mais forte: <b>73,2%</b> a colocam em primeiro lugar. O corretor vem em seguida (25,4%) e o leilão fica como complemento, sendo a terceira opção de 80% dos que o citam.`,
+()=>stack([['1ª opção',73.2,25.4,1.4],['2ª opção',42.9,42.9,14.3],['3ª opção',20,0,80]].map(r=>({l:r[0],v:r.slice(1)})),['Direto do produtor','Corretor','Leilão'],{cls:[1,0,3],lw:'4.6em',detail:'all'}));
+card('reposicao','Figura 39','Raio médio de busca da reposição',()=>`Em média o confinador busca animais a <b>431 km</b> de distância.`+perUF(D.raio,(u,r)=>`No ${H(u)} o raio é de ${nf(r[1],0)} km, ${r[1]>431?`${nf(r[1]-431,0)} km acima`:`${nf(431-r[1],0)} km abaixo`} da média nacional.`)+(M('raio')!=null?` O seu raio é de <b>${nf(M('raio'),0)} km</b>.`:''),
+()=>bars(D.raio.map(r=>({l:r[0],v:r[1],uf:r[0],c:3})),{unit:' km',dec:0,avg:{v:431,l:'Média nacional'},lw:'3.4em',meKey:'raio',sort:1}),'* Base amostral menor que quatro propriedades.');
+card('reposicao','Figura 40','Raio de reposição por tamanho do confinamento',()=>{const cap=M('cap');let ex='';if(cap!=null){const e=cap>20000?579.8:302.1+10.9*cap/1000;ex=` Para a sua capacidade (${nf(cap,0)} cab.), o esperado seria cerca de <b>${nf(e,0)} km</b>${M('raio')!=null?`; você declarou ${nf(M('raio'),0)} km`:''}.`}return `Quanto maior o confinamento, mais longe ele precisa ir buscar boi. Ajustando uma reta pelos pontos médios de cada faixa: <b>raio ≈ 302 km + 10,9 km para cada mil cabeças</b> de capacidade (R² = 0,89). Um confinamento de 10 mil cabeças tende a buscar reposição uns 100 km mais longe que um de mil.`+ex},
+()=>bars([['Até 2 mil cab.',285.6],['2 a 5 mil',362.3],['5 a 10 mil',401.5],['10 a 20 mil',453.7],['Acima de 20 mil',579.8]].map((r,i)=>({l:r[0],v:r[1],c:3,hl:capCls(M('cap'),C5)===i})),{unit:' km',dec:1,lw:'8em',meKey:'raio'}),'Regra de bolso calculada para esta página (regressão linear nos pontos médios 1; 3,5; 7,5 e 15 mil cabeças), não faz parte do relatório. O ganho por mil cabeças é maior nas faixas pequenas e menor nas grandes. Sua faixa aparece em vermelho.');
+card('reposicao','Figura 41','Raças presentes nos confinamentos',()=>`O <b>anelorado está em 100%</b> dos confinamentos. O cruzamento já é regra: 69,9% recebem animais sem raça definida e 61% têm cruzados britânicos. O Nelore PO quase não passa pelo cocho (4,1%).`,
+()=>bars([['Anelorado',100],['Sem raça definida (cruzado)',69.9],['Britânica cruzamento',61],['Outras raças zebuínas',47.2],['Continental cruzamento',4.9],['Nelore (PO)',4.1],['Composto sintético',2.4]].map(r=>({l:r[0],v:r[1]})),{max:100}),'Múltipla resposta: o mesmo confinamento recebe várias raças.');
+card('reposicao','Figura 19','Quem faz recria intensiva no cocho',()=>`Em média, <b>15,8%</b> das propriedades já recriam no cocho, uma forma de produzir a própria reposição e fugir da escassez de boi magro.`+perUF(D.recria,(u,r)=>`No ${H(u)}, ${pc(r[1])} ${r[1]>15.8?'(acima da média)':'(abaixo da média)'}.`),
+()=>bars(D.recria.map(r=>({l:r[0],v:r[1],uf:r[0]})),{avg:{v:15.8,l:'Média geral'},lw:'3.4em',max:28}));
+
+/* VENDA */
+card('venda','Figura 47','Para quantos frigoríficos se pretende vender em 2026',()=>`<b>45,1%</b> dos confinamentos dependem de <b>um único frigorífico</b>. Só 15% vendem para mais de três. Concentração de comprador é risco comercial: menos poder de barganha na hora de fechar escala.`+perUF(D.frig,(u,r)=>`No ${H(u)}, ${pc(r[1])} vendem para uma só indústria.`),
+()=>stack([...D.frig.map(r=>({l:r[0],uf:r[0],v:r.slice(1)})),{l:'Geral',v:[45.1,22.1,17.7,15],hl:false}],['Uma','Duas','Três','Mais de três'],{cls:[0,1,2,3]}),'* Base amostral menor que cinco propriedades.');
+card('venda','Figura 48','Parceria ou incentivo com a indústria',()=>`<b>Oito em cada dez</b> confinamentos (82,5%) têm algum tipo de parceria ou bonificação com frigorífico em 2026.`,
+()=>donut([{l:'Possui algum tipo de parceria',v:82.5,c:0},{l:'Sem parceria',v:17.5,c:1}]));
+card('venda','Figura 49','Tipos de bonificação praticados',()=>`O prêmio vem principalmente de <b>protocolos específicos</b> (53,4%) e de <b>qualidade de carcaça</b> (38,8%). Ou seja: a indústria paga pelo boi padronizado, não pelo volume.`,
+()=>bars([['Protocolos específicos',53.4],['Qualidade de carcaça',38.8],['Bonificação racial',28.2],['Contrato com escala',19.4],['Rastreabilidade',16.5],['Condições especiais de frete',8.7],['Couro',2.9]].map(r=>({l:r[0],v:r[1],c:1}))),'Entre os que têm parceria ou incentivo. Média geral.');
+card('venda','Figura 66','Quem usa proteção de preços',()=>`A proteção do <b>boi gordo</b> saltou para <b>54,9%</b> em 2026, pela primeira vez mais da metade dos confinadores. Nos <b>grãos</b>, 41%. Ainda assim, quase metade segue exposta ao preço do dia.`,
+()=>line(['2022','2023','2024','2025','2026'],[{n:'Boi gordo',c:0,v:[37.5,44.4,45,44.2,54.9]},{n:'Grãos',c:1,v:[34,37.4,34,35.5,41],below:i=>true}],{min:30,max:60,dec:1,unit:'%'}),'Amostras diferentes a cada edição.');
+
+/* GESTÃO */
+card('gestao','Figura 51','Para que se usa software',()=>`<b>93,8%</b> usam software na gestão operacional do confinamento. O ERP (53,5%) aparece nas operações maiores, com média de 13.500 cabeças; a gestão da pastagem por software ainda é minoria (25%).`,
+()=>bars([['Gestão operacional',93.8],['Gestão empresarial (ERP)',53.5],['Gestão de bovinos a pasto',25]].map(r=>({l:r[0],v:r[1]})),{max:100}));
+card('gestao','Figura 52','Ferramentas e tecnologias no confinamento',()=>`A <b>identificação eletrônica individual</b> já é padrão (85%). Daí para frente, tudo é nicho: estação meteorológica em 29%, e leitura de cocho por câmera em menos de 1%.`,
+()=>bars([['Identificação eletrônica individual',85],['Estação meteorológica',29],['BatchBox',13.1],['Drones de monitoramento',9.3],['Balança de autopesagem',5.6],['Aferição automática de consumo',2.8],['Câmeras (leitura de cocho)',0.9]].map(r=>({l:r[0],v:r[1],c:1})),{max:100}));
+card('gestao','Figura 54','Automação do trato por estado',()=>`Automatizar é sinal de operação mais tecnificada. Onde poucos automatizam, quem já automatizou está à frente da maioria do estado.`+perUF(D.auto,(u,r)=>`No ${H(u)}, ${pc(r[1])} automatizam a distribuição do trato e ${pc(r[2])} a mistura: ${r[1]<=50?`quem já automatiza a distribuição está ${r[1]<=34?'no <b>terço mais tecnificado</b>':'na <b>metade mais tecnificada</b>'} do estado, à frente de ${pc(100-r[1])} dos confinamentos`:`automatizar já é a regra no estado: quem ainda distribui o trato manualmente está atrás de ${pc(r[1])} dos confinamentos`}.`),
+()=>groups(D.auto.slice().sort((a,b)=>b[1]-a[1]).map(r=>({l:r[0],uf:r[0],v:[r[1],r[2]]})),['Distribuição do trato','Mistura do trato'],{lw:'3.4em',max:100}),STAR);
+card('gestao','Figura 55','Consultorias contratadas',()=>`<b>88,3%</b> contratam consultoria <b>nutricional</b>. As demais áreas ficam bem atrás: sanitária em 33,6% e financeira em apenas 11,7%, embora custo e margem decidam o resultado.`,
+()=>bars([['Nutricional',88.3],['Sanitária',33.6],['Financeira',11.7],['Ambiental',7],['Agrícola',5.5],['Reprodutiva',3.9],['Fiscal',3.9],['Gestão operacional',3.1]].map(r=>({l:r[0],v:r[1]})),{max:100}));
+
+/* DESEMPENHO */
+card('indices','Figura 56','O que o confinador considera decisivo',()=>`A <b>eficiência biológica</b> é o indicador mais lembrado (52,1%) e o mais citado como principal (33,3%). GMC e GMD vêm logo atrás. O foco migrou do ganho de peso vivo para o que de fato se vende: <b>a arroba</b>.`,
+()=>groups([['Eficiência biológica',52.1,33.3],['GMC',44.8,24],['GMD',39.6,27.1],['Rendimento de carcaça',17.7,7.3],['Outros',14.6,8.3]].map(r=>({l:r[0],v:[r[1],r[2]]})),['Entre os dois principais','Citado como principal']),'Outros: diferença de peso de entrada e saída, consumo de MS, conversão alimentar, arrobas produzidas, dias de cocho, peso de entrada e grau de acabamento.');
+card('indices','Para entender','O que é eficiência biológica',()=>`É quantos <b>quilos de matéria seca</b> o animal consome para produzir <b>uma arroba de carcaça</b>. Quanto <b>menor</b>, melhor.`,
+()=>`<div class=bars style="gap:10px;font-size:15px"><p style="margin:0">Ela piora quando o animal fica mais pesado e mais tempo no cocho, porque uma parte maior do ganho vira gordura, que custa mais energia. Também depende de <b>categoria e genética</b> (fêmeas e animais precoces depositam gordura antes; cruzados e machos inteiros convertem melhor), da <b>densidade energética</b> da dieta, do processamento do grão, da sanidade e da qualidade da reposição.</p><p style="margin:0">Por isso a comparação entre propriedades precisa considerar a realidade de cada uma: nível tecnológico e perfil dos animais.</p></div>`);
+card('indices','Tabela 18','Idade e peso na entrada e na saída',()=>`O macho típico entra com <b>380 kg</b> e 20 meses e sai com <b>551 kg</b> e 25 meses. Atenção ao ${H('peso máximo de entrada: 455,2 kg')}. É o <b>teto</b> da amostra, não a referência: nenhum confinamento declarou entrada média acima disso, e a maioria trabalha perto dos 380 kg.`,
+()=>ranges([{l:'Peso de entrada',min:300,mean:379.9,med:380.2,max:455.2,u:'kg',d:1,k:'pe',flag:'max'},{l:'Peso de saída',min:447.4,mean:551.2,med:550,max:690,u:'kg',d:1,k:'ps'},{l:'Idade de entrada',min:12,mean:20.4,med:20,max:30,u:'meses',d:1,k:'ie'},{l:'Idade de saída',min:18,mean:24.7,med:24,max:33,u:'meses',d:1,k:'is'}]),'Machos confinados.');
+card('indices','Tabela 20','Benchmarking dos indicadores técnicos',()=>{const ks=['gmd','gmc','eb','ca','rc'].filter(k=>M(k)!=null);return `Este é o quadro mais importante do estudo. O confinamento médio fica <b>108 dias</b> no cocho, consome <b>10,4 kg de MS</b> por dia, ganha <b>1,6 kg</b> de peso vivo e <b>1,1 kg</b> de carcaça, gasta <b>147 kg de MS por arroba</b> e rende <b>55,8%</b>. A distância entre o melhor e o pior é grande: a eficiência biológica vai de 114 a 197 kg MS/@.`+(ks.length?' Os seus números estão marcados com o losango preto.':' Preencha "Seus índices" logo acima para ver onde você está.')},
+()=>ranges([{l:'Dias de cocho',min:60,mean:107.9,med:105,max:180,u:'dias',d:1,k:'dias',dir:0},{l:'Consumo de MS',min:8.4,mean:10.4,med:10.5,max:13,u:'kg/cab./dia',d:1,k:'cms',dir:0},{l:'GMD',min:1.3,mean:1.6,med:1.6,max:2.2,u:'kg/cab./dia',d:2,k:'gmd',dir:1},{l:'GMC (ganho médio de carcaça)',min:0.8,mean:1.1,med:1.1,max:1.5,u:'kg/cab./dia',d:2,k:'gmc',dir:1},{l:'Conversão alimentar',min:5.3,mean:6.6,med:6.6,max:8.8,u:'kg MS/kg PV',d:1,k:'ca',dir:-1},{l:'Eficiência biológica',min:114,mean:147.3,med:145,max:197.1,u:'kg MS/@',d:1,k:'eb',dir:-1},{l:'Rendimento de carcaça',min:53.2,mean:55.8,med:55.8,max:58.5,u:'%',d:1,k:'rc',dir:1}]),'Machos confinados. A posição em percentual é uma estimativa desta página, interpolada entre mínimo, mediana e máximo, já que a distribuição completa não foi publicada.');
+card('indices','Tabela por estado','Indicadores técnicos por estado',()=>{const m=MET.find(x=>x[0]===S.m24)||MET[6];const gi=MET.indexOf(m);const g=D.geral[gi];return `Escolha o indicador. A média geral de <b>${m[1].toLowerCase()}</b> é <b>${nf(g,m[0]==='gmd'||m[0]==='gmc'?2:1)} ${m[2]}</b>${m[4]?` e, aqui, ${m[4]>0?'maior':'menor'} é melhor`:''}.`+(sel().length?' '+sel().map(u=>{const v=st(u,m[0]);return v==null?`${H(u)} não informou este indicador.`:`${H(u)}: ${nf(v,m[0]==='gmd'||m[0]==='gmc'?2:1)} ${m[2]}${m[4]?` (${(v-g)*m[4]>0?'melhor':(v-g)*m[4]<0?'pior':'igual'} que a média${D.st[u][0]?'; amostra reduzida':''})`:''}.`}).join(' '):'')},
+()=>{const m=MET.find(x=>x[0]===S.m24)||MET[6];const d=m[0]==='gmd'||m[0]==='gmc'?2:1;const gi=MET.indexOf(m);const it=UFS.map(u=>({l:u+(D.st[u]?D.st[u][0]:''),uf:u,v:st(u,m[0])})).filter(x=>x.v!=null);const mn=Math.min(...it.map(x=>x.v));return `<div class=mbtns>${MET.map(x=>`<button class=mbtn data-act="m24" data-m="${x[0]}" aria-pressed="${x[0]===m[0]}">${x[1]}</button>`).join('')}</div>`+bars(it,{unit:m[2]==='%'?'%':'',dec:d,avg:{v:D.geral[gi],l:'Média geral ('+m[2]+')'},lw:'3.4em',meKey:m[0],sort:m[4]<0?-1:1,max:Math.max(...it.map(x=>x.v),M(m[0])||0)*1.04})+`<p class=note>Ordenado do ${m[4]?'melhor para o pior':'maior para o menor'}. Barras começam em zero; diferenças entre estados são pequenas em escala absoluta.</p>`},STAR+' (–) indicador não informado no estado.');
+card('indices','Figura 58','GMD médio ao longo das edições',()=>`Depois do vale de 2021 e 2022 (1,50 kg), o GMD subiu para a casa de <b>1,60 kg/dia</b> em 2023 e está estável desde então. O ganho de peso vivo parou de evoluir; a fronteira agora é converter melhor em carcaça.`,
+()=>line(['2020','2021','2022','2023','2024','2025','2026'],[{n:'GMD',c:1,v:[1.55,1.5,1.5,1.6,1.59,1.6,1.59]}],{min:1.44,max:1.64,dec:2,aria:'GMD de 1,55 em 2020 a 1,59 em 2026'}),'Amostras diferentes a cada edição. Em kg/cab./dia.');
+card('indices','Figura 59','Rendimento de carcaça ao longo das edições',()=>`O rendimento de carcaça chegou a <b>55,8%</b> em 2026, o maior valor da série, depois de seis anos praticamente parados em torno de 55,6%.`,
+()=>line(['2020','2021','2022','2023','2024','2025','2026'],[{n:'RC',c:0,v:[55.6,55,55.6,55.7,55.6,55.6,55.8]}],{min:54.5,max:56,dec:1,unit:'%',aria:'Rendimento de carcaça de 55,6% em 2020 a 55,8% em 2026'}),'Amostras diferentes a cada edição.');
+
+/* IEP */
+const iep=()=>{const g=M('gmc'),e=M('eb');if(g==null||e==null)return null;const jg=judge(g,{min:0.8,med:1.1,mean:1.1,max:1.5,dir:1}).p,je=judge(e,{min:114,med:145,mean:147.3,max:197.1,dir:-1}).p;const v=(jg+je)/2;return {jg,je,v,grp:v<33.3?0:v<66.7?1:2}};
+card('iep','Tabela 24','Os três grupos de eficiência',()=>{const r=iep();return `O IEP soma, com <b>peso igual</b>, duas perguntas: quão rápido o animal faz carcaça (<b>GMC</b>) e quanto alimento gasta por arroba (<b>eficiência biológica</b>). Cada propriedade recebe um percentil de 0 a 100 em cada indicador e o índice é a média. O grupo de alta eficiência produz a arroba por <b>R$ 183,39</b>, contra <b>R$ 234,86</b> no de baixa: <b>28,1% mais barato</b>.`+(r?` Pelos seus números, você estaria no grupo de ${H(['baixa','média','alta'][r.grp]+' eficiência')} (IEP estimado ${nf(r.v,0)}).`:'')},
+()=>{const r=iep();return `<div class=grp3>${[['Baixa',1.0,156.5,234.86],['Média',1.1,143.0,203.68],['Alta',1.2,136.2,183.39]].map((g,i)=>`<div class="gc an${r&&r.grp===i?' me':''}"><h4>Eficiência ${g[0].toLowerCase()}</h4><div><span class=num>${nf(g[1])}</span><small>GMC, kg/dia</small></div><div><span class=num>${nf(g[2])}</span><small>EB, kg MS/@</small></div><div><span class=num style="color:${i===2?'var(--good)':i===0?'var(--bad)':'inherit'}">${nf(g[3],0)}</span><small>R$ por @ produzida</small></div></div>`).join('')}</div>`+`<div class="calc an">${r?`Seu IEP estimado: <span class=num>${nf(r.v,0)}</span> de 100. Percentil em GMC ≈ ${nf(r.jg,0)}; em eficiência biológica ≈ ${nf(r.je,0)}.`:'Informe seu <b>GMC</b> e sua <b>eficiência biológica</b> em "Seus índices" para estimar seu IEP.'}</div>`},'Custo por @ considera custos nutricional e operacional. O IEP pessoal é uma aproximação desta página: o estudo usa os percentis reais da amostra, aqui eles são interpolados entre mínimo, mediana e máximo da Tabela 20.');
+card('iep','Tabela 25','Eficiência e custo andam juntos',()=>`<b>80%</b> das propriedades de alta eficiência estão no terço de <b>menor custo</b> por arroba e <b>nenhuma</b> está no de maior custo. No grupo de baixa eficiência, 60% estão no terço mais caro. Entre os indicadores, o <b>GMC</b> é o que mais se relaciona com custo: quanto maior o ganho de carcaça, mais barata a arroba.`,
+()=>stack([['Alta',80,20,0],['Média',46.7,33.3,20],['Baixa',10,30,60]].map((r,i)=>({l:r[0],v:r.slice(1),hl:iep()&&iep().grp===2-i})),['Custo baixo','Custo médio','Custo alto'],{cls:[0,1,3],lw:'3.6em',detail:'all'}),'Distribuição de cada grupo de eficiência entre as faixas de custo por @, em % do grupo.');
+card('iep','Tabelas 26 e 27','A dieta mais cara não explica a diferença',()=>`O custo da dieta por dia é praticamente o mesmo em todas as faixas (R$ 12,30 a 12,80). O que muda é quanto dessa dieta vira carcaça: a arroba sai <b>R$ 30 mais barata</b> no melhor terço de eficiência biológica e <b>R$ 47 mais barata</b> no melhor terço de GMC. Correlação entre custo da dieta e EB ou GMC: praticamente <b>zero</b> (−0,03 e 0,03). Compare dietas pelo <b>custo por arroba</b>, nunca pelo custo diário.`,
+()=>`<p class=fg style="margin-top:0">Por terço de eficiência biológica</p>`+bars([['EB melhor · 133,6',192.5,'dieta R$ 12,80/dia'],['EB intermediária · 145,4',207.9,'R$ 12,30/dia'],['EB pior · 162,8',222.3,'R$ 12,60/dia']].map(r=>({l:`${r[0]}<br><small style="color:var(--mut)">${r[2]}</small>`,v:r[1]})),{unit:'',pre:'R$ ',dec:1,lw:'9.5em',max:265})+`<p class=fg>Por terço de GMC</p>`+bars([['GMC alto · 1,2',185,'dieta R$ 12,40/dia'],['GMC intermediário · 1,1',211.8,'R$ 12,80/dia'],['GMC baixo · 1,0',232,'R$ 12,50/dia']].map(r=>({l:`${r[0]}<br><small style="color:var(--mut)">${r[2]}</small>`,v:r[1],c:1})),{unit:'',pre:'R$ ',dec:1,lw:'9.5em',max:265}),'Custo por @ produzida (R$). Faixas definidas pelos terços de cada indicador; machos.');
+card('iep','Tabela 28','Como ler o IEP: um indicador de cada vez',()=>`Ser bom em um não garante ser bom no outro: só <b>53,4%</b> ocupam a mesma posição nos dois. Entre os de melhor eficiência biológica, 63,2% também estão no topo de GMC. A leitura é em duas etapas. <b>Bom GMC com eficiência ruim</b>: olhe consumo e dieta. <b>Boa eficiência com GMC baixo</b>: olhe reposição, genética e tempo de cocho.`,
+()=>{const m=[[5.3,31.6,63.2],[36.8,36.8,26.3],[60,30,10]];const rl=['EB no melhor terço','EB intermediária','EB no pior terço'];return `<div class=mx><div></div><div class=hd>GMC terço inferior</div><div class=hd>GMC intermediário</div><div class=hd>GMC terço superior</div>${m.map((r,i)=>`<div class=rl>${rl[i]}</div>${r.map(v=>`<div class="cell an" style="background:color-mix(in srgb,var(--c0) ${Math.round(v*1.4)}%,transparent);color:${v>40?'#fff':'var(--ink)'}">${pc(v)}</div>`).join('')}`).join('')}</div>`},'Cada linha soma 100%. Terços de mesmo tamanho em cada indicador.');
+
+/* CUSTOS */
+card('custos','Tabela 29','Os principais custos do confinamento',()=>`A diária média é de <b>R$ 14,44</b> por cabeça (R$ 12,50 de dieta e R$ 2,17 de operação) e a arroba produzida custa em média <b>R$ 211,65</b>. Entre o confinamento mais barato e o mais caro, a arroba varia de R$ 155 a R$ 286.`,
+()=>ranges([{l:'Custo nutricional',min:8.5,mean:12.5,med:12.5,max:16.54,u:'R$/cab./dia',d:2,k:'nutr',dir:-1},{l:'Custo operacional',min:0.5,mean:2.17,med:2,max:6,u:'R$/cab./dia',d:2,k:'oper',dir:-1},{l:'Diária',min:10.54,mean:14.44,med:14.3,max:21,u:'R$/cab./dia',d:2,k:'diaria',dir:-1},{l:'Custo por @ produzida',min:154.69,mean:211.65,med:215,max:286.21,u:'R$/@',d:2,k:'arroba',dir:-1}]),'A soma das médias nutricional e operacional não bate com a diária porque cada custo foi informado por um conjunto diferente de propriedades.');
+card('custos','Figura 60','Diária por estado',()=>`A diária média da amostra é <b>R$ 14,67</b>. O Mato Grosso tem a menor (R$ 13,01), puxada pela dieta mais barata, reflexo da oferta local de grãos.`+perUF(D.custo,(u,r)=>`No ${H(u)} a diária é R$ ${nf(r[3],2)}, ${r[3]<14.67?`R$ ${nf(14.67-r[3],2)} abaixo`:`R$ ${nf(r[3]-14.67,2)} acima`} da média (${D.custo.findIndex(x=>x===r)+1}ª mais cara de ${D.custo.length}).`),
+()=>{const rows=D.custo.map(r=>({l:r[0],uf:r[0],v:[r[1],r[2]]}));if(M('nutr')!=null&&M('oper')!=null){rows.push({l:'Você',v:[M('nutr'),M('oper')],you:1});rows.sort((a,b)=>(b.v[0]+b.v[1])-(a.v[0]+a.v[1]))}rows.push({l:'Geral',v:[12.5,2.17]});return stack(rows,['Nutricional','Operacional'],{cls:[0,1],abs:Math.max(16.2,...rows.map(r=>r.v[0]+r.v[1])),pre:'',dec:2,min:15,detail:'hl'})},'R$/cabeça/dia. O total à direita é a diária. '+STAR);
+card('custos','Figura 65','Custo operacional por porte',()=>`Ao contrário do que se espera, o confinamento maior <b>não</b> dilui o custo operacional: ele sobe de R$ 1,79 nos de até 2 mil cabeças para <b>R$ 2,79</b> nos acima de 20 mil, 56% a mais por cabeça/dia. Estrutura, equipe e logística pesam mais que a escala.`,
+()=>bars([['Até 2 mil cab.',1.79],['2 a 5 mil',2.04],['5 a 10 mil',2.02],['10 a 20 mil',2.36],['Acima de 20 mil',2.79]].map((r,i)=>({l:r[0],v:r[1],hl:capCls(M('cap'),C5)===i})),{unit:'',pre:'R$ ',dec:2,lw:'8em',max:3.1}),'R$/cabeça/dia. Sua faixa, se informada, aparece em vermelho.');
+
+/* NUTRIÇÃO */
+card('nutricao','Figura 71','Dietas usadas na engorda',()=>`Praticamente todos usam dieta de <b>terminação</b> (99,2%) e quase nove em dez fazem <b>adaptação</b> (89,8%). Dieta de crescimento é usada por um terço.`,
+()=>bars([['Terminação 1',99.2],['Adaptação',89.8],['Crescimento',34.7],['Terminação 2',4.2]].map(r=>({l:r[0],v:r[1],c:1})),{max:100,lw:'7.5em'}));
+card('nutricao','Figura 72','Volumoso e concentrado na dieta',()=>`A dieta média tem <b>82,8% de concentrado</b>. O confinamento brasileiro é de alto grão.`+perUF(D.vol,(u,r)=>`No ${H(u)}, ${pc(100-r[1])} de concentrado.`)+(M('vol')!=null?` A sua dieta tem ${pc(100-M('vol'))} de concentrado.`:''),
+()=>{const rows=[{l:'Geral',v:[17.2,82.8]},...D.vol.map(r=>({l:r[0],uf:r[0],v:[r[1],+(100-r[1]).toFixed(1)]}))];if(M('vol')!=null)rows.splice(1,0,{l:'Você',v:[M('vol'),100-M('vol')],you:1});return stack(rows,['Volumoso','Concentrado'],{cls:[1,0],detail:'none'})},STAR);
+card('nutricao','Figura 73','Fontes de energia',()=>`O <b>milho moído</b> está em 69,7% das dietas; milho reidratado ou úmido, em um quarto. Casca de soja (21,8%) e polpa cítrica (11,8%) são os coprodutos mais usados.`,
+()=>bars([['Milho moído',69.7],['Milho reidratado/úmido',25.2],['Casca de soja',21.8],['Polpa cítrica',11.8],['Sorgo moído',10.9],['Gérmen de milho',9.2],['Sorgo reidratado',7.6],['Gordura protegida/óleo',4.2],['Melaço',4.2],['Snaplage',3.4],['Resíduo de limpeza de milho',1.7],['Milheto moído',0.8],['Farelo de arroz',0.8],['Aveia',0.8]].map(r=>({l:r[0],v:r[1],c:1}))),'% das fazendas que usam cada insumo na dieta de terminação.');
+card('nutricao','Figura 74','Fontes de proteína',()=>`O <b>DDG/DDGS</b>, coproduto do etanol de milho, virou a proteína mais usada (58%), à frente do caroço de algodão (29,4%). O farelo de soja aparece em só 12,6% das dietas.`,
+()=>bars([['DDG/DDGS',58],['Caroço de algodão',29.4],['Torta de algodão',16.8],['Farelo de soja',12.6],['Farelo de amendoim',10.9],['WDG',9.2],['Farelo de algodão',7.6],['Glúten/refinazil/promil',6.7],['Soja em grão/torta',2.5],['Resíduo de cervejaria',1.7],['Farelo de trigo',0.8]].map(r=>({l:r[0],v:r[1]}))),'% das fazendas que usam cada insumo na dieta de terminação.');
+card('nutricao','Figura 75','Fontes de volumoso',()=>`Três volumosos dominam: <b>silagem de capim</b> (34,5%), <b>silagem de milho</b> (31,9%) e <b>bagaço de cana</b> (22,7%).`,
+()=>bars([['Silagem de capim',34.5],['Silagem de milho',31.9],['Bagaço de cana',22.7],['Silagem de sorgo',5.9],['Feno',5],['Capulho de algodão',4.2],['Silagem de cana',4.2],['Silagem de milheto',3.4],['Casca/palha de amendoim',1.7],['Capim picado (verde)',0.8],['Casca de algodão',0.8],['Línter de algodão',0.8]].map(r=>({l:r[0],v:r[1],c:3}))),'% das fazendas que usam cada insumo na dieta de terminação.');
+card('nutricao','Figura 80','Aditivos por estado',()=>`A <b>monensina</b> responde por 65,1% das menções a aditivos; adsorventes vêm em seguida (23,3%). Só 1,4% não usa nenhum aditivo.`+perUF(D.adit,(u,r)=>`No ${H(u)}, monensina é ${pc(r[1])} das menções${r[2]?` e adsorventes ${pc(r[2])}`:''}.`),
+()=>{const g=r=>[r[1],r[2],r[3],+(r[4]+r[5]+r[6]).toFixed(1),r[7]];return stack([...D.adit.map(r=>({l:r[0],uf:r[0],v:g(r)})),{l:'Geral',v:g(['',65.1,23.3,5.5,3.4,0.7,0.7,1.4])}],['Monensina','Adsorventes','Salinomicina','Outros*','Nenhum aditivo'],{cls:[0,1,2,3,4],detail:'hl'})},'* Outros: virginiamicina (3,4% no geral), flavomicina (0,7%) e narasina (0,7%). Os seus estados mostram todos os valores abaixo da barra. Estados com amostra reduzida: percentuais refletem só essas propriedades.');
+card('nutricao','Figura 81','Aditivos: 2025 contra 2026',()=>`A <b>monensina</b> ganhou espaço (55,2% para 65,1%) e a <b>virginiamicina</b> despencou (15,1% para 3,4%). Quem não usa nenhum aditivo caiu de 4,6% para 1,4%.`,
+()=>groups([['Monensina',65.1,55.2],['Adsorventes',23.3,18.8],['Salinomicina',5.5,1.3],['Virginiamicina',3.4,15.1],['Narasina',0.7,2.9],['Flavomicina',0.7,2.1],['Não usa nenhum',1.4,4.6]].map(r=>({l:r[0],v:[r[1],r[2]]})),['2026','2025'],{cls:[1,0]}),'% das menções.');
+card('nutricao','Figura 83','Aditivos funcionais em alta',()=>`Os ingredientes funcionais dobraram ou mais em um ano. O salto maior é dos <b>aromatizantes</b>: de 1,3% para <b>21,8%</b>. Óleos funcionais passaram de 9% para 20,8%.`,
+()=>groups([['Óleos funcionais',9,20.8],['Aromatizantes',1.3,21.8],['Outros',10.9,22.8],['Prebióticos',2.6,8.9],['Probióticos',3.8,7.9],['Taninos',3.8,7.9]].map(r=>({l:r[0],v:[r[2],r[1]]})),['2026','2025'],{cls:[1,0]}),'% das menções.');
+card('nutricao','Figura 85','Grão úmido ou reidratado por porte',()=>`Quanto maior o confinamento, mais ele processa grão: de <b>18,2%</b> nos de até 2 mil cabeças para <b>64,3%</b> nos acima de 20 mil. Reidratar exige estrutura e escala.`,
+()=>bars([['Até 2 mil cab.',18.2],['2 a 5 mil',33.3],['5 a 10 mil',50],['10 a 20 mil',62.5],['Acima de 20 mil',64.3]].map((r,i)=>({l:r[0],v:r[1],c:1,hl:capCls(M('cap'),C5)===i})),{lw:'8em',max:100}),'Sua faixa, se informada, aparece em vermelho.');
+card('nutricao','Figura 87','Uso de silagem por estado',()=>`<b>82,5%</b> dos confinamentos usam silagem, como volumoso ou como grão reidratado.`+perUF(D.sil,(u,r)=>`No ${H(u)}, ${pc(r[1])}.`),
+()=>bars(D.sil.map(r=>({l:r[0],v:r[1],uf:r[0]})),{avg:{v:82.5,l:'Média'},lw:'3.4em',max:100}),'Silagem inclui a de volumoso e a de grão reidratado. '+STAR);
+card('nutricao','Figura 89','Tratos por dia',()=>`O padrão é <b>4 tratos diários</b> (57,9%). Ninguém trata uma vez só e 71% tratam quatro vezes ou mais.`+(M('tratos')!=null?` Você faz ${nf(M('tratos'),0)}.`:''),
+()=>bars([['1',0],['2',5.3],['3',23.7],['4',57.9],['Mais de 4',13.2]].map(r=>({l:r[0],v:r[1],c:3,hl:M('tratos')!=null&&(r[0]==='Mais de 4'?M('tratos')>4:+r[0]===M('tratos'))})),{lw:'5.5em',max:65}),'Seu número de tratos, se informado, aparece em vermelho.');
+card('nutricao','Figura 90','Leitura de cocho',()=>`Quase todos leem cocho (99,1%). Metade faz a <b>leitura matinal com ajuste</b>; um quarto lê mais de duas vezes ao dia.`,
+()=>bars([['Leitura matinal com ajuste',53.2],['Mais de 2 leituras no dia',25.7],['Diurna e noturna com ajuste',19.3],['Matinal sem ajuste',0.9],['Não realiza',0.9]].map(r=>({l:r[0],v:r[1]})),{max:60}));
+
+/* SANIDADE */
+card('sanidade','Figura 91','Rastreabilidade individual',()=>`Apesar de 85% terem identificação eletrônica, só <b>43,4%</b> fazem rastreabilidade individual. Há chip no animal sem o dado virar rastreio.`,
+()=>donut([{l:'Sim',v:43.4,c:0},{l:'Não',v:56.6,c:1}]));
+card('sanidade','Figura 94','Protocolo sanitário de entrada',()=>`<b>Todos</b> adotam protocolo de entrada. Vermifugação (95,6%), vacina contra clostridioses (88,6%) e respiratória (86,8%) formam o pacote básico.`,
+()=>bars([['Vermifugação',95.6],['Vacina contra clostridioses',88.6],['Vacina respiratória',86.8],['Vacina contra raiva',35.1],['Controle de ectoparasitas',28.1],['Suplementação injetável',19.3],['Outros',3.5]].map(r=>({l:r[0],v:r[1],c:1})),{max:100}),'Múltipla resposta.');
+card('sanidade','Figura 95','Custo do protocolo de entrada',()=>`Mais da metade (<b>53,4%</b>) gasta <b>acima de R$ 15</b> por cabeça no protocolo de entrada; 92% gastam mais de R$ 10.`,
+()=>bars([['Mais de R$ 15',53.4],['R$ 10 a 15',38.4],['R$ 8 a 10',6.8],['R$ 3 a 5',1.4]].map(r=>({l:r[0],v:r[1]})),{lw:'7.5em',max:60}),'R$ por cabeça.');
+card('sanidade','Figura 97','O que mais adoece',()=>`<b>Doença respiratória</b> (51,4%) e <b>casco</b> (39,6%) concentram a morbidade. Casco é problema de piso e drenagem, o que conversa com a infraestrutura mais adiante.`,
+()=>bars([['Respiratórias',51.4],['Casco',39.6],['Refugo de cocho',15.3],['Comportamentais',13.5],['Metabólicos',10.8],['Tristeza parasitária',9],['Clostridioses',2.7],['Verminoses',0.9],['Neurológicas',0.9]].map(r=>({l:r[0],v:r[1],c:1}))));
+card('sanidade','Figura 100','O que mais mata',()=>`<b>Respiratórias</b> lideram também as mortes (43,8%). Em segundo vem a <b>fratura</b> (25,7%), uma causa de manejo e instalação, portanto evitável.`,
+()=>bars([['Respiratórias',43.8],['Fratura',25.7],['Outros (acidentes, desconhecidas)',13.3],['Metabólicos',9.5],['Clostridioses',8.6],['Tristeza parasitária',7.6],['Predadores',1],['Neurológicas',1]].map(r=>({l:r[0],v:r[1],c:3}))));
+card('indices','Tabela 38','Mortalidade anual por estado',()=>`A mortalidade média é de <b>0,43%</b> ao ano (mediana 0,32%). O pior caso da amostra chegou a 1,30%.`+perUF(D.mort,(u,r)=>`No ${H(u)}, média de ${pc(r[2],2)}${r[2]<0.43?', abaixo':r[2]>0.43?', acima':', igual'} da média geral.`)+(M('mort')!=null?` A sua é de ${pc(M('mort'),2)}.`:''),
+()=>spans(D.mort.map(r=>({uf:r[0],min:r[1],mean:r[2],med:r[3],max:r[4]})).concat([{uf:'Geral',min:.07,mean:.43,med:.32,max:1.3}]),{max:1.3,u:'%',d:2,k:'mort'})+(M('mort')!=null?badge(M('mort'),{min:.07,mean:.43,med:.32,max:1.3,u:'%',d:2,dir:-1}):''),STAR);
+card('sanidade','Figura 103','Treinamento em bem-estar animal',()=>`<b>82,3%</b> já treinam a equipe em bem-estar. Dos que não treinam, a maioria (12,9% do total) não pretende começar.`,
+()=>donut([{l:'Sim',v:82.3,c:0},{l:'Não, e não tem intenção',v:12.9,c:1},{l:'Não, mas pretende aplicar',v:4.8,c:2}]));
+
+/* INFRA */
+card('infra','Tabela por estado','Espaço por animal nas águas e na seca',()=>`Na seca, quando os currais enchem, o espaço por animal encolhe em quase todos os estados: no MT a média cai de 48,6 para 23,6 m². O Paraná é a exceção.`+perUF(D.lot,(u,r)=>`No ${H(u)}, ${nf(r[1][1])} m² nas águas e ${nf(r[2][1])} m² na seca.`),
+()=>{const i=S.lot?2:1;const rows=D.lot.map(r=>({uf:r[0],min:r[i][0],mean:r[i][1],med:r[i][2],max:r[i][3]}));return `<div class=mbtns><button class=mbtn data-act=lot data-m=0 aria-pressed="${!S.lot}">Águas</button><button class=mbtn data-act=lot data-m=1 aria-pressed="${!!S.lot}">Seca</button></div>`+spans(rows,{max:90,u:' m²',d:1})},'Taxa de lotação em m² por animal. O recorte enviado termina em Rondônia; outros estados podem constar no relatório. '+STAR);
+card('infra','Figura 105','Piso no pé de cocho',()=>`<b>42,3%</b> dos currais não têm calçamento no pé de cocho, justamente onde o boi passa o dia. Só 11,4% têm currais 100% concretados.`,
+()=>bars([['Sem calçamento',42.3],['De 1 a 2 metros',20.3],['De 2 a 3 metros',14.6],['Currais 100% concretados',11.4],['Parcialmente concretados',8.1],['Mais de 3 metros',2.4],['Menos de 1 metro',0.8]].map(r=>({l:r[0],v:r[1],c:2}))));
+card('infra','Figura 107','Piso no bebedouro',()=>`O quadro se repete no bebedouro: <b>43,1%</b> sem calçamento.`,
+()=>bars([['Sem calçamento',43.1],['De 1 a 2 metros',18.7],['De 2 a 3 metros',13],['100% concretados',11.4],['Menos de 1 metro',8.1],['Parcialmente concretados',5.7]].map(r=>({l:r[0],v:r[1],c:1}))));
+card('infra','Figuras 109 e 111','Cocho e baia cobertos',()=>`Cobertura ainda é exceção: <b>75%</b> dos cochos e <b>82,4%</b> das baias são totalmente descobertos.`,
+()=>`<p class=fg style="margin-top:0">Cocho</p>`+donut([{l:'Descoberto',v:75,c:0},{l:'Coberto',v:16.1,c:1},{l:'Parcialmente coberto',v:8.9,c:2}])+`<p class=fg>Baia</p>`+donut([{l:'Descoberta',v:82.4,c:0},{l:'Parcialmente coberta',v:16,c:2},{l:'100% coberta',v:1.6,c:1}]));
+card('infra','Figura 113','Drenagem dos currais',()=>`A maioria depende só da <b>declividade do terreno</b> (39%) ou dela com canaletas no próprio solo (34,1%). <b>13%</b> não têm drenagem alguma.`,
+()=>bars([['Declividade do terreno',39],['Declividade e canaletas no solo',34.1],['Não possui',13],['Declividade e canaletas concretadas',12.2],['Tubulação',1.6]].map(r=>({l:r[0],v:r[1],c:r[0]==='Não possui'?1:0}))));
+card('infra','Figuras 116 e 117','Destino dos dejetos',()=>`<b>95,9%</b> coletam e aproveitam os dejetos. Entre os que enriquecem o resíduo, a <b>composteira</b> (52,3%) e a <b>esterqueira</b> (47,7%) dividem a preferência.`,
+()=>`<p class=fg style="margin-top:0">Coleta</p>`+donut([{l:'Coleta e aproveitamento',v:95.9,c:0},{l:'Coleta sem aproveitamento',v:4.1,c:1}])+`<p class=fg>Enriquecimento do resíduo</p>`+donut([{l:'Composteira',v:52.3,c:1},{l:'Esterqueira',v:47.7,c:0}]));
+card('infra','Figura 123','Infraestrutura: ano todo contra 1 ou 2 ciclos',()=>`Quem confina <b>o ano todo</b> investe mais em todos os itens: 66% têm calçamento no pé de cocho, contra 35,3% de quem faz um ou dois ciclos.`,
+()=>groups([['Calçamento no pé de cocho',66,35.3],['Calçamento no pé de bebedouro',59.6,36.4],['Drenagem com canaletas',46.8,30.3],['Cocho com cobertura',30.4,20],['Sombreamento das baias',23.4,14.3]].map(r=>({l:r[0],v:[r[1],r[2]]})),['Ano todo','1 ou 2 ciclos'],{cls:[0,1]}));
+card('infra','Figura 124','Itens do score de infraestrutura',()=>`<b>Balança rodoviária</b> é quase universal (77,1%). Sombreamento e ruas pavimentadas ficam abaixo de 18%: são os itens com mais espaço para avançar.`,
+()=>bars([['Balança rodoviária',77.1],['Calçamento de pé de cocho',57.7],['Tronco hidráulico',55.9],['Cobertura de cocho',25],['Ruas pavimentadas',17.9],['Sombreamento',17.6]].map(r=>({l:r[0],v:r[1],c:2})),{max:100}));
+
+/* PESSOAS */
+card('pessoas','Figura 127','Desafios da porteira para dentro',()=>`<b>Mão de obra</b> é, de longe, o maior desafio interno: 66,7% das respostas. Nenhum outro passa de 10%.`,
+()=>bars([['Mão de obra',66.7],['Manutenção e infraestrutura',8.3],['Compra de bovinos',6.8],['Manejo de pastagens',6.1],['Sanidade do rebanho',4.5],['Implantar tecnologia',4.5],['Insumos',3.8],['Desempenho produtivo',3],['Gestão de pessoas',2.3],['Gestão de dados',2.3],['Outros',12.1]].map(r=>({l:r[0],v:r[1],c:r[0]==='Outros'?1:0}))),'Outros: metas, capital de giro, energia, gestão, estoque, risco, logística, manejo nutricional, processos e sucessão.');
+card('pessoas','Tabela 39','Colaboradores por porte',()=>`A equipe do confinamento cresce em degraus: até 5 mil cabeças, 3 a 5 pessoas; acima de 10 mil, 25 a 30.`+(M('colab')!=null?` Você informou ${nf(M('colab'),0)} colaboradores no confinamento.`:''),
+()=>groups([['Até 1.500',7,3],['1.501 a 3.000',14,4],['3.001 a 5.000',16,5],['5.001 a 10.000',20,13],['10.001 a 20.000',48,25],['Acima de 20.000',57,30]].map((r,i)=>({l:r[0],v:[r[1],r[2]],hl:capCls(M('cap'),C6)===i})),['Pecuária (fazenda toda)','Confinamento'],{unit:'',dec:0,lw:'7.5em',cls:[2,0]}),'Média de colaboradores, por capacidade estática.');
+card('pessoas','Figura 129','Bois confinados por colaborador',()=>{const c=M('cap'),k=M('colab');return `A escala aumenta a produtividade da equipe: de <b>810</b> cabeças por pessoa nos menores para <b>2.407</b> nos acima de 20 mil. A faixa de 3 a 5 mil foge à regra, com 1.911.`+(c!=null&&k?` Você tem ${nf(c/k,0)} cabeças por colaborador.`:'')},
+()=>{const c=M('cap'),k=M('colab');const it=[['Até 1.500',810],['1.501 a 3.000',980],['3.001 a 5.000',1911],['5.001 a 10.000',1344],['10.001 a 20.000',1656],['Acima de 20.000',2407]].map((r,i)=>({l:r[0],v:r[1],c:3,hl:capCls(c,C6)===i}));if(c!=null&&k)it.push({l:'Você',v:c/k,you:1});return bars(it,{unit:'',dec:0,lw:'7.5em'})},'Por capacidade estática.');
+card('pessoas','Figura 134','Os maiores desafios dos próximos anos',()=>`<b>Reposição</b> (45,2%) e <b>oscilação de preços</b> (31,5%) somam três quartos das respostas. Os dois riscos estão fora da porteira, o que explica o avanço da recria no cocho e da proteção de preços vistos antes.`,
+()=>bars([['Reposição',45.2],['Oscilações de preços',31.5],['Aumento dos custos de produção',11],['Desafios climáticos',8.2],['Mão de obra',6.8],['Adoção de tecnologias',6.8],['Política',5.5],['Outros',11]].map(r=>({l:r[0],v:r[1],c:r[0]==='Outros'?1:2}))),'Outros: crédito, logística, produtividade, mercado externo, relação com a indústria, sanidade, sustentabilidade e juros.');
+
+/* ---------- render ---------- */
+const ORD=['Tabela 18','Tabela 20','Para entender','Tabela por estado','Tabela 38','Figura 58','Figura 59','Figura 56'];
+const main=document.getElementById('main');
+function render(){
+ DRAW.length=0;figN=0;
+ main.innerHTML=CH.map(([id,t,lead])=>`<section class=ch id="${id}"><h2>${t}</h2><p>${lead}</p>${K.filter(k=>k.ch===id).sort((a,b)=>id==='indices'?ORD.indexOf(a.fig)-ORD.indexOf(b.fig):0).map(k=>{let tk='',ch='';try{tk=k.tk();ch=k.chart()}catch(e){ch='<p class=note>Não foi possível desenhar este gráfico.</p>'}return `<article class=card><span class=fn>${k.fig}</span><h3>${k.t}</h3><p class=tk>${tk}</p>${ch}<p class=src>${k.note?k.note+' ':''}${SRC}</p></article>`}).join('')}</section>`).join('')+`<p class=src style="text-align:center;padding:30px 0 50px;border:0">Releitura visual dos resultados do <b>Confina Brasil 2026</b>, levantamento elaborado pela <b>Scot Consultoria</b>. Os créditos do estudo, dos dados e das análises originais são inteiramente deles.</p>`;
+ DRAW.forEach(([id,fn])=>{const s=document.getElementById(id);if(s){fn(s);RO.observe(s)}});
+ anim();
+ const b=document.getElementById('ufbtn');b.textContent=S.ufs.length?'Estados: '+S.ufs.join(', '):'Meus dados';
+}
+let AIO=null;
+function anim(){
+ if(AIO)AIO.disconnect();
+ const els=[...main.querySelectorAll('.an')];
+ if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){els.forEach(e=>e.classList.add('in'));return}
+ AIO=new IntersectionObserver(es=>{es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left).forEach((e,k)=>{e.target.style.setProperty('--d',Math.min(k*85,1300)+'ms');e.target.classList.add('in');AIO.unobserve(e.target)})},{rootMargin:'0px 0px -10% 0px',threshold:0});
+ els.forEach(e=>AIO.observe(e));
+}
+const RO=new ResizeObserver(es=>es.forEach(e=>{const d=DRAW.find(x=>x[0]===e.target.id);if(d&&e.contentRect.width)d[1](e.target)}));
+function chips(){document.getElementById('chips').innerHTML=UFS.map(u=>`<button class=chip data-act=uf data-u="${u}" aria-pressed="${S.ufs.includes(u)}" title="${UFN[u]}">${u}</button>`).join('')}
+document.getElementById('nav').innerHTML=CH.map(([id,t])=>`<a href="#${id}" data-id="${id}">${t}</a>`).join('');
+chips();render();
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+ if(a==='uf'){const u=t.dataset.u;S.ufs=S.ufs.includes(u)?S.ufs.filter(x=>x!==u):[...S.ufs,u];save();chips();render()}
+ else if(a==='m24'){S.m24=t.dataset.m;save();render()}
+ else if(a==='lot'){S.lot=+t.dataset.m;save();render()}
+ else if(a==='setup'){document.getElementById('setup').scrollIntoView({behavior:'smooth'})}
+ else if(a==='start'){document.getElementById(CH[0][0]).scrollIntoView({behavior:'smooth'})}
+ else if(a==='clear'){S.me={};document.querySelectorAll('#fields input').forEach(i=>i.value='');save();render()}
+});
+let tm;document.getElementById('fields').addEventListener('input',e=>{const i=e.target;if(!i.dataset.k)return;S.me[i.dataset.k]=i.value.trim();save();clearTimeout(tm);tm=setTimeout(render,350)});
+const links=[...document.querySelectorAll('#nav a')];
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.dataset.id===x.target.id));const on=links.find(l=>l.dataset.id===x.target.id);const nv=document.getElementById('nav');if(on&&nv)nv.scrollTo({left:on.offsetLeft-nv.clientWidth/2+on.clientWidth/2,behavior:'smooth'})}}),{rootMargin:'-45% 0px -50% 0px'});
+const obs=()=>document.querySelectorAll('.ch').forEach(s=>io.observe(s));obs();
+new MutationObserver(()=>{io.disconnect();obs()}).observe(main,{childList:true});
+}
+</script>
+</body>
+</html>

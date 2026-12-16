@@ -9,7 +9,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "verificar-dist": "node scripts/verificar-dist.mjs",
-    "conferir-dados": "tsx scripts/conferir-dados.ts"
+    "conferir-dados": "tsx scripts/conferir-dados.ts",
+    "extrair-html": "tsx scripts/extrair-html.mts"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

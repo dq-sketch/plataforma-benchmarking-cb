@@ -1,0 +1,2018 @@
+{
+  "capitulos": [
+    {
+      "id": "indices",
+      "titulo": "Índices técnicos",
+      "abertura": "O benchmarking de desempenho do macho confinado: peso e idade, ganho, consumo, eficiência, rendimento e mortalidade. Os seus números, se preenchidos acima, aparecem marcados com o losango preto."
+    },
+    {
+      "id": "iep",
+      "titulo": "Índice de Eficiência Produtiva",
+      "abertura": "O índice criado pela Scot Consultoria para comparar eficiência entre confinamentos."
+    },
+    {
+      "id": "custos",
+      "titulo": "Custos",
+      "abertura": "Quanto custa a diária e a arroba produzida, por estado e por porte."
+    },
+    {
+      "id": "manejo",
+      "titulo": "Manejo do lote",
+      "abertura": "Como os confinadores montam os lotes, quando vendem e quantas vezes giram os currais no ano."
+    },
+    {
+      "id": "reposicao",
+      "titulo": "Reposição",
+      "abertura": "De onde vem o boi que entra no cocho, de quão longe e de que raça. A reposição é apontada como o maior desafio do setor."
+    },
+    {
+      "id": "venda",
+      "titulo": "Venda e mercado",
+      "abertura": "Para quantos frigoríficos se vende, que bonificações existem e quem já protege preço."
+    },
+    {
+      "id": "gestao",
+      "titulo": "Gestão e tecnologia",
+      "abertura": "Softwares, ferramentas, automação e consultorias."
+    },
+    {
+      "id": "nutricao",
+      "titulo": "Nutrição",
+      "abertura": "O que vai no cocho: dietas, ingredientes, aditivos e manejo de trato."
+    },
+    {
+      "id": "sanidade",
+      "titulo": "Sanidade e bem-estar",
+      "abertura": "Protocolos e o que adoece e mata no confinamento. A mortalidade por estado está em Índices técnicos."
+    },
+    {
+      "id": "infra",
+      "titulo": "Infraestrutura e ambiente",
+      "abertura": "Espaço, piso, cobertura, drenagem e destino dos dejetos."
+    },
+    {
+      "id": "pessoas",
+      "titulo": "Pessoas e desafios",
+      "abertura": "Equipe por porte de confinamento e o que tira o sono do pecuarista."
+    }
+  ],
+  "figuras": [
+    {
+      "capitulo": "indices",
+      "fig": "Tabela 18",
+      "titulo": "Idade e peso na entrada e na saída",
+      "nota": "Machos confinados.",
+      "chamadas": [
+        {
+          "motor": "ranges",
+          "args": [
+            [
+              {
+                "l": "Peso de entrada",
+                "min": 300,
+                "mean": 379.9,
+                "med": 380.2,
+                "max": 455.2,
+                "u": "kg",
+                "d": 1,
+                "k": "pe",
+                "flag": "max"
+              },
+              {
+                "l": "Peso de saída",
+                "min": 447.4,
+                "mean": 551.2,
+                "med": 550,
+                "max": 690,
+                "u": "kg",
+                "d": 1,
+                "k": "ps"
+              },
+              {
+                "l": "Idade de entrada",
+                "min": 12,
+                "mean": 20.4,
+                "med": 20,
+                "max": 30,
+                "u": "meses",
+                "d": 1,
+                "k": "ie"
+              },
+              {
+                "l": "Idade de saída",
+                "min": 18,
+                "mean": 24.7,
+                "med": 24,
+                "max": 33,
+                "u": "meses",
+                "d": 1,
+                "k": "is"
+              }
+            ]
+          ]
+        }
+      ],
+      "meKeys": ["ie", "is", "pe", "ps"]
+    },
+    {
+      "capitulo": "indices",
+      "fig": "Tabela 20",
+      "titulo": "Benchmarking dos indicadores técnicos",
+      "nota": "Machos confinados. A posição em percentual é uma estimativa desta página, interpolada entre mínimo, mediana e máximo, já que a distribuição completa não foi publicada.",
+      "chamadas": [
+        {
+          "motor": "ranges",
+          "args": [
+            [
+              {
+                "l": "Dias de cocho",
+                "min": 60,
+                "mean": 107.9,
+                "med": 105,
+                "max": 180,
+                "u": "dias",
+                "d": 1,
+                "k": "dias",
+                "dir": 0
+              },
+              {
+                "l": "Consumo de MS",
+                "min": 8.4,
+                "mean": 10.4,
+                "med": 10.5,
+                "max": 13,
+                "u": "kg/cab./dia",
+                "d": 1,
+                "k": "cms",
+                "dir": 0
+              },
+              {
+                "l": "GMD",
+                "min": 1.3,
+                "mean": 1.6,
+                "med": 1.6,
+                "max": 2.2,
+                "u": "kg/cab./dia",
+                "d": 2,
+                "k": "gmd",
+                "dir": 1
+              },
+              {
+                "l": "GMC (ganho médio de carcaça)",
+                "min": 0.8,
+                "mean": 1.1,
+                "med": 1.1,
+                "max": 1.5,
+                "u": "kg/cab./dia",
+                "d": 2,
+                "k": "gmc",
+                "dir": 1
+              },
+              {
+                "l": "Conversão alimentar",
+                "min": 5.3,
+                "mean": 6.6,
+                "med": 6.6,
+                "max": 8.8,
+                "u": "kg MS/kg PV",
+                "d": 1,
+                "k": "ca",
+                "dir": -1
+              },
+              {
+                "l": "Eficiência biológica",
+                "min": 114,
+                "mean": 147.3,
+                "med": 145,
+                "max": 197.1,
+                "u": "kg MS/@",
+                "d": 1,
+                "k": "eb",
+                "dir": -1
+              },
+              {
+                "l": "Rendimento de carcaça",
+                "min": 53.2,
+                "mean": 55.8,
+                "med": 55.8,
+                "max": 58.5,
+                "u": "%",
+                "d": 1,
+                "k": "rc",
+                "dir": 1
+              }
+            ]
+          ]
+        }
+      ],
+      "meKeys": ["dias", "cms", "gmd", "gmc", "ca", "eb", "rc"]
+    },
+    {
+      "capitulo": "indices",
+      "fig": "Para entender",
+      "titulo": "O que é eficiência biológica",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "custom",
+          "args": ["<div class=bars style=\"gap:10px;font-size:15px\"><p style=\"margin:0\">Ela piora quando o animal fica mais pesado e mais tempo no cocho, porque uma parte maior do ganho vira gordura, que custa mais energia. Também depende de <b>categoria e genética</b> (fêmeas e animais precoces depositam gordura antes; cruzados e machos inteiros convertem melhor), da <b>densidade energética</b> da dieta, do processamento do grão, da sanidade e da qualidade da reposição.</p><p style=\"margin:0\">Por isso a comparação entre propriedades precisa considerar a realidade de cada uma: nível tecnológico e perfil dos animais.</p></div>"]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "indices",
+      "fig": "Tabela por estado",
+      "titulo": "Indicadores técnicos por estado",
+      "nota": "* Estados com amostra reduzida: leia como indicativo. (–) indicador não informado no estado.",
+      "chamadas": [
+        {
+          "motor": "custom",
+          "args": ["<div class=mbtns><button class=mbtn data-act=\"m24\" data-m=\"pe\" aria-pressed=\"false\">Peso de entrada</button><button class=mbtn data-act=\"m24\" data-m=\"ps\" aria-pressed=\"false\">Peso de saída</button><button class=mbtn data-act=\"m24\" data-m=\"dias\" aria-pressed=\"false\">Dias de cocho</button><button class=mbtn data-act=\"m24\" data-m=\"gmd\" aria-pressed=\"false\">GMD</button><button class=mbtn data-act=\"m24\" data-m=\"gmc\" aria-pressed=\"false\">GMC</button><button class=mbtn data-act=\"m24\" data-m=\"cms\" aria-pressed=\"false\">Consumo de MS</button><button class=mbtn data-act=\"m24\" data-m=\"eb\" aria-pressed=\"true\">Eficiência biológica</button><button class=mbtn data-act=\"m24\" data-m=\"rc\" aria-pressed=\"false\">Rendimento de carcaça</button></div>"]
+        },
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "AC*", "uf": "AC", "v": 158.1},
+              {"l": "BA", "uf": "BA", "v": 150.5},
+              {"l": "ES", "uf": "ES", "v": 143},
+              {"l": "GO", "uf": "GO", "v": 141.9},
+              {"l": "MA", "uf": "MA", "v": 148.8},
+              {"l": "MG", "uf": "MG", "v": 144.9},
+              {"l": "MS", "uf": "MS", "v": 141.1},
+              {"l": "MT", "uf": "MT", "v": 140.8},
+              {"l": "PA", "uf": "PA", "v": 136.9},
+              {"l": "PI*", "uf": "PI", "v": 164.3},
+              {"l": "RJ*", "uf": "RJ", "v": 197.1},
+              {"l": "RO", "uf": "RO", "v": 139.6},
+              {"l": "RS", "uf": "RS", "v": 174.9},
+              {"l": "SC*", "uf": "SC", "v": 145},
+              {"l": "SP", "uf": "SP", "v": 158.2},
+              {"l": "TO", "uf": "TO", "v": 151.9}
+            ],
+            {
+              "unit": "",
+              "dec": 1,
+              "avg": {"v": 147.3, "l": "Média geral (kg MS/@)"},
+              "lw": "3.4em",
+              "meKey": "eb",
+              "sort": -1,
+              "max": 204.984
+            }
+          ]
+        },
+        {
+          "motor": "custom",
+          "args": ["<p class=note>Ordenado do melhor para o pior. Barras começam em zero; diferenças entre estados são pequenas em escala absoluta.</p>"]
+        }
+      ],
+      "meKeys": ["pe", "ps", "dias", "cms", "gmd", "gmc", "eb", "rc"]
+    },
+    {
+      "capitulo": "indices",
+      "fig": "Tabela 38",
+      "titulo": "Mortalidade anual por estado",
+      "nota": "* Estados com amostra reduzida: leia como indicativo.",
+      "chamadas": [
+        {
+          "motor": "spans",
+          "args": [
+            [
+              {"uf": "ES*", "min": 0.09, "mean": 0.09, "med": 0.09, "max": 0.09},
+              {"uf": "RO*", "min": 0.08, "mean": 0.19, "med": 0.1, "max": 0.38},
+              {"uf": "PA", "min": 0.07, "mean": 0.19, "med": 0.2, "max": 0.35},
+              {"uf": "MA*", "min": 0.14, "mean": 0.21, "med": 0.2, "max": 0.3},
+              {"uf": "TO*", "min": 0.23, "mean": 0.23, "med": 0.23, "max": 0.23},
+              {"uf": "SP", "min": 0.09, "mean": 0.32, "med": 0.3, "max": 0.5},
+              {"uf": "MT", "min": 0.14, "mean": 0.42, "med": 0.3, "max": 1.26},
+              {"uf": "GO", "min": 0.32, "mean": 0.43, "med": 0.39, "max": 0.6},
+              {"uf": "MG*", "min": 0.39, "mean": 0.47, "med": 0.55, "max": 1},
+              {"uf": "BA", "min": 0.23, "mean": 0.44, "med": 0.6, "max": 0.69},
+              {"uf": "AC*", "min": 0.6, "mean": 0.6, "med": 0.6, "max": 0.6},
+              {"uf": "MS*", "min": 0.19, "mean": 0.83, "med": 1, "max": 1.3},
+              {"uf": "PI*", "min": 1, "mean": 1, "med": 1, "max": 1},
+              {"uf": "PR*", "min": 0.92, "mean": 1.06, "med": 1.06, "max": 1.2},
+              {"uf": "Geral", "min": 0.07, "mean": 0.43, "med": 0.32, "max": 1.3}
+            ],
+            {"max": 1.3, "u": "%", "d": 2, "k": "mort"}
+          ]
+        }
+      ],
+      "meKeys": ["mort"]
+    },
+    {
+      "capitulo": "indices",
+      "fig": "Figura 58",
+      "titulo": "GMD médio ao longo das edições",
+      "nota": "Amostras diferentes a cada edição. Em kg/cab./dia.",
+      "chamadas": [
+        {
+          "motor": "line",
+          "args": [
+            ["2020", "2021", "2022", "2023", "2024", "2025", "2026"],
+            [{"n": "GMD", "c": 1, "v": [1.55, 1.5, 1.5, 1.6, 1.59, 1.6, 1.59]}],
+            {"min": 1.44, "max": 1.64, "dec": 2, "aria": "GMD de 1,55 em 2020 a 1,59 em 2026"}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "indices",
+      "fig": "Figura 59",
+      "titulo": "Rendimento de carcaça ao longo das edições",
+      "nota": "Amostras diferentes a cada edição.",
+      "chamadas": [
+        {
+          "motor": "line",
+          "args": [
+            ["2020", "2021", "2022", "2023", "2024", "2025", "2026"],
+            [{"n": "RC", "c": 0, "v": [55.6, 55, 55.6, 55.7, 55.6, 55.6, 55.8]}],
+            {
+              "min": 54.5,
+              "max": 56,
+              "dec": 1,
+              "unit": "%",
+              "aria": "Rendimento de carcaça de 55,6% em 2020 a 55,8% em 2026"
+            }
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "indices",
+      "fig": "Figura 56",
+      "titulo": "O que o confinador considera decisivo",
+      "nota": "Outros: diferença de peso de entrada e saída, consumo de MS, conversão alimentar, arrobas produzidas, dias de cocho, peso de entrada e grau de acabamento.",
+      "chamadas": [
+        {
+          "motor": "groups",
+          "args": [
+            [
+              {"l": "Eficiência biológica", "v": [52.1, 33.3]},
+              {"l": "GMC", "v": [44.8, 24]},
+              {"l": "GMD", "v": [39.6, 27.1]},
+              {"l": "Rendimento de carcaça", "v": [17.7, 7.3]},
+              {"l": "Outros", "v": [14.6, 8.3]}
+            ],
+            ["Entre os dois principais", "Citado como principal"]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "iep",
+      "fig": "Tabela 24",
+      "titulo": "Os três grupos de eficiência",
+      "nota": "Custo por @ considera custos nutricional e operacional. O IEP pessoal é uma aproximação desta página: o estudo usa os percentis reais da amostra, aqui eles são interpolados entre mínimo, mediana e máximo da Tabela 20.",
+      "chamadas": [
+        {
+          "motor": "custom",
+          "args": ["<div class=grp3><div class=\"gc an\"><h4>Eficiência baixa</h4><div><span class=num>1,0</span><small>GMC, kg/dia</small></div><div><span class=num>156,5</span><small>EB, kg MS/@</small></div><div><span class=num style=\"color:var(--bad)\">235</span><small>R$ por @ produzida</small></div></div><div class=\"gc an\"><h4>Eficiência média</h4><div><span class=num>1,1</span><small>GMC, kg/dia</small></div><div><span class=num>143,0</span><small>EB, kg MS/@</small></div><div><span class=num style=\"color:inherit\">204</span><small>R$ por @ produzida</small></div></div><div class=\"gc an\"><h4>Eficiência alta</h4><div><span class=num>1,2</span><small>GMC, kg/dia</small></div><div><span class=num>136,2</span><small>EB, kg MS/@</small></div><div><span class=num style=\"color:var(--good)\">183</span><small>R$ por @ produzida</small></div></div></div><div class=\"calc an\">Informe seu <b>GMC</b> e sua <b>eficiência biológica</b> em \"Seus índices\" para estimar seu IEP.</div>"]
+        }
+      ],
+      "meKeys": ["gmc", "eb"]
+    },
+    {
+      "capitulo": "iep",
+      "fig": "Tabela 25",
+      "titulo": "Eficiência e custo andam juntos",
+      "nota": "Distribuição de cada grupo de eficiência entre as faixas de custo por @, em % do grupo.",
+      "chamadas": [
+        {
+          "motor": "stack",
+          "args": [
+            [
+              {"l": "Alta", "v": [80, 20, 0], "hl": null},
+              {"l": "Média", "v": [46.7, 33.3, 20], "hl": null},
+              {"l": "Baixa", "v": [10, 30, 60], "hl": null}
+            ],
+            ["Custo baixo", "Custo médio", "Custo alto"],
+            {"cls": [0, 1, 3], "lw": "3.6em", "detail": "all"}
+          ]
+        }
+      ],
+      "meKeys": ["gmc", "eb"]
+    },
+    {
+      "capitulo": "iep",
+      "fig": "Tabelas 26 e 27",
+      "titulo": "A dieta mais cara não explica a diferença",
+      "nota": "Custo por @ produzida (R$). Faixas definidas pelos terços de cada indicador; machos.",
+      "chamadas": [
+        {
+          "motor": "custom",
+          "args": ["<p class=fg style=\"margin-top:0\">Por terço de eficiência biológica</p>"]
+        },
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {
+                "l": "EB melhor · 133,6<br><small style=\"color:var(--mut)\">dieta R$ 12,80/dia</small>",
+                "v": 192.5
+              },
+              {
+                "l": "EB intermediária · 145,4<br><small style=\"color:var(--mut)\">R$ 12,30/dia</small>",
+                "v": 207.9
+              },
+              {"l": "EB pior · 162,8<br><small style=\"color:var(--mut)\">R$ 12,60/dia</small>", "v": 222.3}
+            ],
+            {"unit": "", "pre": "R$ ", "dec": 1, "lw": "9.5em", "max": 265}
+          ]
+        },
+        {"motor": "custom", "args": ["<p class=fg>Por terço de GMC</p>"]},
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {
+                "l": "GMC alto · 1,2<br><small style=\"color:var(--mut)\">dieta R$ 12,40/dia</small>",
+                "v": 185,
+                "c": 1
+              },
+              {
+                "l": "GMC intermediário · 1,1<br><small style=\"color:var(--mut)\">R$ 12,80/dia</small>",
+                "v": 211.8,
+                "c": 1
+              },
+              {"l": "GMC baixo · 1,0<br><small style=\"color:var(--mut)\">R$ 12,50/dia</small>", "v": 232, "c": 1}
+            ],
+            {"unit": "", "pre": "R$ ", "dec": 1, "lw": "9.5em", "max": 265}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "iep",
+      "fig": "Tabela 28",
+      "titulo": "Como ler o IEP: um indicador de cada vez",
+      "nota": "Cada linha soma 100%. Terços de mesmo tamanho em cada indicador.",
+      "chamadas": [
+        {
+          "motor": "custom",
+          "args": ["<div class=mx><div></div><div class=hd>GMC terço inferior</div><div class=hd>GMC intermediário</div><div class=hd>GMC terço superior</div><div class=rl>EB no melhor terço</div><div class=\"cell an\" style=\"background:color-mix(in srgb,var(--c0) 7%,transparent);color:var(--ink)\">5,3%</div><div class=\"cell an\" style=\"background:color-mix(in srgb,var(--c0) 44%,transparent);color:var(--ink)\">31,6%</div><div class=\"cell an\" style=\"background:color-mix(in srgb,var(--c0) 88%,transparent);color:#fff\">63,2%</div><div class=rl>EB intermediária</div><div class=\"cell an\" style=\"background:color-mix(in srgb,var(--c0) 52%,transparent);color:var(--ink)\">36,8%</div><div class=\"cell an\" style=\"background:color-mix(in srgb,var(--c0) 52%,transparent);color:var(--ink)\">36,8%</div><div class=\"cell an\" style=\"background:color-mix(in srgb,var(--c0) 37%,transparent);color:var(--ink)\">26,3%</div><div class=rl>EB no pior terço</div><div class=\"cell an\" style=\"background:color-mix(in srgb,var(--c0) 84%,transparent);color:#fff\">60,0%</div><div class=\"cell an\" style=\"background:color-mix(in srgb,var(--c0) 42%,transparent);color:var(--ink)\">30,0%</div><div class=\"cell an\" style=\"background:color-mix(in srgb,var(--c0) 14%,transparent);color:var(--ink)\">10,0%</div></div>"]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "custos",
+      "fig": "Tabela 29",
+      "titulo": "Os principais custos do confinamento",
+      "nota": "A soma das médias nutricional e operacional não bate com a diária porque cada custo foi informado por um conjunto diferente de propriedades.",
+      "chamadas": [
+        {
+          "motor": "ranges",
+          "args": [
+            [
+              {
+                "l": "Custo nutricional",
+                "min": 8.5,
+                "mean": 12.5,
+                "med": 12.5,
+                "max": 16.54,
+                "u": "R$/cab./dia",
+                "d": 2,
+                "k": "nutr",
+                "dir": -1
+              },
+              {
+                "l": "Custo operacional",
+                "min": 0.5,
+                "mean": 2.17,
+                "med": 2,
+                "max": 6,
+                "u": "R$/cab./dia",
+                "d": 2,
+                "k": "oper",
+                "dir": -1
+              },
+              {
+                "l": "Diária",
+                "min": 10.54,
+                "mean": 14.44,
+                "med": 14.3,
+                "max": 21,
+                "u": "R$/cab./dia",
+                "d": 2,
+                "k": "diaria",
+                "dir": -1
+              },
+              {
+                "l": "Custo por @ produzida",
+                "min": 154.69,
+                "mean": 211.65,
+                "med": 215,
+                "max": 286.21,
+                "u": "R$/@",
+                "d": 2,
+                "k": "arroba",
+                "dir": -1
+              }
+            ]
+          ]
+        }
+      ],
+      "meKeys": ["nutr", "oper", "diaria", "arroba"]
+    },
+    {
+      "capitulo": "custos",
+      "fig": "Figura 60",
+      "titulo": "Diária por estado",
+      "nota": "R$/cabeça/dia. O total à direita é a diária. * Estados com amostra reduzida: leia como indicativo.",
+      "chamadas": [
+        {
+          "motor": "stack",
+          "args": [
+            [
+              {"l": "MA", "uf": "MA", "v": [13.27, 2.69]},
+              {"l": "ES*", "uf": "ES*", "v": [13.5, 2]},
+              {"l": "MS", "uf": "MS", "v": [12.83, 2.6]},
+              {"l": "RS", "uf": "RS", "v": [12.9, 2.16]},
+              {"l": "GO", "uf": "GO", "v": [12.21, 2.83]},
+              {"l": "SP", "uf": "SP", "v": [12.63, 2.17]},
+              {"l": "PR", "uf": "PR", "v": [13.08, 1.7]},
+              {"l": "MG", "uf": "MG", "v": [12.56, 2.2]},
+              {"l": "RO", "uf": "RO", "v": [12.35, 2.35]},
+              {"l": "BA", "uf": "BA", "v": [12.97, 1.68]},
+              {"l": "AC*", "uf": "AC*", "v": [12.65, 2]},
+              {"l": "TO*", "uf": "TO*", "v": [12.38, 1.75]},
+              {"l": "PA", "uf": "PA", "v": [12.01, 1.86]},
+              {"l": "MT", "uf": "MT", "v": [10.72, 2.29]},
+              {"l": "Geral", "v": [12.5, 2.17]}
+            ],
+            ["Nutricional", "Operacional"],
+            {"cls": [0, 1], "abs": 16.2, "pre": "", "dec": 2, "min": 15, "detail": "hl"}
+          ]
+        }
+      ],
+      "meKeys": ["nutr", "oper"]
+    },
+    {
+      "capitulo": "custos",
+      "fig": "Figura 65",
+      "titulo": "Custo operacional por porte",
+      "nota": "R$/cabeça/dia. Sua faixa, se informada, aparece em vermelho.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Até 2 mil cab.", "v": 1.79, "hl": false},
+              {"l": "2 a 5 mil", "v": 2.04, "hl": false},
+              {"l": "5 a 10 mil", "v": 2.02, "hl": false},
+              {"l": "10 a 20 mil", "v": 2.36, "hl": false},
+              {"l": "Acima de 20 mil", "v": 2.79, "hl": false}
+            ],
+            {"unit": "", "pre": "R$ ", "dec": 2, "lw": "8em", "max": 3.1}
+          ]
+        }
+      ],
+      "meKeys": ["cap"]
+    },
+    {
+      "capitulo": "manejo",
+      "fig": "Figura 27",
+      "titulo": "Critérios para formar os lotes",
+      "nota": "Múltipla resposta.",
+      "chamadas": [
+        {
+          "motor": "groups",
+          "args": [
+            [
+              {"l": "Peso inicial", "v": [91.2, 48.2]},
+              {"l": "Padrão racial", "v": [46.5, 27.2]},
+              {"l": "Lote do proprietário (boitel)", "v": [16.7, 12.3]},
+              {"l": "Frame corporal", "v": [11.4, 4.4]},
+              {"l": "Condição corporal (escore)", "v": [4.4, 2.6]},
+              {"l": "Idade ou dentição", "v": [3.5, 2.6]},
+              {"l": "Outro critério", "v": [2.6, 2.6]}
+            ],
+            ["Critérios citados", "Principal critério"],
+            {"cls": [1, 0], "max": 100}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "manejo",
+      "fig": "Figura 28",
+      "titulo": "Critérios para definir o momento da venda",
+      "nota": "Múltipla resposta. O critério principal é o ordenado em primeiro lugar.",
+      "chamadas": [
+        {
+          "motor": "groups",
+          "args": [
+            [
+              {"l": "Grau de acabamento", "v": [49.5, 17.2]},
+              {"l": "Datas pré-definidas (contrato ou operacional)", "v": [43.4, 38.4]},
+              {"l": "Curva de consumo", "v": [43.4, 30.3]},
+              {"l": "Preço atual e expectativa", "v": [14.1, 6.1]},
+              {"l": "Peso vivo", "v": [11.1, 8.1]},
+              {"l": "Outro critério", "v": [4, 0]}
+            ],
+            ["Critérios citados", "Principal critério"],
+            {"cls": [1, 0]}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "manejo",
+      "fig": "Figura 32",
+      "titulo": "Mês de início do primeiro e do segundo giro",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "groups",
+          "args": [
+            [
+              {"l": "Março", "v": [10.3, null]},
+              {"l": "Abril", "v": [24.1, null]},
+              {"l": "Maio", "v": [20.7, null]},
+              {"l": "Junho", "v": [31, null]},
+              {"l": "Julho", "v": [6.9, 12.5]},
+              {"l": "Agosto", "v": [null, 50]},
+              {"l": "Setembro", "v": [3.4, 31.3]}
+            ],
+            ["Início do 1º giro", "Início do 2º giro"],
+            {"lw": "5.5em", "max": 55}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "manejo",
+      "fig": "Figura 34",
+      "titulo": "Giros por ano em quem opera o ano todo",
+      "nota": "* Estados com amostra reduzida: leia como indicativo.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "RO*", "v": 2.6, "uf": "RO*"},
+              {"l": "SP", "v": 2.4, "uf": "SP"},
+              {"l": "RS*", "v": 2.3, "uf": "RS*"},
+              {"l": "BA", "v": 2.2, "uf": "BA"},
+              {"l": "MG", "v": 2.2, "uf": "MG"},
+              {"l": "MT", "v": 2.2, "uf": "MT"},
+              {"l": "PR*", "v": 2.1, "uf": "PR*"},
+              {"l": "PI*", "v": 2, "uf": "PI*"},
+              {"l": "MA*", "v": 1.9, "uf": "MA*"},
+              {"l": "GO", "v": 1.8, "uf": "GO"},
+              {"l": "PA", "v": 1.7, "uf": "PA"},
+              {"l": "ES*", "v": 1.6, "uf": "ES*"},
+              {"l": "TO", "v": 1.6, "uf": "TO"},
+              {"l": "SC*", "v": 1.3, "uf": "SC*"},
+              {"l": "RJ*", "v": 0.9, "uf": "RJ*"}
+            ],
+            {
+              "unit": "",
+              "dec": 1,
+              "avg": {"v": 2.1, "l": "Média geral"},
+              "lw": "3.4em",
+              "meKey": "giros",
+              "sort": 1
+            }
+          ]
+        }
+      ],
+      "meKeys": ["giros"]
+    },
+    {
+      "capitulo": "reposicao",
+      "fig": "Figura 36",
+      "titulo": "Vias de reposição por estado",
+      "nota": "* Estados com amostra reduzida: leia como indicativo.",
+      "chamadas": [
+        {
+          "motor": "stack",
+          "args": [
+            [
+              {"l": "RJ*", "uf": "RJ*", "v": [0, 100, 0]},
+              {"l": "ES*", "uf": "ES*", "v": [0, 69.3, 30.7]},
+              {"l": "PR", "uf": "PR", "v": [5.5, 94.1, 0.4]},
+              {"l": "PA", "uf": "PA", "v": [14.6, 74.1, 11.3]},
+              {"l": "AC*", "uf": "AC*", "v": [15, 85, 0]},
+              {"l": "RO", "uf": "RO", "v": [28.2, 60, 11.9]},
+              {"l": "RS*", "uf": "RS*", "v": [37.9, 58.8, 3.3]},
+              {"l": "GO", "uf": "GO", "v": [44.5, 24.7, 30.8]},
+              {"l": "MT", "uf": "MT", "v": [47.8, 25.9, 26.3]},
+              {"l": "MS", "uf": "MS", "v": [50, 35.7, 14.2]},
+              {"l": "BA", "uf": "BA", "v": [55.6, 22.6, 21.8]},
+              {"l": "MA", "uf": "MA", "v": [61.7, 34.5, 3.8]},
+              {"l": "SP", "uf": "SP", "v": [66, 16.9, 17]},
+              {"l": "MG", "uf": "MG", "v": [66.9, 29.9, 3.2]},
+              {"l": "TO", "uf": "TO", "v": [68.9, 27.4, 3.7]},
+              {"l": "SC*", "uf": "SC*", "v": [100, 0, 0]},
+              {"l": "PI*", "uf": "PI*", "v": [100, 0, 0]}
+            ],
+            ["Compra de boi magro", "Compra de bezerro", "Boitel"],
+            {"cls": [0, 1, 2]}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "reposicao",
+      "fig": "Figura 37",
+      "titulo": "Como se compra o bezerro",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "stack",
+          "args": [
+            [
+              {"l": "1ª opção", "v": [50.9, 15.2, 32.1, 1.8]},
+              {"l": "2ª opção", "v": [23.9, 43.5, 10.9, 21.7]},
+              {"l": "3ª opção", "v": [8.3, 8.3, 41.7, 41.7]}
+            ],
+            ["Direto do produtor", "Corretor", "Bezerro crioulo", "Leilão"],
+            {"cls": [1, 0, 2, 3], "lw": "4.6em", "detail": "all"}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "reposicao",
+      "fig": "Figura 38",
+      "titulo": "Como se compra o boi magro",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "stack",
+          "args": [
+            [
+              {"l": "1ª opção", "v": [73.2, 25.4, 1.4]},
+              {"l": "2ª opção", "v": [42.9, 42.9, 14.3]},
+              {"l": "3ª opção", "v": [20, 0, 80]}
+            ],
+            ["Direto do produtor", "Corretor", "Leilão"],
+            {"cls": [1, 0, 3], "lw": "4.6em", "detail": "all"}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "reposicao",
+      "fig": "Figura 39",
+      "titulo": "Raio médio de busca da reposição",
+      "nota": "* Base amostral menor que quatro propriedades.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "SP", "v": 662, "uf": "SP", "c": 3},
+              {"l": "MG", "v": 469, "uf": "MG", "c": 3},
+              {"l": "PA", "v": 465, "uf": "PA", "c": 3},
+              {"l": "ES", "v": 448, "uf": "ES", "c": 3},
+              {"l": "TO", "v": 425, "uf": "TO", "c": 3},
+              {"l": "MS", "v": 413, "uf": "MS", "c": 3},
+              {"l": "MT", "v": 412, "uf": "MT", "c": 3},
+              {"l": "BA", "v": 395, "uf": "BA", "c": 3},
+              {"l": "RO", "v": 390, "uf": "RO", "c": 3},
+              {"l": "PR", "v": 383, "uf": "PR", "c": 3},
+              {"l": "SC*", "v": 375, "uf": "SC*", "c": 3},
+              {"l": "AC*", "v": 325, "uf": "AC*", "c": 3},
+              {"l": "RS", "v": 305, "uf": "RS", "c": 3},
+              {"l": "GO", "v": 292, "uf": "GO", "c": 3},
+              {"l": "MA", "v": 290, "uf": "MA", "c": 3},
+              {"l": "PI*", "v": 290, "uf": "PI*", "c": 3}
+            ],
+            {
+              "unit": " km",
+              "dec": 0,
+              "avg": {"v": 431, "l": "Média nacional"},
+              "lw": "3.4em",
+              "meKey": "raio",
+              "sort": 1
+            }
+          ]
+        }
+      ],
+      "meKeys": ["raio"]
+    },
+    {
+      "capitulo": "reposicao",
+      "fig": "Figura 40",
+      "titulo": "Raio de reposição por tamanho do confinamento",
+      "nota": "Regra de bolso calculada para esta página (regressão linear nos pontos médios 1; 3,5; 7,5 e 15 mil cabeças), não faz parte do relatório. O ganho por mil cabeças é maior nas faixas pequenas e menor nas grandes. Sua faixa aparece em vermelho.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Até 2 mil cab.", "v": 285.6, "c": 3, "hl": false},
+              {"l": "2 a 5 mil", "v": 362.3, "c": 3, "hl": false},
+              {"l": "5 a 10 mil", "v": 401.5, "c": 3, "hl": false},
+              {"l": "10 a 20 mil", "v": 453.7, "c": 3, "hl": false},
+              {"l": "Acima de 20 mil", "v": 579.8, "c": 3, "hl": false}
+            ],
+            {"unit": " km", "dec": 1, "lw": "8em", "meKey": "raio"}
+          ]
+        }
+      ],
+      "meKeys": ["cap", "raio"]
+    },
+    {
+      "capitulo": "reposicao",
+      "fig": "Figura 41",
+      "titulo": "Raças presentes nos confinamentos",
+      "nota": "Múltipla resposta: o mesmo confinamento recebe várias raças.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Anelorado", "v": 100},
+              {"l": "Sem raça definida (cruzado)", "v": 69.9},
+              {"l": "Britânica cruzamento", "v": 61},
+              {"l": "Outras raças zebuínas", "v": 47.2},
+              {"l": "Continental cruzamento", "v": 4.9},
+              {"l": "Nelore (PO)", "v": 4.1},
+              {"l": "Composto sintético", "v": 2.4}
+            ],
+            {"max": 100}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "reposicao",
+      "fig": "Figura 19",
+      "titulo": "Quem faz recria intensiva no cocho",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "GO", "v": 25, "uf": "GO"},
+              {"l": "MT", "v": 23.5, "uf": "MT"},
+              {"l": "RO", "v": 23.1, "uf": "RO"},
+              {"l": "SP", "v": 20, "uf": "SP"},
+              {"l": "BA", "v": 20, "uf": "BA"},
+              {"l": "PA", "v": 17.6, "uf": "PA"},
+              {"l": "MG", "v": 15.4, "uf": "MG"},
+              {"l": "TO", "v": 14.3, "uf": "TO"},
+              {"l": "MS", "v": 11.1, "uf": "MS"},
+              {"l": "PR", "v": 10, "uf": "PR"}
+            ],
+            {"avg": {"v": 15.8, "l": "Média geral"}, "lw": "3.4em", "max": 28}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "venda",
+      "fig": "Figura 47",
+      "titulo": "Para quantos frigoríficos se pretende vender em 2026",
+      "nota": "* Base amostral menor que cinco propriedades.",
+      "chamadas": [
+        {
+          "motor": "stack",
+          "args": [
+            [
+              {"l": "MG", "uf": "MG", "v": [77.8, 11.1, 11.1, 0]},
+              {"l": "MS", "uf": "MS", "v": [62.5, 12.5, 12.5, 12.5]},
+              {"l": "PA", "uf": "PA", "v": [62.5, 0, 37.5, 0]},
+              {"l": "RO", "uf": "RO", "v": [60, 20, 10, 10]},
+              {"l": "MT", "uf": "MT", "v": [50, 18.8, 18.8, 12.5]},
+              {"l": "AC*", "uf": "AC*", "v": [50, 0, 50, 0]},
+              {"l": "SP", "uf": "SP", "v": [43.8, 25, 0, 31.3]},
+              {"l": "GO", "uf": "GO", "v": [37.5, 37.5, 25, 0]},
+              {"l": "PI*", "uf": "PI*", "v": [33.3, 66.7, 0, 0]},
+              {"l": "ES*", "uf": "ES*", "v": [33.3, 33.3, 33.3, 0]},
+              {"l": "BA", "uf": "BA", "v": [33.3, 25, 8.3, 33.3]},
+              {"l": "PR", "uf": "PR", "v": [22.2, 22.2, 22.2, 33.3]},
+              {"l": "MA", "uf": "MA", "v": [20, 20, 40, 20]},
+              {"l": "TO*", "uf": "TO*", "v": [0, 50, 50, 0]},
+              {"l": "Geral", "v": [45.1, 22.1, 17.7, 15], "hl": false}
+            ],
+            ["Uma", "Duas", "Três", "Mais de três"],
+            {"cls": [0, 1, 2, 3]}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "venda",
+      "fig": "Figura 48",
+      "titulo": "Parceria ou incentivo com a indústria",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "donut",
+          "args": [
+            [
+              {"l": "Possui algum tipo de parceria", "v": 82.5, "c": 0},
+              {"l": "Sem parceria", "v": 17.5, "c": 1}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "venda",
+      "fig": "Figura 49",
+      "titulo": "Tipos de bonificação praticados",
+      "nota": "Entre os que têm parceria ou incentivo. Média geral.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Protocolos específicos", "v": 53.4, "c": 1},
+              {"l": "Qualidade de carcaça", "v": 38.8, "c": 1},
+              {"l": "Bonificação racial", "v": 28.2, "c": 1},
+              {"l": "Contrato com escala", "v": 19.4, "c": 1},
+              {"l": "Rastreabilidade", "v": 16.5, "c": 1},
+              {"l": "Condições especiais de frete", "v": 8.7, "c": 1},
+              {"l": "Couro", "v": 2.9, "c": 1}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "venda",
+      "fig": "Figura 66",
+      "titulo": "Quem usa proteção de preços",
+      "nota": "Amostras diferentes a cada edição.",
+      "chamadas": [
+        {
+          "motor": "line",
+          "args": [
+            ["2022", "2023", "2024", "2025", "2026"],
+            [
+              {"n": "Boi gordo", "c": 0, "v": [37.5, 44.4, 45, 44.2, 54.9]},
+              {"n": "Grãos", "c": 1, "v": [34, 37.4, 34, 35.5, 41], "below": [true, true, true, true, true]}
+            ],
+            {"min": 30, "max": 60, "dec": 1, "unit": "%"}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "gestao",
+      "fig": "Figura 51",
+      "titulo": "Para que se usa software",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Gestão operacional", "v": 93.8},
+              {"l": "Gestão empresarial (ERP)", "v": 53.5},
+              {"l": "Gestão de bovinos a pasto", "v": 25}
+            ],
+            {"max": 100}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "gestao",
+      "fig": "Figura 52",
+      "titulo": "Ferramentas e tecnologias no confinamento",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Identificação eletrônica individual", "v": 85, "c": 1},
+              {"l": "Estação meteorológica", "v": 29, "c": 1},
+              {"l": "BatchBox", "v": 13.1, "c": 1},
+              {"l": "Drones de monitoramento", "v": 9.3, "c": 1},
+              {"l": "Balança de autopesagem", "v": 5.6, "c": 1},
+              {"l": "Aferição automática de consumo", "v": 2.8, "c": 1},
+              {"l": "Câmeras (leitura de cocho)", "v": 0.9, "c": 1}
+            ],
+            {"max": 100}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "gestao",
+      "fig": "Figura 54",
+      "titulo": "Automação do trato por estado",
+      "nota": "* Estados com amostra reduzida: leia como indicativo.",
+      "chamadas": [
+        {
+          "motor": "groups",
+          "args": [
+            [
+              {"l": "SP", "uf": "SP", "v": [78.9, 57.9]},
+              {"l": "MA*", "uf": "MA*", "v": [75, 75]},
+              {"l": "RO", "uf": "RO", "v": [72.7, 54.5]},
+              {"l": "GO", "uf": "GO", "v": [71.4, 85.7]},
+              {"l": "MS", "uf": "MS", "v": [71.4, 71.4]},
+              {"l": "ES*", "uf": "ES*", "v": [66.7, 66.7]},
+              {"l": "MG", "uf": "MG", "v": [57.1, 57.1]},
+              {"l": "MT", "uf": "MT", "v": [57.1, 64.3]},
+              {"l": "PA", "uf": "PA", "v": [33.3, 44.4]},
+              {"l": "BA", "uf": "BA", "v": [25, 25]},
+              {"l": "TO", "uf": "TO", "v": [20, 20]},
+              {"l": "PR", "uf": "PR", "v": [20, 20]}
+            ],
+            ["Distribuição do trato", "Mistura do trato"],
+            {"lw": "3.4em", "max": 100}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "gestao",
+      "fig": "Figura 55",
+      "titulo": "Consultorias contratadas",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Nutricional", "v": 88.3},
+              {"l": "Sanitária", "v": 33.6},
+              {"l": "Financeira", "v": 11.7},
+              {"l": "Ambiental", "v": 7},
+              {"l": "Agrícola", "v": 5.5},
+              {"l": "Reprodutiva", "v": 3.9},
+              {"l": "Fiscal", "v": 3.9},
+              {"l": "Gestão operacional", "v": 3.1}
+            ],
+            {"max": 100}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "nutricao",
+      "fig": "Figura 71",
+      "titulo": "Dietas usadas na engorda",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Terminação 1", "v": 99.2, "c": 1},
+              {"l": "Adaptação", "v": 89.8, "c": 1},
+              {"l": "Crescimento", "v": 34.7, "c": 1},
+              {"l": "Terminação 2", "v": 4.2, "c": 1}
+            ],
+            {"max": 100, "lw": "7.5em"}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "nutricao",
+      "fig": "Figura 72",
+      "titulo": "Volumoso e concentrado na dieta",
+      "nota": "* Estados com amostra reduzida: leia como indicativo.",
+      "chamadas": [
+        {
+          "motor": "stack",
+          "args": [
+            [
+              {"l": "Geral", "v": [17.2, 82.8]},
+              {"l": "BA", "uf": "BA", "v": [23.4, 76.6]},
+              {"l": "ES*", "uf": "ES*", "v": [20.5, 79.5]},
+              {"l": "TO*", "uf": "TO*", "v": [19.3, 80.7]},
+              {"l": "RO", "uf": "RO", "v": [18, 82]},
+              {"l": "PR", "uf": "PR", "v": [17.3, 82.7]},
+              {"l": "MT", "uf": "MT", "v": [17.1, 82.9]},
+              {"l": "SP", "uf": "SP", "v": [16.8, 83.2]},
+              {"l": "MS", "uf": "MS", "v": [16.4, 83.6]},
+              {"l": "MA*", "uf": "MA*", "v": [15, 85]},
+              {"l": "AC*", "uf": "AC*", "v": [15, 85]},
+              {"l": "GO", "uf": "GO", "v": [14, 86]},
+              {"l": "MG*", "uf": "MG*", "v": [13.3, 86.7]},
+              {"l": "PA", "uf": "PA", "v": [13.2, 86.8]},
+              {"l": "PI*", "uf": "PI*", "v": [10.1, 89.9]}
+            ],
+            ["Volumoso", "Concentrado"],
+            {"cls": [1, 0], "detail": "none"}
+          ]
+        }
+      ],
+      "meKeys": ["vol"]
+    },
+    {
+      "capitulo": "nutricao",
+      "fig": "Figura 73",
+      "titulo": "Fontes de energia",
+      "nota": "% das fazendas que usam cada insumo na dieta de terminação.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Milho moído", "v": 69.7, "c": 1},
+              {"l": "Milho reidratado/úmido", "v": 25.2, "c": 1},
+              {"l": "Casca de soja", "v": 21.8, "c": 1},
+              {"l": "Polpa cítrica", "v": 11.8, "c": 1},
+              {"l": "Sorgo moído", "v": 10.9, "c": 1},
+              {"l": "Gérmen de milho", "v": 9.2, "c": 1},
+              {"l": "Sorgo reidratado", "v": 7.6, "c": 1},
+              {"l": "Gordura protegida/óleo", "v": 4.2, "c": 1},
+              {"l": "Melaço", "v": 4.2, "c": 1},
+              {"l": "Snaplage", "v": 3.4, "c": 1},
+              {"l": "Resíduo de limpeza de milho", "v": 1.7, "c": 1},
+              {"l": "Milheto moído", "v": 0.8, "c": 1},
+              {"l": "Farelo de arroz", "v": 0.8, "c": 1},
+              {"l": "Aveia", "v": 0.8, "c": 1}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "nutricao",
+      "fig": "Figura 74",
+      "titulo": "Fontes de proteína",
+      "nota": "% das fazendas que usam cada insumo na dieta de terminação.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "DDG/DDGS", "v": 58},
+              {"l": "Caroço de algodão", "v": 29.4},
+              {"l": "Torta de algodão", "v": 16.8},
+              {"l": "Farelo de soja", "v": 12.6},
+              {"l": "Farelo de amendoim", "v": 10.9},
+              {"l": "WDG", "v": 9.2},
+              {"l": "Farelo de algodão", "v": 7.6},
+              {"l": "Glúten/refinazil/promil", "v": 6.7},
+              {"l": "Soja em grão/torta", "v": 2.5},
+              {"l": "Resíduo de cervejaria", "v": 1.7},
+              {"l": "Farelo de trigo", "v": 0.8}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "nutricao",
+      "fig": "Figura 75",
+      "titulo": "Fontes de volumoso",
+      "nota": "% das fazendas que usam cada insumo na dieta de terminação.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Silagem de capim", "v": 34.5, "c": 3},
+              {"l": "Silagem de milho", "v": 31.9, "c": 3},
+              {"l": "Bagaço de cana", "v": 22.7, "c": 3},
+              {"l": "Silagem de sorgo", "v": 5.9, "c": 3},
+              {"l": "Feno", "v": 5, "c": 3},
+              {"l": "Capulho de algodão", "v": 4.2, "c": 3},
+              {"l": "Silagem de cana", "v": 4.2, "c": 3},
+              {"l": "Silagem de milheto", "v": 3.4, "c": 3},
+              {"l": "Casca/palha de amendoim", "v": 1.7, "c": 3},
+              {"l": "Capim picado (verde)", "v": 0.8, "c": 3},
+              {"l": "Casca de algodão", "v": 0.8, "c": 3},
+              {"l": "Línter de algodão", "v": 0.8, "c": 3}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "nutricao",
+      "fig": "Figura 80",
+      "titulo": "Aditivos por estado",
+      "nota": "* Outros: virginiamicina (3,4% no geral), flavomicina (0,7%) e narasina (0,7%). Os seus estados mostram todos os valores abaixo da barra. Estados com amostra reduzida: percentuais refletem só essas propriedades.",
+      "chamadas": [
+        {
+          "motor": "stack",
+          "args": [
+            [
+              {"l": "MS", "uf": "MS", "v": [100, 0, 0, 0, 0]},
+              {"l": "GO", "uf": "GO", "v": [83.3, 0, 0, 0, 16.7]},
+              {"l": "PA", "uf": "PA", "v": [76.9, 23.1, 0, 0, 0]},
+              {"l": "RO", "uf": "RO", "v": [76.9, 7.7, 0, 15.4, 0]},
+              {"l": "TO", "uf": "TO", "v": [75, 25, 0, 0, 0]},
+              {"l": "BA", "uf": "BA", "v": [71.4, 21.4, 7.1, 0, 0]},
+              {"l": "MT", "uf": "MT", "v": [65, 20, 10, 5, 0]},
+              {"l": "PR", "uf": "PR", "v": [61.5, 30.8, 0, 7.7, 0]},
+              {"l": "MG", "uf": "MG", "v": [58.3, 25, 16.7, 0, 0]},
+              {"l": "SP", "uf": "SP", "v": [53.6, 39.3, 3.6, 3.6, 0]},
+              {"l": "MA", "uf": "MA", "v": [50, 37.5, 12.5, 0, 0]},
+              {"l": "PI*", "uf": "PI*", "v": [50, 0, 0, 0, 50]},
+              {"l": "AC*", "uf": "AC*", "v": [50, 0, 0, 50, 0]},
+              {"l": "ES", "uf": "ES", "v": [40, 20, 20, 20, 0]},
+              {"l": "Geral", "v": [65.1, 23.3, 5.5, 4.8, 1.4]}
+            ],
+            ["Monensina", "Adsorventes", "Salinomicina", "Outros*", "Nenhum aditivo"],
+            {"cls": [0, 1, 2, 3, 4], "detail": "hl"}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "nutricao",
+      "fig": "Figura 81",
+      "titulo": "Aditivos: 2025 contra 2026",
+      "nota": "% das menções.",
+      "chamadas": [
+        {
+          "motor": "groups",
+          "args": [
+            [
+              {"l": "Monensina", "v": [65.1, 55.2]},
+              {"l": "Adsorventes", "v": [23.3, 18.8]},
+              {"l": "Salinomicina", "v": [5.5, 1.3]},
+              {"l": "Virginiamicina", "v": [3.4, 15.1]},
+              {"l": "Narasina", "v": [0.7, 2.9]},
+              {"l": "Flavomicina", "v": [0.7, 2.1]},
+              {"l": "Não usa nenhum", "v": [1.4, 4.6]}
+            ],
+            ["2026", "2025"],
+            {"cls": [1, 0]}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "nutricao",
+      "fig": "Figura 83",
+      "titulo": "Aditivos funcionais em alta",
+      "nota": "% das menções.",
+      "chamadas": [
+        {
+          "motor": "groups",
+          "args": [
+            [
+              {"l": "Óleos funcionais", "v": [20.8, 9]},
+              {"l": "Aromatizantes", "v": [21.8, 1.3]},
+              {"l": "Outros", "v": [22.8, 10.9]},
+              {"l": "Prebióticos", "v": [8.9, 2.6]},
+              {"l": "Probióticos", "v": [7.9, 3.8]},
+              {"l": "Taninos", "v": [7.9, 3.8]}
+            ],
+            ["2026", "2025"],
+            {"cls": [1, 0]}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "nutricao",
+      "fig": "Figura 85",
+      "titulo": "Grão úmido ou reidratado por porte",
+      "nota": "Sua faixa, se informada, aparece em vermelho.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Até 2 mil cab.", "v": 18.2, "c": 1, "hl": false},
+              {"l": "2 a 5 mil", "v": 33.3, "c": 1, "hl": false},
+              {"l": "5 a 10 mil", "v": 50, "c": 1, "hl": false},
+              {"l": "10 a 20 mil", "v": 62.5, "c": 1, "hl": false},
+              {"l": "Acima de 20 mil", "v": 64.3, "c": 1, "hl": false}
+            ],
+            {"lw": "8em", "max": 100}
+          ]
+        }
+      ],
+      "meKeys": ["cap"]
+    },
+    {
+      "capitulo": "nutricao",
+      "fig": "Figura 87",
+      "titulo": "Uso de silagem por estado",
+      "nota": "Silagem inclui a de volumoso e a de grão reidratado. * Estados com amostra reduzida: leia como indicativo.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "RO", "v": 100, "uf": "RO"},
+              {"l": "ES*", "v": 100, "uf": "ES*"},
+              {"l": "BA", "v": 92.3, "uf": "BA"},
+              {"l": "PA", "v": 90, "uf": "PA"},
+              {"l": "MG", "v": 88.9, "uf": "MG"},
+              {"l": "SP", "v": 80, "uf": "SP"},
+              {"l": "PR", "v": 80, "uf": "PR"},
+              {"l": "MA", "v": 80, "uf": "MA"},
+              {"l": "MT", "v": 76.5, "uf": "MT"},
+              {"l": "GO", "v": 75, "uf": "GO"},
+              {"l": "PI", "v": 66.7, "uf": "PI"},
+              {"l": "MS", "v": 62.5, "uf": "MS"},
+              {"l": "TO", "v": 60, "uf": "TO"},
+              {"l": "AC*", "v": 33.3, "uf": "AC*"}
+            ],
+            {"avg": {"v": 82.5, "l": "Média"}, "lw": "3.4em", "max": 100}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "nutricao",
+      "fig": "Figura 89",
+      "titulo": "Tratos por dia",
+      "nota": "Seu número de tratos, se informado, aparece em vermelho.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "1", "v": 0, "c": 3, "hl": false},
+              {"l": "2", "v": 5.3, "c": 3, "hl": false},
+              {"l": "3", "v": 23.7, "c": 3, "hl": false},
+              {"l": "4", "v": 57.9, "c": 3, "hl": false},
+              {"l": "Mais de 4", "v": 13.2, "c": 3, "hl": false}
+            ],
+            {"lw": "5.5em", "max": 65}
+          ]
+        }
+      ],
+      "meKeys": ["tratos"]
+    },
+    {
+      "capitulo": "nutricao",
+      "fig": "Figura 90",
+      "titulo": "Leitura de cocho",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Leitura matinal com ajuste", "v": 53.2},
+              {"l": "Mais de 2 leituras no dia", "v": 25.7},
+              {"l": "Diurna e noturna com ajuste", "v": 19.3},
+              {"l": "Matinal sem ajuste", "v": 0.9},
+              {"l": "Não realiza", "v": 0.9}
+            ],
+            {"max": 60}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "sanidade",
+      "fig": "Figura 91",
+      "titulo": "Rastreabilidade individual",
+      "nota": null,
+      "chamadas": [{"motor": "donut", "args": [[{"l": "Sim", "v": 43.4, "c": 0}, {"l": "Não", "v": 56.6, "c": 1}]]}],
+      "meKeys": []
+    },
+    {
+      "capitulo": "sanidade",
+      "fig": "Figura 94",
+      "titulo": "Protocolo sanitário de entrada",
+      "nota": "Múltipla resposta.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Vermifugação", "v": 95.6, "c": 1},
+              {"l": "Vacina contra clostridioses", "v": 88.6, "c": 1},
+              {"l": "Vacina respiratória", "v": 86.8, "c": 1},
+              {"l": "Vacina contra raiva", "v": 35.1, "c": 1},
+              {"l": "Controle de ectoparasitas", "v": 28.1, "c": 1},
+              {"l": "Suplementação injetável", "v": 19.3, "c": 1},
+              {"l": "Outros", "v": 3.5, "c": 1}
+            ],
+            {"max": 100}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "sanidade",
+      "fig": "Figura 95",
+      "titulo": "Custo do protocolo de entrada",
+      "nota": "R$ por cabeça.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Mais de R$ 15", "v": 53.4},
+              {"l": "R$ 10 a 15", "v": 38.4},
+              {"l": "R$ 8 a 10", "v": 6.8},
+              {"l": "R$ 3 a 5", "v": 1.4}
+            ],
+            {"lw": "7.5em", "max": 60}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "sanidade",
+      "fig": "Figura 97",
+      "titulo": "O que mais adoece",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Respiratórias", "v": 51.4, "c": 1},
+              {"l": "Casco", "v": 39.6, "c": 1},
+              {"l": "Refugo de cocho", "v": 15.3, "c": 1},
+              {"l": "Comportamentais", "v": 13.5, "c": 1},
+              {"l": "Metabólicos", "v": 10.8, "c": 1},
+              {"l": "Tristeza parasitária", "v": 9, "c": 1},
+              {"l": "Clostridioses", "v": 2.7, "c": 1},
+              {"l": "Verminoses", "v": 0.9, "c": 1},
+              {"l": "Neurológicas", "v": 0.9, "c": 1}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "sanidade",
+      "fig": "Figura 100",
+      "titulo": "O que mais mata",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Respiratórias", "v": 43.8, "c": 3},
+              {"l": "Fratura", "v": 25.7, "c": 3},
+              {"l": "Outros (acidentes, desconhecidas)", "v": 13.3, "c": 3},
+              {"l": "Metabólicos", "v": 9.5, "c": 3},
+              {"l": "Clostridioses", "v": 8.6, "c": 3},
+              {"l": "Tristeza parasitária", "v": 7.6, "c": 3},
+              {"l": "Predadores", "v": 1, "c": 3},
+              {"l": "Neurológicas", "v": 1, "c": 3}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "sanidade",
+      "fig": "Figura 103",
+      "titulo": "Treinamento em bem-estar animal",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "donut",
+          "args": [
+            [
+              {"l": "Sim", "v": 82.3, "c": 0},
+              {"l": "Não, e não tem intenção", "v": 12.9, "c": 1},
+              {"l": "Não, mas pretende aplicar", "v": 4.8, "c": 2}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "infra",
+      "fig": "Tabela por estado",
+      "titulo": "Espaço por animal nas águas e na seca",
+      "nota": "Taxa de lotação em m² por animal. O recorte enviado termina em Rondônia; outros estados podem constar no relatório. * Estados com amostra reduzida: leia como indicativo.",
+      "chamadas": [
+        {
+          "motor": "custom",
+          "args": ["<div class=mbtns><button class=mbtn data-act=lot data-m=0 aria-pressed=\"true\">Águas</button><button class=mbtn data-act=lot data-m=1 aria-pressed=\"false\">Seca</button></div>"]
+        },
+        {
+          "motor": "spans",
+          "args": [
+            [
+              {"uf": "SP", "min": 8.6, "mean": 19.3, "med": 18.3, "max": 31.3},
+              {"uf": "PR", "min": 5, "mean": 5, "med": 5, "max": 5},
+              {"uf": "MS", "min": 21.9, "mean": 32.8, "med": 32.8, "max": 43.8},
+              {"uf": "MT", "min": 29.4, "mean": 48.6, "med": 34.8, "max": 87.5},
+              {"uf": "ES*", "min": 15, "mean": 22.5, "med": 22.5, "max": 30},
+              {"uf": "GO*", "min": 15.8, "mean": 19.9, "med": 19.9, "max": 24},
+              {"uf": "TO*", "min": 25, "mean": 25, "med": 25, "max": 25},
+              {"uf": "PA", "min": 20, "mean": 20, "med": 20, "max": 20},
+              {"uf": "RO", "min": 20, "mean": 24.9, "med": 25, "max": 29.6}
+            ],
+            {"max": 90, "u": " m²", "d": 1}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "infra",
+      "fig": "Figura 105",
+      "titulo": "Piso no pé de cocho",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Sem calçamento", "v": 42.3, "c": 2},
+              {"l": "De 1 a 2 metros", "v": 20.3, "c": 2},
+              {"l": "De 2 a 3 metros", "v": 14.6, "c": 2},
+              {"l": "Currais 100% concretados", "v": 11.4, "c": 2},
+              {"l": "Parcialmente concretados", "v": 8.1, "c": 2},
+              {"l": "Mais de 3 metros", "v": 2.4, "c": 2},
+              {"l": "Menos de 1 metro", "v": 0.8, "c": 2}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "infra",
+      "fig": "Figura 107",
+      "titulo": "Piso no bebedouro",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Sem calçamento", "v": 43.1, "c": 1},
+              {"l": "De 1 a 2 metros", "v": 18.7, "c": 1},
+              {"l": "De 2 a 3 metros", "v": 13, "c": 1},
+              {"l": "100% concretados", "v": 11.4, "c": 1},
+              {"l": "Menos de 1 metro", "v": 8.1, "c": 1},
+              {"l": "Parcialmente concretados", "v": 5.7, "c": 1}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "infra",
+      "fig": "Figuras 109 e 111",
+      "titulo": "Cocho e baia cobertos",
+      "nota": null,
+      "chamadas": [
+        {"motor": "custom", "args": ["<p class=fg style=\"margin-top:0\">Cocho</p>"]},
+        {
+          "motor": "donut",
+          "args": [
+            [
+              {"l": "Descoberto", "v": 75, "c": 0},
+              {"l": "Coberto", "v": 16.1, "c": 1},
+              {"l": "Parcialmente coberto", "v": 8.9, "c": 2}
+            ]
+          ]
+        },
+        {"motor": "custom", "args": ["<p class=fg>Baia</p>"]},
+        {
+          "motor": "donut",
+          "args": [
+            [
+              {"l": "Descoberta", "v": 82.4, "c": 0},
+              {"l": "Parcialmente coberta", "v": 16, "c": 2},
+              {"l": "100% coberta", "v": 1.6, "c": 1}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "infra",
+      "fig": "Figura 113",
+      "titulo": "Drenagem dos currais",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Declividade do terreno", "v": 39, "c": 0},
+              {"l": "Declividade e canaletas no solo", "v": 34.1, "c": 0},
+              {"l": "Não possui", "v": 13, "c": 1},
+              {"l": "Declividade e canaletas concretadas", "v": 12.2, "c": 0},
+              {"l": "Tubulação", "v": 1.6, "c": 0}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "infra",
+      "fig": "Figuras 116 e 117",
+      "titulo": "Destino dos dejetos",
+      "nota": null,
+      "chamadas": [
+        {"motor": "custom", "args": ["<p class=fg style=\"margin-top:0\">Coleta</p>"]},
+        {
+          "motor": "donut",
+          "args": [
+            [
+              {"l": "Coleta e aproveitamento", "v": 95.9, "c": 0},
+              {"l": "Coleta sem aproveitamento", "v": 4.1, "c": 1}
+            ]
+          ]
+        },
+        {"motor": "custom", "args": ["<p class=fg>Enriquecimento do resíduo</p>"]},
+        {
+          "motor": "donut",
+          "args": [[{"l": "Composteira", "v": 52.3, "c": 1}, {"l": "Esterqueira", "v": 47.7, "c": 0}]]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "infra",
+      "fig": "Figura 123",
+      "titulo": "Infraestrutura: ano todo contra 1 ou 2 ciclos",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "groups",
+          "args": [
+            [
+              {"l": "Calçamento no pé de cocho", "v": [66, 35.3]},
+              {"l": "Calçamento no pé de bebedouro", "v": [59.6, 36.4]},
+              {"l": "Drenagem com canaletas", "v": [46.8, 30.3]},
+              {"l": "Cocho com cobertura", "v": [30.4, 20]},
+              {"l": "Sombreamento das baias", "v": [23.4, 14.3]}
+            ],
+            ["Ano todo", "1 ou 2 ciclos"],
+            {"cls": [0, 1]}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "infra",
+      "fig": "Figura 124",
+      "titulo": "Itens do score de infraestrutura",
+      "nota": null,
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Balança rodoviária", "v": 77.1, "c": 2},
+              {"l": "Calçamento de pé de cocho", "v": 57.7, "c": 2},
+              {"l": "Tronco hidráulico", "v": 55.9, "c": 2},
+              {"l": "Cobertura de cocho", "v": 25, "c": 2},
+              {"l": "Ruas pavimentadas", "v": 17.9, "c": 2},
+              {"l": "Sombreamento", "v": 17.6, "c": 2}
+            ],
+            {"max": 100}
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "pessoas",
+      "fig": "Figura 127",
+      "titulo": "Desafios da porteira para dentro",
+      "nota": "Outros: metas, capital de giro, energia, gestão, estoque, risco, logística, manejo nutricional, processos e sucessão.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Mão de obra", "v": 66.7, "c": 0},
+              {"l": "Manutenção e infraestrutura", "v": 8.3, "c": 0},
+              {"l": "Compra de bovinos", "v": 6.8, "c": 0},
+              {"l": "Manejo de pastagens", "v": 6.1, "c": 0},
+              {"l": "Sanidade do rebanho", "v": 4.5, "c": 0},
+              {"l": "Implantar tecnologia", "v": 4.5, "c": 0},
+              {"l": "Insumos", "v": 3.8, "c": 0},
+              {"l": "Desempenho produtivo", "v": 3, "c": 0},
+              {"l": "Gestão de pessoas", "v": 2.3, "c": 0},
+              {"l": "Gestão de dados", "v": 2.3, "c": 0},
+              {"l": "Outros", "v": 12.1, "c": 1}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    },
+    {
+      "capitulo": "pessoas",
+      "fig": "Tabela 39",
+      "titulo": "Colaboradores por porte",
+      "nota": "Média de colaboradores, por capacidade estática.",
+      "chamadas": [
+        {
+          "motor": "groups",
+          "args": [
+            [
+              {"l": "Até 1.500", "v": [7, 3], "hl": false},
+              {"l": "1.501 a 3.000", "v": [14, 4], "hl": false},
+              {"l": "3.001 a 5.000", "v": [16, 5], "hl": false},
+              {"l": "5.001 a 10.000", "v": [20, 13], "hl": false},
+              {"l": "10.001 a 20.000", "v": [48, 25], "hl": false},
+              {"l": "Acima de 20.000", "v": [57, 30], "hl": false}
+            ],
+            ["Pecuária (fazenda toda)", "Confinamento"],
+            {"unit": "", "dec": 0, "lw": "7.5em", "cls": [2, 0]}
+          ]
+        }
+      ],
+      "meKeys": ["cap", "colab"]
+    },
+    {
+      "capitulo": "pessoas",
+      "fig": "Figura 129",
+      "titulo": "Bois confinados por colaborador",
+      "nota": "Por capacidade estática.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Até 1.500", "v": 810, "c": 3, "hl": false},
+              {"l": "1.501 a 3.000", "v": 980, "c": 3, "hl": false},
+              {"l": "3.001 a 5.000", "v": 1911, "c": 3, "hl": false},
+              {"l": "5.001 a 10.000", "v": 1344, "c": 3, "hl": false},
+              {"l": "10.001 a 20.000", "v": 1656, "c": 3, "hl": false},
+              {"l": "Acima de 20.000", "v": 2407, "c": 3, "hl": false}
+            ],
+            {"unit": "", "dec": 0, "lw": "7.5em"}
+          ]
+        }
+      ],
+      "meKeys": ["cap", "colab"]
+    },
+    {
+      "capitulo": "pessoas",
+      "fig": "Figura 134",
+      "titulo": "Os maiores desafios dos próximos anos",
+      "nota": "Outros: crédito, logística, produtividade, mercado externo, relação com a indústria, sanidade, sustentabilidade e juros.",
+      "chamadas": [
+        {
+          "motor": "bars",
+          "args": [
+            [
+              {"l": "Reposição", "v": 45.2, "c": 2},
+              {"l": "Oscilações de preços", "v": 31.5, "c": 2},
+              {"l": "Aumento dos custos de produção", "v": 11, "c": 2},
+              {"l": "Desafios climáticos", "v": 8.2, "c": 2},
+              {"l": "Mão de obra", "v": 6.8, "c": 2},
+              {"l": "Adoção de tecnologias", "v": 6.8, "c": 2},
+              {"l": "Política", "v": 5.5, "c": 2},
+              {"l": "Outros", "v": 11, "c": 1}
+            ]
+          ]
+        }
+      ],
+      "meKeys": []
+    }
+  ],
+  "D": {
+    "giros": [
+      ["RO*", 2.6],
+      ["SP", 2.4],
+      ["RS*", 2.3],
+      ["BA", 2.2],
+      ["MG", 2.2],
+      ["MT", 2.2],
+      ["PR*", 2.1],
+      ["PI*", 2],
+      ["MA*", 1.9],
+      ["GO", 1.8],
+      ["PA", 1.7],
+      ["ES*", 1.6],
+      ["TO", 1.6],
+      ["SC*", 1.3],
+      ["RJ*", 0.9]
+    ],
+    "raio": [
+      ["SP", 662],
+      ["MG", 469],
+      ["PA", 465],
+      ["ES", 448],
+      ["TO", 425],
+      ["MS", 413],
+      ["MT", 412],
+      ["BA", 395],
+      ["RO", 390],
+      ["PR", 383],
+      ["SC*", 375],
+      ["AC*", 325],
+      ["RS", 305],
+      ["GO", 292],
+      ["MA", 290],
+      ["PI*", 290]
+    ],
+    "vias": [
+      ["RJ*", 0, 100, 0],
+      ["ES*", 0, 69.3, 30.7],
+      ["PR", 5.5, 94.1, 0.4],
+      ["PA", 14.6, 74.1, 11.3],
+      ["AC*", 15, 85, 0],
+      ["RO", 28.2, 60, 11.9],
+      ["RS*", 37.9, 58.8, 3.3],
+      ["GO", 44.5, 24.7, 30.8],
+      ["MT", 47.8, 25.9, 26.3],
+      ["MS", 50, 35.7, 14.2],
+      ["BA", 55.6, 22.6, 21.8],
+      ["MA", 61.7, 34.5, 3.8],
+      ["SP", 66, 16.9, 17],
+      ["MG", 66.9, 29.9, 3.2],
+      ["TO", 68.9, 27.4, 3.7],
+      ["SC*", 100, 0, 0],
+      ["PI*", 100, 0, 0]
+    ],
+    "frig": [
+      ["MG", 77.8, 11.1, 11.1, 0],
+      ["MS", 62.5, 12.5, 12.5, 12.5],
+      ["PA", 62.5, 0, 37.5, 0],
+      ["RO", 60, 20, 10, 10],
+      ["MT", 50, 18.8, 18.8, 12.5],
+      ["AC*", 50, 0, 50, 0],
+      ["SP", 43.8, 25, 0, 31.3],
+      ["GO", 37.5, 37.5, 25, 0],
+      ["PI*", 33.3, 66.7, 0, 0],
+      ["ES*", 33.3, 33.3, 33.3, 0],
+      ["BA", 33.3, 25, 8.3, 33.3],
+      ["PR", 22.2, 22.2, 22.2, 33.3],
+      ["MA", 20, 20, 40, 20],
+      ["TO*", 0, 50, 50, 0]
+    ],
+    "recria": [
+      ["GO", 25],
+      ["MT", 23.5],
+      ["RO", 23.1],
+      ["SP", 20],
+      ["BA", 20],
+      ["PA", 17.6],
+      ["MG", 15.4],
+      ["TO", 14.3],
+      ["MS", 11.1],
+      ["PR", 10]
+    ],
+    "auto": [
+      ["SP", 78.9, 57.9],
+      ["MG", 57.1, 57.1],
+      ["ES*", 66.7, 66.7],
+      ["BA", 25, 25],
+      ["MA*", 75, 75],
+      ["TO", 20, 20],
+      ["PA", 33.3, 44.4],
+      ["MT", 57.1, 64.3],
+      ["RO", 72.7, 54.5],
+      ["GO", 71.4, 85.7],
+      ["MS", 71.4, 71.4],
+      ["PR", 20, 20]
+    ],
+    "custo": [
+      ["MA", 13.27, 2.69, 15.96],
+      ["ES*", 13.5, 2, 15.5],
+      ["MS", 12.83, 2.6, 15.43],
+      ["RS", 12.9, 2.16, 15.06],
+      ["GO", 12.21, 2.83, 15.04],
+      ["SP", 12.63, 2.17, 14.8],
+      ["PR", 13.08, 1.7, 14.78],
+      ["MG", 12.56, 2.2, 14.76],
+      ["RO", 12.35, 2.35, 14.7],
+      ["BA", 12.97, 1.68, 14.65],
+      ["AC*", 12.65, 2, 14.65],
+      ["TO*", 12.38, 1.75, 14.13],
+      ["PA", 12.01, 1.86, 13.87],
+      ["MT", 10.72, 2.29, 13.01]
+    ],
+    "vol": [
+      ["BA", 23.4],
+      ["ES*", 20.5],
+      ["TO*", 19.3],
+      ["RO", 18],
+      ["PR", 17.3],
+      ["MT", 17.1],
+      ["SP", 16.8],
+      ["MS", 16.4],
+      ["MA*", 15],
+      ["AC*", 15],
+      ["GO", 14],
+      ["MG*", 13.3],
+      ["PA", 13.2],
+      ["PI*", 10.1]
+    ],
+    "adit": [
+      ["MS", 100, 0, 0, 0, 0, 0, 0],
+      ["GO", 83.3, 0, 0, 0, 0, 0, 16.7],
+      ["PA", 76.9, 23.1, 0, 0, 0, 0, 0],
+      ["RO", 76.9, 7.7, 0, 15.4, 0, 0, 0],
+      ["TO", 75, 25, 0, 0, 0, 0, 0],
+      ["BA", 71.4, 21.4, 7.1, 0, 0, 0, 0],
+      ["MT", 65, 20, 10, 0, 0, 5, 0],
+      ["PR", 61.5, 30.8, 0, 7.7, 0, 0, 0],
+      ["MG", 58.3, 25, 16.7, 0, 0, 0, 0],
+      ["SP", 53.6, 39.3, 3.6, 3.6, 0, 0, 0],
+      ["MA", 50, 37.5, 12.5, 0, 0, 0, 0],
+      ["PI*", 50, 0, 0, 0, 0, 0, 50],
+      ["AC*", 50, 0, 0, 50, 0, 0, 0],
+      ["ES", 40, 20, 20, 0, 20, 0, 0]
+    ],
+    "sil": [
+      ["RO", 100],
+      ["ES*", 100],
+      ["BA", 92.3],
+      ["PA", 90],
+      ["MG", 88.9],
+      ["SP", 80],
+      ["PR", 80],
+      ["MA", 80],
+      ["MT", 76.5],
+      ["GO", 75],
+      ["PI", 66.7],
+      ["MS", 62.5],
+      ["TO", 60],
+      ["AC*", 33.3]
+    ],
+    "mort": [
+      ["ES*", 0.09, 0.09, 0.09, 0.09],
+      ["RO*", 0.08, 0.19, 0.1, 0.38],
+      ["PA", 0.07, 0.19, 0.2, 0.35],
+      ["MA*", 0.14, 0.21, 0.2, 0.3],
+      ["TO*", 0.23, 0.23, 0.23, 0.23],
+      ["SP", 0.09, 0.32, 0.3, 0.5],
+      ["MT", 0.14, 0.42, 0.3, 1.26],
+      ["GO", 0.32, 0.43, 0.39, 0.6],
+      ["MG*", 0.39, 0.47, 0.55, 1],
+      ["BA", 0.23, 0.44, 0.6, 0.69],
+      ["AC*", 0.6, 0.6, 0.6, 0.6],
+      ["MS*", 0.19, 0.83, 1, 1.3],
+      ["PI*", 1, 1, 1, 1],
+      ["PR*", 0.92, 1.06, 1.06, 1.2]
+    ],
+    "lot": [
+      ["SP", [8.6, 19.3, 18.3, 31.3], [7.5, 16.9, 16.4, 25]],
+      ["PR", [5, 5, 5, 5], [4, 9.1, 5.3, 18.2]],
+      ["MS", [21.9, 32.8, 32.8, 43.8], [12.5, 21.5, 17.5, 43.8]],
+      ["MT", [29.4, 48.6, 34.8, 87.5], [14.3, 23.6, 15, 50]],
+      ["ES*", [15, 22.5, 22.5, 30], [12, 21, 21, 30]],
+      ["GO*", [15.8, 19.9, 19.9, 24], [12, 12.3, 12.3, 12.5]],
+      ["TO*", [25, 25, 25, 25], [10, 15.5, 16, 20.5]],
+      ["PA", [20, 20, 20, 20], [10.9, 15.3, 13.5, 22.2]],
+      ["RO", [20, 24.9, 25, 29.6], [11.1, 14.5, 13.9, 17.8]]
+    ],
+    "st": {
+      "AC": ["*", 390, 560, 90, 1.8, null, 12.3, 158.1, 54.5],
+      "BA": ["", 358.6, 541.4, 109.2, 1.6, 1, 10, 150.5, 55.8],
+      "ES": ["", 398, 578.2, 107, 1.5, 1.1, 9.4, 143, 54.6],
+      "GO": ["", 359.9, 550.2, 112, 1.6, 1, 9.9, 141.9, 55.7],
+      "MA": ["", 375, 552.8, 96.6, 1.7, 1.2, 10.2, 148.8, 55],
+      "MG": ["", 370, 560.7, 119, 1.5, 1, 10.4, 144.9, 56.1],
+      "MS": ["", 389.3, 574.4, 102.8, 1.6, 1.2, 10.6, 141.1, 56.1],
+      "MT": ["", 384.7, 556.7, 110.8, 1.6, 1.1, 10.3, 140.8, 56.6],
+      "PA": ["", 403.2, 560.1, 96, 1.6, 1.2, 10.7, 136.9, 55.8],
+      "PI": ["*", 355.1, 510.2, 136, 1.3, 0.9, 9.5, 164.3, 55.6],
+      "PR": ["", 356.7, 562, 116.2, 1.5, 1, null, null, 55.8],
+      "RJ": ["*", 405, 515.7, 90, 1.8, 1.1, 10.6, 197.1, 54.8],
+      "RO": ["", 396.1, 574.4, 100.5, 1.7, 1.2, 10.7, 139.6, 56.1],
+      "RS": ["", 368.5, 430.3, 112.5, 1.5, 0.9, 10.1, 174.9, 54.1],
+      "SC": ["*", null, 482.5, 140, 1.5, null, 10, 145, 55.4],
+      "SP": ["", 373.5, 552.3, 107.5, 1.5, 1, 10.7, 158.2, 55.6],
+      "TO": ["", 418.6, 557, 94, 1.5, 1.1, 10.6, 151.9, 55.3]
+    },
+    "geral": [379.9, 551.2, 107.9, 1.6, 1.1, 10.4, 147.3, 55.8]
+  }
+}

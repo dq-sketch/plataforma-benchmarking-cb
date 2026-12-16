@@ -98,27 +98,27 @@ describe('Campo', () => {
     it('"1.250" é lido como 1,25 e o eco sugere digitar 1250', async () => {
       await digitar('1.250');
       expect(
-        screen.getByText('Entendi: 1,25. Se você quis dizer 1.250, digite 1250.'),
+        screen.getByText('Entendi: 1,25. Para 1.250, digite 1250.'),
       ).toBeInTheDocument();
     });
 
     it('"12.500" recebe a mesma dica, com o valor realmente lido', async () => {
       await digitar('12.500');
       expect(
-        screen.getByText('Entendi: 12,5. Se você quis dizer 12.500, digite 12500.'),
+        screen.getByText('Entendi: 12,5. Para 12.500, digite 12500.'),
       ).toBeInTheDocument();
     });
 
-    it.each([['1.25'], ['1,250'], ['1.234,5'], ['14,44'], ['1.2500']])('"%s" não recebe a dica', async (texto) => {
+    it.each([['1.25'], ['1,250'], ['1.234,5'], ['14,44'], ['1.2500'], ['0.500'], ['0.250'], ['01.250']])('"%s" não recebe a dica', async (texto) => {
       await digitar(texto);
       expect(screen.getByText(/^Entendi:/)).toBeInTheDocument();
-      expect(screen.queryByText(/Se você quis dizer/)).toBeNull();
+      expect(screen.queryByText(/Para \d/)).toBeNull();
     });
 
-    it('a dica não aparece quando o valor é inválido', async () => {
-      render(<Controlado id="custo_arroba" grupo="custos" />);
-      await userEvent.setup().type(screen.getByRole('textbox'), '0.000');
-      expect(screen.queryByText(/Se você quis dizer/)).toBeNull();
+    it.each([['0.000'], ['1.250.000']])('"%s" é inválido: sem eco e sem dica', async (texto) => {
+      await digitar(texto);
+      expect(screen.queryByText(/Entendi/)).toBeNull();
+      expect(screen.queryByText(/Para \d/)).toBeNull();
     });
   });
 

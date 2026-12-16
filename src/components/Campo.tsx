@@ -12,9 +12,9 @@ type Props = {
   aoMudar: (texto: string) => void;
 };
 
-// Um só ponto e exatamente três dígitos depois ("1.250"): lido como decimal (1,25), mas quem digita
-// costuma querer dizer milhar (1250). Só para este formato o eco sugere como digitar.
-const PONTO_E_TRES_DIGITOS = /^\d{1,3}\.\d{3}$/;
+// Um só ponto e exatamente três dígitos depois ("1.250", sem zero à esquerda): lido como decimal (1,25),
+// mas quem digita costuma querer dizer milhar (1250). Só para este formato o eco sugere como digitar.
+const PONTO_E_TRES_DIGITOS = /^[1-9]\d{0,2}\.\d{3}$/;
 
 export default function Campo({ indicador, estatistica, valor, aoMudar }: Props) {
   const id = useId();
@@ -27,7 +27,7 @@ export default function Campo({ indicador, estatistica, valor, aoMudar }: Props)
   const aviso = resultado.estado === 'ok' ? resultado.aviso : null;
   const digitado = valor.trim();
   const dica = PONTO_E_TRES_DIGITOS.test(digitado)
-    ? `. Se você quis dizer ${digitado}, digite ${digitado.replace('.', '')}.`
+    ? `. Para ${digitado}, digite ${digitado.replace('.', '')}.`
     : '';
   const eco = resultado.estado === 'ok' ? `Entendi: ${formatarEco(resultado.valor)}${dica}` : null;
 
@@ -60,7 +60,7 @@ export default function Campo({ indicador, estatistica, valor, aoMudar }: Props)
           aria-describedby={descricao}
           className={`${CAMPO_CLARO} ${invalido ? BORDA_ERRO : BORDA_CAMPO}`}
         />
-        <div className="flow-root min-h-6 sm:min-h-18">
+        <div className="flow-root min-h-6 sm:min-h-22">
           {eco && (
             <p id={idEco} className="mt-1 text-sm">
               {eco}

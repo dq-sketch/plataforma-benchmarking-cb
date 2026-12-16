@@ -240,7 +240,7 @@ describe('Passo3Resumo', () => {
       const aviso = within(c).getByText(AVISO);
       const corrija = within(c).getByText(CORRIJA);
       const titulo = within(c).getByText('Melhor que a mediana e a média');
-      const selo = within(c).getByText('Favorável');
+      const selo = within(c).getByText('Confira o valor');
       expect(selo.compareDocumentPosition(aviso) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(aviso.compareDocumentPosition(corrija) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(corrija.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -250,6 +250,29 @@ describe('Passo3Resumo', () => {
       montar({ valores: { machos: { gmd: '2,5', gmc: '1,1' } } });
       expect(within(cartao('Ganho médio diário (GMD)')).getByText(AVISO)).toHaveClass('text-base', 'font-bold');
       expect(within(cartao('Ganho de carcaça médio (GMC)')).queryByText(CORRIJA)).toBeNull();
+    });
+
+    it('o cartão fora do intervalo troca o selo de julgamento por "Confira o valor" (título e apoio ficam)', () => {
+      montar({ valores: { machos: { gmd: '2,5' } } });
+      const c = cartao('Ganho médio diário (GMD)');
+      expect(within(c).getByText('Confira o valor')).toBeInTheDocument();
+      for (const texto of ['Favorável', 'Intermediário', 'Desfavorável', 'Sem julgamento', 'Sem referência']) {
+        expect(within(c).queryByText(texto)).toBeNull();
+      }
+      expect(within(c).getByText('Melhor que a mediana e a média')).toBeInTheDocument();
+      expect(within(c).getByText('Melhor que pelo menos metade das propriedades da amostra')).toBeInTheDocument();
+    });
+
+    it('indicador neutro fora do intervalo também mostra "Confira o valor"', () => {
+      montar({ valores: { machos: { peso_entrada: '900' } } });
+      const c = cartao('Peso de entrada');
+      expect(within(c).getByText('Confira o valor')).toBeInTheDocument();
+      expect(within(c).queryByText('Sem julgamento')).toBeNull();
+    });
+
+    it('dentro do intervalo nunca aparece "Confira o valor" como selo', () => {
+      montar({ valores: { machos: { gmd: '1,8' } } });
+      expect(within(cartao('Ganho médio diário (GMD)')).queryByText('Confira o valor')).toBeNull();
     });
 
     it('"1.250" em custo por @ (lido como 1,25): o cartão sinaliza e a faixa não conta como favorável', () => {
@@ -273,7 +296,8 @@ describe('Passo3Resumo', () => {
         </ul>,
       );
       const c = cartao('Ganho médio diário (GMD)');
-      expect(within(c).getByText('Sem referência')).toBeInTheDocument();
+      expect(within(c).getByText('Confira o valor')).toBeInTheDocument();
+      expect(within(c).queryByText('Sem referência')).toBeNull();
       expect(within(c).getByText('Sem referência disponível')).toBeInTheDocument();
       expect(within(c).getByText(AVISO)).toBeInTheDocument();
       expect(within(c).getByText(CORRIJA)).toBeInTheDocument();
@@ -321,6 +345,21 @@ describe('Selo', () => {
   it.each(Object.entries(TEXTOS))('%s mostra o texto "%s"', (julgamento, texto) => {
     render(<Selo julgamento={julgamento as Julgamento} />);
     expect(screen.getByText(texto)).toBeInTheDocument();
+  });
+
+  it('"Confira o valor" (valor fora do intervalo) tem texto e forma próprios, diferentes dos cinco julgamentos', () => {
+    const formasDosJulgamentos = new Set<string | null>();
+    for (const j of Object.keys(TEXTOS) as Julgamento[]) {
+      const { container, unmount } = render(<Selo julgamento={j} />);
+      formasDosJulgamentos.add(container.querySelector('svg')?.getAttribute('data-forma') ?? null);
+      unmount();
+    }
+    const { container } = render(<Selo julgamento="conferir" />);
+    expect(screen.getByText('Confira o valor')).toBeInTheDocument();
+    const svg = container.querySelector('svg');
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    expect(svg?.getAttribute('data-forma')).toBeTruthy();
+    expect(formasDosJulgamentos.has(svg?.getAttribute('data-forma') ?? null)).toBe(false);
   });
 
   it('cada julgamento tem texto e forma (ícone) diferentes, e o ícone é decorativo', () => {

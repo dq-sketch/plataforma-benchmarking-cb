@@ -113,7 +113,8 @@ export function Cartao({
             <strong className="text-2xl">{formatarNumero(item.valor, casasParaExibir(item.valor, ind.casas))}</strong>{' '}
             <span className="font-medium">{ind.unidade}</span>
           </p>
-          <Selo julgamento={comparacao.julgamento} />
+          {/* Fora do intervalo, o julgamento pode vir de um erro de digitação: o selo pede conferência. */}
+          <Selo julgamento={comparacao.foraDoIntervalo ? 'conferir' : comparacao.julgamento} />
         </div>
         {comparacao.foraDoIntervalo && (
           <div className="mt-3 border-l-4 border-cobre pl-3">

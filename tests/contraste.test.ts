@@ -61,6 +61,10 @@ describe('contraste das cores do tema (src/index.css)', () => {
     ['texto creme sobre verde (opção marcada, botão)', 'texto', 'verde'],
     ['texto de erro sobre creme', 'erro', 'grafico'],
     ['texto escuro sobre dourado (etapa atual)', 'texto-escuro', 'dourado'],
+    ['rótulo do estado selecionado (coral) sobre creme', 'destaque-estado', 'grafico'],
+    ['rótulo do estado selecionado (coral) sobre a faixa suave', 'destaque-estado', 'destaque-estado-suave'],
+    ['texto de gráfico (tinta) sobre creme', 'tinta', 'grafico'],
+    ['texto de gráfico (tinta) sobre a faixa suave do estado selecionado', 'tinta', 'destaque-estado-suave'],
   ];
   it.each(textoSobreFundo)('%s >= 4,5', (_rotulo, texto, fundo) => {
     expect(razaoContraste(cor(texto), cor(fundo))).toBeGreaterThanOrEqual(4.5);
@@ -74,6 +78,21 @@ describe('contraste das cores do tema (src/index.css)', () => {
     ['anel de foco das áreas claras sobre creme', 'foco-claro', 'grafico'],
     ['borda de campo (fundo-2) sobre creme', 'fundo-2', 'grafico'],
     ['borda de erro sobre creme', 'erro', 'grafico'],
+    ['barra do estado selecionado (coral) sobre creme', 'destaque-estado', 'grafico'],
+    ['barra do estado selecionado (coral) sobre a faixa suave', 'destaque-estado', 'destaque-estado-suave'],
+    ['barra "Você" (preto-tinta) sobre creme', 'voce', 'grafico'],
+    ['barra "Você" (preto-tinta) sobre a faixa suave', 'voce', 'destaque-estado-suave'],
+    ['linha tracejada da média (tinta) sobre creme', 'tinta', 'grafico'],
+    ['série 0 sobre creme', 'serie-0', 'grafico'],
+    ['série 1 sobre creme', 'serie-1', 'grafico'],
+    ['série 2 sobre creme', 'serie-2', 'grafico'],
+    ['série 3 sobre creme', 'serie-3', 'grafico'],
+    ['série 4 sobre creme', 'serie-4', 'grafico'],
+    ['série 0 sobre a faixa suave', 'serie-0', 'destaque-estado-suave'],
+    ['série 1 sobre a faixa suave', 'serie-1', 'destaque-estado-suave'],
+    ['série 2 sobre a faixa suave', 'serie-2', 'destaque-estado-suave'],
+    ['série 3 sobre a faixa suave', 'serie-3', 'destaque-estado-suave'],
+    ['série 4 sobre a faixa suave', 'serie-4', 'destaque-estado-suave'],
   ];
   it.each(graficos)('%s >= 3', (_rotulo, a, b) => {
     expect(razaoContraste(cor(a), cor(b))).toBeGreaterThanOrEqual(3);
@@ -85,6 +104,17 @@ describe('contraste das cores do tema (src/index.css)', () => {
     expect(css).toMatch(
       /\.area-clara:focus-visible\s*,\s*\.area-clara\s+:focus-visible\s*\{[^}]*outline-color:\s*var\(--cor-foco-claro\)/,
     );
+  });
+
+  it('"Você" (preto-tinta) é a mesma cor da tinta e não é a cor de destaque do estado', () => {
+    expect(cor('voce').toUpperCase()).toBe(cor('tinta').toUpperCase());
+    expect(cor('voce').toUpperCase()).not.toBe(cor('destaque-estado').toUpperCase());
+  });
+
+  it('as cinco cores de série são todas diferentes entre si e da cor de destaque', () => {
+    const todas = [0, 1, 2, 3, 4].map((i) => cor(`serie-${i}`).toUpperCase());
+    todas.push(cor('destaque-estado').toUpperCase(), cor('voce').toUpperCase());
+    expect(new Set(todas).size).toBe(todas.length);
   });
 
   it('as cores do site estão exatamente como no plano', () => {

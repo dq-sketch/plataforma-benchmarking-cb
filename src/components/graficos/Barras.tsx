@@ -1,0 +1,118 @@
+import type { CSSProperties } from 'react';
+import { formatarNumero } from '../../lib/formato';
+import { fracaoCss, prepararBarras, type ItemBarra } from '../../lib/graficos';
+import { fundoDaSerie, NotaAmostraReduzida } from './Legenda';
+
+export interface BarrasProps {
+  itens: ItemBarra[];
+  /** Siglas dos estados selecionados (sem asterisco). */
+  ufsDestaque: string[];
+  unidade: string;
+  casas: number;
+  prefixo?: string;
+  media?: { valor: number; rotulo: string };
+  /** Largura da coluna dos rótulos (CSS), padrão 40%. */
+  larguraRotulo?: string;
+  max?: number;
+  /** 1 = maior primeiro; -1 = menor primeiro; ausente = ordem recebida. */
+  ordenar?: 1 | -1;
+  /** Número do produtor: insere a barra dele na ordem (depois dos iguais). `null`/ausente = nada. */
+  valorProdutor?: number | null;
+  rotuloProdutor?: string;
+  /** Não mostrar a nota de amostra reduzida (quando a figura já a traz no texto). */
+  semNota?: boolean;
+}
+
+/**
+ * Barras horizontais, uma por linha, como o motor `bars` do HTML do cliente: estado selecionado em
+ * `--cor-destaque-estado` (e rótulo em negrito), produtor em `--cor-voce` com losango, linha tracejada da média.
+ */
+export function Barras({
+  itens,
+  ufsDestaque,
+  unidade,
+  casas,
+  prefixo = '',
+  media,
+  larguraRotulo = '40%',
+  max: maxInformado,
+  ordenar,
+  valorProdutor,
+  rotuloProdutor,
+  semNota = false,
+}: BarrasProps) {
+  const { linhas, max } = prepararBarras(itens, {
+    valorProdutor,
+    rotuloProdutor,
+    ufsDestaque,
+    ordenar,
+    media,
+    max: maxInformado,
+  });
+  if (linhas.length === 0) return null;
+
+  const texto = (v: number) => `${prefixo}${formatarNumero(v, casas)}${unidade}`;
+  const temAsterisco = itens.some((i) => i.rotulo.includes('*'));
+
+  return (
+    <div className="area-clara grafico-barras">
+      {media && (
+        <p className="mb-2 flex items-center gap-1.5 text-sm">
+          <span className="traco-media" aria-hidden="true" />
+          {`${media.rotulo}: ${texto(media.valor)}`}
+        </p>
+      )}
+      <div className="flex flex-col gap-1.5" style={{ '--lw': larguraRotulo } as CSSProperties}>
+        {linhas.map((l, i) => {
+          const fundo = l.voce ? 'bg-voce' : l.destaque ? 'bg-destaque-estado' : fundoDaSerie(l.serie);
+          const nomeAcessivel = `${l.rotulo}: ${texto(l.valor)}${l.destaque ? ', selecionado' : ''}`;
+          return (
+            <div
+              key={`${i}-${l.rotulo}`}
+              className={`grid min-h-7 grid-cols-[var(--lw)_minmax(0,1fr)] items-center gap-2 rounded-chip py-0.5 ${
+                l.destaque ? 'bg-destaque-estado-suave' : ''
+              }`}
+            >
+              <span
+                data-rotulo={l.rotulo}
+                aria-hidden="true"
+                className={`min-w-0 text-right text-sm leading-tight break-words ${
+                  l.destaque ? 'font-bold text-destaque-estado' : l.voce ? 'font-bold' : ''
+                }`}
+              >
+                {l.voce && <span className="marcador-voce mr-2" />}
+                {l.rotulo}
+              </span>
+              <div
+                role="img"
+                aria-label={nomeAcessivel}
+                data-voce={l.voce ? '' : undefined}
+                data-destaque={l.destaque ? '' : undefined}
+                className="relative flex h-5.5 items-center"
+              >
+                <i
+                  data-preenchimento
+                  aria-hidden="true"
+                  style={{ '--frac': fracaoCss(l.valor, max) } as CSSProperties}
+                  className={`barra-preenchimento block h-full min-w-0.5 flex-none rounded-r-sm ${fundo}`}
+                />
+                <b aria-hidden="true" className="ml-1.5 text-base font-semibold whitespace-nowrap tabular-nums">
+                  {texto(l.valor)}
+                </b>
+                {media && (
+                  <s
+                    data-media
+                    aria-hidden="true"
+                    style={{ '--frac': fracaoCss(media.valor, max) } as CSSProperties}
+                    className="barra-media absolute -top-1 -bottom-1 border-l-2 border-dashed border-tinta no-underline"
+                  />
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {temAsterisco && !semNota && <NotaAmostraReduzida />}
+    </div>
+  );
+}

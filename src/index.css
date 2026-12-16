@@ -24,6 +24,17 @@
   --cor-cobre: #BC7E36; /* "Você" (marcador do produtor) */
   --cor-verde: #1F4937; /* favorável */
   --cor-erro: #8B1E14; /* texto e borda de erro sobre creme (sempre acompanhado de texto) */
+  /* gráficos (dentro de .area-clara). Contrastes conferidos em tests/contraste.test.ts. */
+  --cor-destaque-estado: #B8341F; /* estado selecionado: barra, rótulo e anel (coral/vermelho do HTML do cliente, mais escuro) */
+  --cor-destaque-estado-suave: #F8E7DF; /* faixa atrás da linha do estado selecionado (texto coral sobre ela >= 4,5:1) */
+  --cor-tinta: #16221C; /* preto-tinta: linha da média, traços e textos de gráfico */
+  --cor-voce: var(--cor-tinta); /* "Você" (produtor): barra/marcador preto-tinta com losango */
+  --cor-serie-0: #2F6B4F; /* séries dos gráficos de barras (todas >= 3:1 sobre o creme) */
+  --cor-serie-1: #B07A12;
+  --cor-serie-2: #667585;
+  --cor-serie-3: #8A5A9E;
+  --cor-serie-4: #837E70;
+  --cor-trilha: #E3E0D6; /* fundo decorativo da escala atrás das barras (o valor sempre vem impresso em texto) */
   --cor-linha: var(--cor-dourado); /* linhas finas douradas */
   --cor-foco-claro: var(--cor-texto-escuro); /* anel de foco em áreas claras (o dourado some no creme) */
 }
@@ -40,6 +51,16 @@
   --color-cobre: var(--cor-cobre);
   --color-verde: var(--cor-verde);
   --color-erro: var(--cor-erro);
+  --color-destaque-estado: var(--cor-destaque-estado);
+  --color-destaque-estado-suave: var(--cor-destaque-estado-suave);
+  --color-tinta: var(--cor-tinta);
+  --color-voce: var(--cor-voce);
+  --color-serie-0: var(--cor-serie-0);
+  --color-serie-1: var(--cor-serie-1);
+  --color-serie-2: var(--cor-serie-2);
+  --color-serie-3: var(--cor-serie-3);
+  --color-serie-4: var(--cor-serie-4);
+  --color-trilha: var(--cor-trilha);
   --color-linha: var(--cor-linha);
   --color-foco-claro: var(--cor-foco-claro);
 }
@@ -83,5 +104,33 @@
   .area-clara:focus-visible,
   .area-clara :focus-visible {
     outline-color: var(--cor-foco-claro);
+  }
+
+  /*
+   * Gráficos de barras (src/components/graficos). A barra ocupa a largura da coluna menos a reserva
+   * do número impresso; `--frac` (0 a 1) vem do componente. Valores em rem, nunca px.
+   */
+  .grafico-barras {
+    --reserva-valor: 5rem;
+  }
+  .barra-preenchimento {
+    width: calc((100% - var(--reserva-valor)) * var(--frac, 0));
+  }
+  .barra-media {
+    left: calc((100% - var(--reserva-valor)) * var(--frac, 0));
+  }
+  /* Losango do "Você" (o sentido nunca depende só da cor). */
+  .marcador-voce {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    background-color: var(--cor-voce);
+    transform: rotate(45deg);
+  }
+  /* Traço tracejado da legenda da média (igual à linha desenhada nas barras). */
+  .traco-media {
+    display: inline-block;
+    width: 1.125rem;
+    border-top: 2px dashed var(--cor-tinta);
   }
 }

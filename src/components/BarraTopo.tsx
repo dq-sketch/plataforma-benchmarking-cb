@@ -1,0 +1,59 @@
+import { useEffect, useRef } from 'react';
+import type { CapituloInfo } from '../lib/capitulos';
+
+type Props = {
+  capitulos: readonly CapituloInfo[];
+  /** Id do capítulo que está na tela agora; `null` enquanto o painel "Comece por você" está ali. */
+  ativo: string | null;
+  /** Siglas dos estados em destaque. */
+  ufs: readonly string[];
+  aoIrParaMeusDados: () => void;
+};
+
+/**
+ * Barra fixa no topo: um botão-âncora por capítulo (a lista rola na horizontal dentro da barra, a página não) e,
+ * no fim, o botão que leva de volta ao painel: "Meus dados" ou "Estados: GO, TO".
+ */
+export default function BarraTopo({ capitulos, ativo, ufs, aoIrParaMeusDados }: Props) {
+  const lista = useRef<HTMLUListElement>(null);
+
+  // Mantém o capítulo atual visível dentro da lista (rola só a lista, nunca a página).
+  useEffect(() => {
+    const nav = lista.current;
+    const atual = nav?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!nav || !atual || typeof nav.scrollTo !== 'function') return;
+    nav.scrollTo({ left: atual.offsetLeft - nav.clientWidth / 2 + atual.clientWidth / 2 });
+  }, [ativo]);
+
+  const rotuloEstados = ufs.length > 0 ? `Estados: ${ufs.join(', ')}` : 'Meus dados';
+
+  return (
+    <div className="barra-topo sticky top-0 z-20 border-b border-linha bg-fundo-3">
+      <div className="mx-auto flex h-full max-w-5xl items-center gap-2 px-4">
+        <nav aria-label="Temas" className="min-w-0 flex-1">
+          <ul ref={lista} className="barra-temas flex gap-2 overflow-x-auto">
+            {capitulos.map((c) => (
+              <li key={c.id} className="flex-none">
+                <a
+                  href={`#${c.id}`}
+                  aria-current={ativo === c.id ? 'true' : undefined}
+                  className="inline-flex min-h-12 items-center rounded-chip border border-linha px-3 text-base font-bold whitespace-nowrap text-texto hover:bg-fundo-2 aria-[current=true]:border-dourado aria-[current=true]:bg-dourado aria-[current=true]:text-texto-escuro"
+                >
+                  {c.titulo}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <button
+          type="button"
+          onClick={aoIrParaMeusDados}
+          title={rotuloEstados}
+          className={`inline-flex min-h-12 max-w-2/5 flex-none cursor-pointer items-center rounded-chip border-2 px-3 text-base font-bold ${ufs.length > 0 ? 'border-destaque-estado bg-destaque-estado text-rotulo-claro' : 'border-dourado text-texto'}`}
+        >
+          <span className="truncate">{rotuloEstados}</span>
+        </button>
+      </div>
+    </div>
+  );
+}

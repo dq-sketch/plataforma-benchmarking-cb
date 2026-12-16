@@ -15,12 +15,3 @@ export const CAMPO_CLARO =
 
 export const BORDA_CAMPO = 'border-fundo-2';
 export const BORDA_ERRO = 'border-erro';
-
-/** Cartão de conteúdo de uma etapa, sobre a página escura. */
-export const CARTAO = 'area-clara rounded-chip p-4 sm:p-6';
-
-/** Título de etapa (h2). `tabIndex=-1` permite levar o foco até ele ao trocar de etapa. */
-export const TITULO_ETAPA = 'text-2xl leading-tight outline-none sm:text-3xl';
-
-/** Título de grupo (h3). */
-export const TITULO_GRUPO = 'text-xl leading-tight font-bold';

@@ -1,8 +1,8 @@
 import { base2026 } from '../data/base';
 import { formatarNumero } from '../lib/formato';
-import type { EstadoFormulario } from '../state/formulario';
+import type { Depreciacao } from '../state/pagina';
 
-type Props = { resposta: EstadoFormulario['depreciacao'] };
+type Props = { resposta: Depreciacao | null };
 
 // Médias do custo operacional de quem inclui / não inclui depreciação (relatório-fonte, seção 3.6.2.3:
 // R$ 2,35 contra R$ 1,82), lidas do JSON, que é conferido contra o relatório.

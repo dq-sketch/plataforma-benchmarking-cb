@@ -1,6 +1,7 @@
 // Tira capturas de tela de dist/ em 360, 768 e 1280 px (pasta capturas/, ignorada no git).
 // Cada cena grava um arquivo por largura; as cenas com `armazenado` pré-enchem o sessionStorage antes de abrir a página.
-// Falha (código 1) se houver rolagem horizontal ou alvo de toque menor que 44 px em qualquer largura.
+// Falha (código 1) se houver rolagem horizontal ou alvo de toque (botão, link, campo) menor que 44 px em qualquer largura,
+// se a barra fixa sair do topo ou cobrir o título do capítulo, ou se o capítulo atual da barra não for o certo.
 // Uso: npm run build && node scripts/capturas.mjs
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -13,57 +14,28 @@ const { chromium } = require('playwright');
 
 const LARGURAS = [360, 768, 1280];
 const PASTA = resolve('capturas');
-const CHAVE = 'confina-benchmarking-2026';
+const CHAVE = 'confina-benchmarking-2026-pagina';
 const ALVO_MINIMO = 44;
 
-const sem = { machos: {}, femeas: {}, custos: {} };
+// Todos os 31 campos digitados (como o produtor digitaria), dois estados escolhidos e depreciação respondida.
+const VALORES = {
+  'machos.peso_entrada': '380', 'machos.peso_saida': '545,5', 'machos.dias_cocho': '95', 'machos.cms': '10,2',
+  'machos.gmd': '1,75', 'machos.gmc': '0,95', 'machos.rc': '54,5', 'machos.ca': '6,3', 'machos.eb': '172',
+  'femeas.peso_entrada': '330', 'femeas.peso_saida': '460', 'femeas.dias_cocho': '100', 'femeas.cms': '8,9',
+  'femeas.gmd': '1,3', 'femeas.gmc': '0,7', 'femeas.rc': '53', 'femeas.ca': '6,9', 'femeas.eb': '165',
+  'custos.custo_nutricional': '1.250', 'custos.custo_operacional': '14,44', 'custos.diaria': '14,44', 'custos.custo_arroba': '250',
+  'extras.capacidade': '8000', 'extras.giros': '2,6', 'extras.raio': '350', 'extras.colaboradores': '12', 'extras.tratos': '3',
+  'extras.idade_entrada': '24', 'extras.idade_saida': '30', 'extras.volumoso': '18', 'extras.mortalidade': '0,6',
+};
+// Cada cena grava um arquivo por largura. `armazenado` pré-enche o sessionStorage; `ir` (id de capítulo) clica no botão da
+// barra e confere que o título do capítulo não fica atrás dela; `vista` grava também só o que cabe na tela naquele ponto.
 const CENAS = [
-  { nome: 'app', armazenado: null },
+  { nome: 'topo', armazenado: null },
   {
-    nome: 'passo1',
-    armazenado: { etapa: 1, categorias: { machos: true, femeas: true }, uf: 'MT', depreciacao: null, valores: sem },
-  },
-  {
-    // Um valor com aviso de faixa (gmd 2,5), um inválido (gmc abc) e vários válidos, nas duas categorias.
-    nome: 'passo2',
-    armazenado: {
-      etapa: 2,
-      categorias: { machos: true, femeas: true },
-      uf: 'MT',
-      depreciacao: 'nao',
-      valores: {
-        machos: { peso_entrada: '380', peso_saida: '545,5', gmd: '2,5', gmc: 'abc', rc: '58.5' },
-        femeas: { gmd: '1,4' },
-        custos: { diaria: '14,44', custo_arroba: '1.250' },
-      },
-    },
-  },
-  {
-    // Resultados: gmd 2,5 (favorável, fora do intervalo), gmc na mediana (intermediário), eb das fêmeas
-    // (desfavorável), peso de entrada (sem julgamento), diária (intermediário), custo operacional com depreciação
-    // e custo por @ "1.250" (lido como 1,25: fora do intervalo, com aviso forte e fora da contagem).
-    nome: 'passo3',
-    armazenado: {
-      etapa: 3,
-      categorias: { machos: true, femeas: true },
-      uf: 'MT',
-      depreciacao: 'sim',
-      valores: {
-        machos: { peso_entrada: '400', gmd: '2,5', gmc: '1,1', ca: '6,1' },
-        femeas: { gmd: '1,25', eb: '180', rc: '53' },
-        custos: { diaria: '14,44', custo_operacional: '2,4', custo_arroba: '1.250' },
-      },
-    },
-  },
-  {
-    nome: 'passo2-femeas',
-    armazenado: {
-      etapa: 2,
-      categorias: { machos: false, femeas: true },
-      uf: null,
-      depreciacao: null,
-      valores: sem,
-    },
+    nome: 'preenchido',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
+    ir: 'manejo',
+    vista: true,
   },
 ];
 
@@ -143,7 +115,7 @@ try {
       }));
       const pequenos = await pagina.evaluate((minimo) => {
         const alvos = document.querySelectorAll(
-          'button, select, input:not([type="radio"]), label:has(input[type="radio"])',
+          'button, a[href], select, input:not([type="radio"]), label:has(input[type="radio"])',
         );
         const lista = [];
         for (const el of alvos) {
@@ -165,6 +137,56 @@ try {
       for (const p of pequenos) {
         estourou = true;
         console.error(`ERRO: alvo de toque menor que ${ALVO_MINIMO}px em ${cena.nome} ${largura}px: ${p}`);
+      }
+      if (cena.ir) {
+        // Clica no botão do capítulo na barra fixa, espera a rolagem parar e confere o resultado.
+        await pagina.getByRole('navigation', { name: 'Temas' }).getByRole('link', { name: /Manejo do lote/ }).click();
+        let anterior = -1;
+        for (let i = 0; i < 40; i++) {
+          const y = await pagina.evaluate(() => window.scrollY);
+          if (y === anterior) break;
+          anterior = y;
+          await pagina.waitForTimeout(150);
+        }
+        await pagina.waitForTimeout(300);
+        const pos = await pagina.evaluate((id) => {
+          const barra = document.querySelector('.barra-topo').getBoundingClientRect();
+          const titulo = document.querySelector(`#${id} h2`).getBoundingClientRect();
+          const atual = [...document.querySelectorAll('nav[aria-label="Temas"] a[aria-current="true"]')].map((a) => a.textContent);
+          return { barraTopo: barra.top, barraFundo: barra.bottom, tituloTopo: titulo.top, atual };
+        }, cena.ir);
+        if (pos.barraTopo !== 0) {
+          estourou = true;
+          console.error(`ERRO: a barra não ficou fixa no topo em ${cena.nome} ${largura}px (top ${pos.barraTopo})`);
+        }
+        if (pos.tituloTopo < pos.barraFundo) {
+          estourou = true;
+          console.error(`ERRO: a barra cobre o título de "${cena.ir}" em ${cena.nome} ${largura}px (${pos.tituloTopo} < ${pos.barraFundo})`);
+        }
+        if (pos.atual.length !== 1 || !/Manejo do lote/.test(pos.atual[0])) {
+          estourou = true;
+          console.error(`ERRO: capítulo atual da barra errado em ${cena.nome} ${largura}px: ${JSON.stringify(pos.atual)}`);
+        }
+        const larguraDepois = await pagina.evaluate(() => document.documentElement.scrollWidth);
+        if (larguraDepois > innerWidth) {
+          estourou = true;
+          console.error(`ERRO: rolagem horizontal depois de ir para "${cena.ir}" em ${cena.nome} ${largura}px`);
+        }
+        if (cena.vista) {
+          const vista = resolve(PASTA, `${cena.nome}-vista-${largura}.png`);
+          await pagina.screenshot({ path: vista });
+          console.log(`${cena.nome} (vista em ${cena.ir}) ${largura}px: ${vista}`);
+          // Gráfico por estado com estados em destaque e a barra "Você" (Figura 34), nas fontes reais.
+          await pagina.evaluate(() => {
+            const cartao = [...document.querySelectorAll('#manejo article')].find((a) => /Figura 34/.test(a.textContent));
+            cartao?.scrollIntoView({ behavior: 'instant', block: 'start' });
+            window.scrollBy({ top: -80, behavior: 'instant' });
+          });
+          await pagina.waitForTimeout(300);
+          const giros = resolve(PASTA, `${cena.nome}-giros-${largura}.png`);
+          await pagina.screenshot({ path: giros });
+          console.log(`${cena.nome} (Figura 34) ${largura}px: ${giros}`);
+        }
       }
       await pagina.close();
     }

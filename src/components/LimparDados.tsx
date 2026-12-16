@@ -1,14 +1,12 @@
 import { useRef, useState } from 'react';
-
-const BOTAO_TEXTO =
-  'inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-chip px-3 text-base font-medium underline underline-offset-4';
+import { BOTAO_PRINCIPAL, BOTAO_SECUNDARIO } from './estilos';
 
 type Props = {
   aoConfirmar: () => void;
 };
 
-/** Link "Começar de novo" com confirmação na própria página (sem janela do navegador). */
-export default function ComecarDeNovo({ aoConfirmar }: Props) {
+/** "Limpar meus dados" com confirmação em duas etapas, na própria página (sem janela do navegador). */
+export default function LimparDados({ aoConfirmar }: Props) {
   const [perguntando, setPerguntando] = useState(false);
   const gatilho = useRef<HTMLButtonElement>(null);
   const cancelar = useRef<HTMLButtonElement>(null);
@@ -23,23 +21,23 @@ export default function ComecarDeNovo({ aoConfirmar }: Props) {
           // O botão some do DOM; o foco vai para a opção segura.
           queueMicrotask(() => cancelar.current?.focus());
         }}
-        className={`${BOTAO_TEXTO} text-dourado`}
+        className={BOTAO_SECUNDARIO}
       >
-        Começar de novo
+        Limpar meus dados
       </button>
     );
   }
 
   return (
-    <div role="group" aria-label="Confirmar" className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <p>Apagar tudo o que você digitou?</p>
+    <div role="group" aria-label="Confirmar" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p className="font-bold">Apagar os números e os estados que você escolheu?</p>
       <button
         type="button"
         onClick={() => {
           setPerguntando(false);
           aoConfirmar();
         }}
-        className={`${BOTAO_TEXTO} text-dourado`}
+        className={BOTAO_PRINCIPAL}
       >
         Sim, apagar
       </button>
@@ -50,7 +48,7 @@ export default function ComecarDeNovo({ aoConfirmar }: Props) {
           setPerguntando(false);
           queueMicrotask(() => gatilho.current?.focus());
         }}
-        className={`${BOTAO_TEXTO} text-dourado`}
+        className={BOTAO_SECUNDARIO}
       >
         Cancelar
       </button>

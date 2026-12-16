@@ -58,6 +58,7 @@
   --color-cobre: var(--cor-cobre);
   --color-verde: var(--cor-verde);
   --color-erro: var(--cor-erro);
+  --color-rotulo-claro: var(--cor-rotulo-claro);
   --color-destaque-estado: var(--cor-destaque-estado);
   --color-destaque-estado-suave: var(--cor-destaque-estado-suave);
   --color-tinta: var(--cor-tinta);
@@ -85,6 +86,16 @@
 }
 
 @layer base {
+  :root {
+    /* Altura da barra fixa de temas: a barra e o `scroll-margin` das seções leem o mesmo valor. */
+    --altura-barra: 4rem;
+  }
+  /* Rolagem suave pelas âncoras, só para quem não pediu menos movimento. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   html {
     background-color: var(--cor-fundo);
     color: var(--cor-texto);
@@ -109,6 +120,19 @@
  * Nunca definir cor de foco em .tsx.
  */
 @layer components {
+  .barra-topo {
+    height: var(--altura-barra);
+  }
+  /* A lista de temas rola na horizontal dentro da barra; a barra de rolagem fica fina para não cobrir os botões. */
+  .barra-temas {
+    scrollbar-width: thin;
+    scrollbar-color: var(--cor-dourado) transparent;
+    padding-bottom: 0.125rem;
+  }
+  /* Seção que é destino de âncora: a barra fixa não cobre o título. */
+  .alvo-ancora {
+    scroll-margin-top: calc(var(--altura-barra) + 0.75rem);
+  }
   .area-clara {
     background-color: var(--cor-grafico);
     color: var(--cor-texto-escuro);

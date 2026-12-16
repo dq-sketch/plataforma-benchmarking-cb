@@ -1,13 +1,13 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useReducer } from 'react';
+import BarraTopo from './components/BarraTopo';
 import Cabecalho from './components/Cabecalho';
-import ComecarDeNovo from './components/ComecarDeNovo';
-import EmConstrucao from './components/EmConstrucao';
-import Etapas from './components/Etapas';
-import Passo1Categorias from './components/Passo1Categorias';
-import Passo2Indicadores from './components/Passo2Indicadores';
-import Passo3Resumo from './components/Passo3Resumo';
-import { etapaMaximaDe } from './lib/etapaMaxima';
-import { ESTADO_INICIAL, carregarEstado, reduzir, salvarEstado } from './state/formulario';
+import Capitulo from './components/Capitulo';
+import ComeceVoce from './components/ComeceVoce';
+import { DADOS } from './components/figuras/definir';
+import { CAPITULOS } from './lib/capitulos';
+import { criarContexto } from './lib/selecao';
+import { useCapituloAtivo } from './lib/useCapituloAtivo';
+import { ESTADO_INICIAL, carregarEstado, reduzir, salvarEstado } from './state/pagina';
 
 // Em modo privado ou com o armazenamento bloqueado, até ler `window.sessionStorage` pode lançar erro.
 function armazenamento(): Storage | null {
@@ -17,6 +17,8 @@ function armazenamento(): Storage | null {
     return null;
   }
 }
+
+const IDS_CAPITULOS = CAPITULOS.map((c) => c.id);
 
 export default function App() {
   const [estado, despachar] = useReducer(reduzir, undefined, () => {
@@ -29,48 +31,35 @@ export default function App() {
     if (storage) salvarEstado(storage, estado);
   }, [estado]);
 
-  // Ao trocar de etapa, leva o foco ao título dela (o botão que o usuário apertou deixa de existir).
-  const principal = useRef<HTMLElement>(null);
-  const etapaAnterior = useRef(estado.etapa);
-  useEffect(() => {
-    if (etapaAnterior.current === estado.etapa) return;
-    etapaAnterior.current = estado.etapa;
-    principal.current?.querySelector('h2')?.focus();
-  }, [estado.etapa]);
+  // As figuras são pesadas: o campo que o produtor digita responde primeiro, e os gráficos acompanham logo depois.
+  const estadoDasFiguras = useDeferredValue(estado);
+  const ctx = useMemo(() => criarContexto(estadoDasFiguras, DADOS.D), [estadoDasFiguras]);
 
-  // "Começar de novo" na etapa 1 não troca de etapa; mesmo assim o foco vai ao título.
-  const [apagadas, setApagadas] = useState(0);
-  useEffect(() => {
-    if (apagadas === 0) return;
-    principal.current?.querySelector('h2')?.focus();
-  }, [apagadas]);
+  const ativo = useCapituloAtivo('comece', IDS_CAPITULOS);
+
+  const irParaMeusDados = useCallback(() => {
+    const painel = document.getElementById('comece');
+    // A rolagem é suave só se a pessoa não pediu menos movimento (regra no index.css).
+    painel?.scrollIntoView?.();
+    painel?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+  }, []);
 
   return (
     <>
       <Cabecalho />
-      <Etapas
-        etapa={estado.etapa}
-        etapaMaxima={etapaMaximaDe(estado)}
-        aoIr={(etapa) => despachar({ tipo: 'irParaEtapa', etapa })}
-      />
-      <main ref={principal} className="mx-auto max-w-5xl px-4 py-6">
+      <BarraTopo capitulos={CAPITULOS} ativo={ativo} ufs={estado.ufs} aoIrParaMeusDados={irParaMeusDados} />
+      <main className="mx-auto max-w-5xl px-4 pt-6 pb-16">
         <h1 className="text-2xl leading-tight sm:text-4xl">
           Onde minha propriedade está posicionada em relação aos resultados do Confina Brasil?
         </h1>
-        <div className="mt-6">
-          {estado.etapa === 1 && <Passo1Categorias estado={estado} despachar={despachar} />}
-          {estado.etapa === 2 && <Passo2Indicadores estado={estado} despachar={despachar} />}
-          {estado.etapa === 3 && <Passo3Resumo estado={estado} despachar={despachar} />}
-          {estado.etapa >= 4 && <EmConstrucao />}
-        </div>
-        <div className="mt-6">
-          <ComecarDeNovo
-            aoConfirmar={() => {
-              despachar({ tipo: 'limpar' });
-              setApagadas((n) => n + 1);
-            }}
-          />
-        </div>
+        <p className="mt-3 max-w-3xl text-lg">
+          Veja os resultados do Confina Brasil 2026 tema por tema. Se quiser, coloque os seus números abaixo e veja onde a sua
+          propriedade se encaixa.
+        </p>
+        <ComeceVoce estado={estado} despachar={despachar} />
+        {CAPITULOS.map((c) => (
+          <Capitulo key={c.id} capitulo={c} ctx={ctx} />
+        ))}
       </main>
     </>
   );

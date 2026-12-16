@@ -1,7 +1,5 @@
 import { CAMPOS, campoPorChave } from '../data/campos';
-import { UFS, indicadorPorId } from '../data/indicadores';
-import type { IndicadorId } from '../data/tipos';
-import { lerNumero } from '../lib/numero';
+import { UFS } from '../data/indicadores';
 import { validarEntrada } from '../lib/validacao';
 
 export const CHAVE_ARMAZENAMENTO = 'confina-benchmarking-2026-pagina';
@@ -67,11 +65,7 @@ export function valorNumerico(e: EstadoPagina, chave: string): number | null {
   if (!campo) return null;
   const texto = Object.hasOwn(e.valores, chave) ? e.valores[chave] : undefined;
   if (typeof texto !== 'string') return null;
-  if (campo.grupo === 'extras') {
-    const valor = lerNumero(texto.trim());
-    return valor !== null && valor > 0 ? valor : null;
-  }
-  const r = validarEntrada(texto, indicadorPorId(campo.id as IndicadorId), null);
+  const r = validarEntrada(texto, campo.id);
   return r.estado === 'ok' ? r.valor : null;
 }
 

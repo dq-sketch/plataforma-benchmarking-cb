@@ -1,0 +1,221 @@
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../src/App';
+import { figurasDoCapitulo } from '../src/components/figuras/registro';
+import { CAPITULOS } from '../src/lib/capitulos';
+import { CHAVE_ARMAZENAMENTO, type EstadoPagina } from '../src/state/pagina';
+
+function guardar(estado: EstadoPagina) {
+  window.sessionStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(estado));
+}
+function guardado(): EstadoPagina {
+  return JSON.parse(window.sessionStorage.getItem(CHAVE_ARMAZENAMENTO) ?? 'null');
+}
+const secao = (id: string) => document.getElementById(id) as HTMLElement;
+
+beforeEach(() => window.sessionStorage.clear());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe('App (página única)', () => {
+  it('um só h1, o cabeçalho, a barra de temas, o painel "Comece por você" e os 11 capítulos com âncora e h2', () => {
+    render(<App />);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('banner')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Temas' })).toBeInTheDocument();
+    expect(secao('comece')).toBeInTheDocument();
+    for (const c of CAPITULOS) {
+      const s = secao(c.id);
+      expect(s, c.id).toBeInTheDocument();
+      expect(s.tagName).toBe('SECTION');
+      expect(within(s).getByRole('heading', { level: 2, name: c.titulo })).toBeInTheDocument();
+      expect(s).toHaveAccessibleName(c.titulo);
+    }
+    // cada capítulo vem depois do painel, na ordem da barra
+    const ordem = ['comece', ...CAPITULOS.map((c) => c.id)].map(secao);
+    for (let i = 0; i < ordem.length - 1; i++) {
+      expect(ordem[i].compareDocumentPosition(ordem[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
+  it('a hierarquia de títulos nunca pula nível', () => {
+    render(<App />);
+    const niveis = screen.getAllByRole('heading').map((h) => Number(h.tagName.slice(1)));
+    expect(niveis[0]).toBe(1);
+    for (let i = 1; i < niveis.length; i++) expect(niveis[i] - niveis[i - 1]).toBeLessThanOrEqual(1);
+  });
+
+  it('nenhum resto do assistente de etapas: sem "Etapa", "Passo", "Continuar" nem "Confira"', () => {
+    render(<App />);
+    expect(document.body.textContent).not.toMatch(/\bEtapa|\bPasso|Continuar|Confira/);
+    expect(screen.queryByRole('tab')).toBeNull();
+  });
+
+  it('abre vazia e sem "Você" nas figuras: com nada digitado elas aparecem do mesmo jeito', () => {
+    render(<App />);
+    const manejo = secao('manejo');
+    expect(within(manejo).getAllByRole('article').length).toBe(figurasDoCapitulo('manejo').length);
+    expect(manejo.textContent).not.toMatch(/Você/);
+    expect(screen.getByRole('button', { name: 'Meus dados' })).toBeInTheDocument();
+  });
+
+  it('capítulo sem figuras registradas mostra "Em preparação"; o que tem figuras mostra os cartões', () => {
+    render(<App />);
+    const semFiguras = CAPITULOS.filter((c) => figurasDoCapitulo(c.id).length === 0);
+    expect(semFiguras.length).toBeGreaterThan(0);
+    for (const c of semFiguras) expect(within(secao(c.id)).getByText('Em preparação')).toBeInTheDocument();
+    expect(within(secao('manejo')).queryByText('Em preparação')).toBeNull();
+  });
+
+  it('escolher estados atualiza o botão da barra e o destaque dos gráficos', async () => {
+    render(<App />);
+    const user = userEvent.setup();
+    const antes = secao('manejo').textContent;
+    await user.click(screen.getByRole('button', { name: 'Goiás (GO)' }));
+    await user.click(screen.getByRole('button', { name: 'Tocantins (TO)' }));
+    expect(screen.getByRole('button', { name: 'Estados: GO, TO' })).toBeInTheDocument();
+    expect(secao('manejo').textContent).not.toBe(antes);
+    expect(guardado().ufs).toEqual(['GO', 'TO']);
+    await user.click(screen.getByRole('button', { name: 'Goiás (GO)' }));
+    expect(screen.getByRole('button', { name: 'Estados: TO' })).toBeInTheDocument();
+  });
+
+  it('digitar um número grava no sessionStorage e faz o "Você" aparecer na figura que o usa', async () => {
+    render(<App />);
+    const user = userEvent.setup();
+    await user.type(screen.getByRole('textbox', { name: /Giros por ano/ }), '3,2');
+    expect(guardado().valores).toEqual({ 'extras.giros': '3,2' });
+    expect(secao('manejo').textContent).toMatch(/Você/);
+  });
+
+  it('digitar valor muito fora da amostra não gera aviso em lugar nenhum', async () => {
+    render(<App />);
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/), '99999');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/Confira|erro de digita|fora do que/i);
+  });
+
+  it('restaura o estado salvo: estados, números e depreciação', () => {
+    guardar({ ufs: ['GO', 'TO'], depreciacao: 'sim', valores: { 'femeas.gmd': '1,4', 'custos.diaria': '14,44' } });
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Estados: GO, TO' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Goiás (GO)' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*fêmeas/)).toHaveValue('1,4');
+    expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/)).toHaveValue('');
+    expect(screen.getByLabelText(/Diária/)).toHaveValue('14,44');
+    expect(screen.getByRole('radio', { name: 'Sim' })).toBeChecked();
+  });
+
+  it('sessionStorage que lança erro não quebra a página (nem ao ler nem ao gravar)', async () => {
+    vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(() => {
+      throw new Error('bloqueado');
+    });
+    render(<App />);
+    await userEvent.setup().type(screen.getByRole('textbox', { name: /Giros por ano/ }), '3');
+    expect(screen.getByRole('textbox', { name: /Giros por ano/ })).toHaveValue('3');
+  });
+
+  it('estado salvo corrompido ou de versão antiga abre vazio', () => {
+    window.sessionStorage.setItem(CHAVE_ARMAZENAMENTO, '{nao é json');
+    const { unmount } = render(<App />);
+    expect(screen.getByRole('button', { name: 'Meus dados' })).toBeInTheDocument();
+    unmount();
+    window.sessionStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify({ etapa: 3, uf: 'MT', valores: {} }));
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Meus dados' })).toBeInTheDocument();
+  });
+
+  it('"Limpar meus dados" só apaga depois de confirmar, e apaga também o que foi gravado', async () => {
+    guardar({ ufs: ['GO'], depreciacao: null, valores: { 'machos.gmd': '1,6' } });
+    render(<App />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Limpar meus dados' }));
+    expect(guardado().valores).toEqual({ 'machos.gmd': '1,6' });
+    await user.click(screen.getByRole('button', { name: 'Sim, apagar' }));
+    expect(guardado()).toEqual({ ufs: [], depreciacao: null, valores: {} });
+    expect(screen.getByRole('button', { name: 'Meus dados' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Comece por você' })).toHaveFocus();
+  });
+
+  it('"Meus dados" rola até o painel e leva o foco ao título dele', async () => {
+    const rolar = vi.fn();
+    Element.prototype.scrollIntoView = rolar;
+    render(<App />);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Meus dados' }));
+    expect(rolar).toHaveBeenCalled();
+    expect(rolar.mock.contexts.at(-1)).toBe(secao('comece'));
+    expect(screen.getByRole('heading', { level: 2, name: 'Comece por você' })).toHaveFocus();
+  });
+
+  describe('capítulo atual da barra', () => {
+    type Chamada = (entradas: Partial<IntersectionObserverEntry>[]) => void;
+    let chamada: Chamada | null;
+    let observados: Element[];
+    let opcoes: IntersectionObserverInit | undefined;
+
+    beforeEach(() => {
+      chamada = null;
+      observados = [];
+      opcoes = undefined;
+      class FalsoObservador {
+        constructor(cb: Chamada, op?: IntersectionObserverInit) {
+          chamada = cb;
+          opcoes = op;
+        }
+        observe(el: Element) {
+          observados.push(el);
+        }
+        unobserve() {}
+        disconnect() {}
+      }
+      vi.stubGlobal('IntersectionObserver', FalsoObservador);
+    });
+
+    const cruzar = (id: string) =>
+      act(() => chamada!([{ isIntersecting: true, target: secao(id) } as Partial<IntersectionObserverEntry>]));
+
+    it('usa IntersectionObserver com a faixa do meio da tela e observa o painel e os 11 capítulos', () => {
+      render(<App />);
+      expect(opcoes?.rootMargin).toBe('-45% 0px -50% 0px');
+      expect(observados.map((o) => o.id)).toEqual(['comece', ...CAPITULOS.map((c) => c.id)]);
+    });
+
+    it('marca o capítulo que cruza a faixa e desmarca ao voltar ao painel', () => {
+      render(<App />);
+      const nav = screen.getByRole('navigation', { name: 'Temas' });
+      const atual = () =>
+        within(nav)
+          .getAllByRole('link')
+          .filter((a) => a.getAttribute('aria-current') === 'true')
+          .map((a) => a.textContent);
+      expect(atual()).toEqual([]);
+      cruzar('custos');
+      expect(atual()).toEqual(['Custos']);
+      cruzar('manejo');
+      expect(atual()).toEqual(['Manejo do lote']);
+      cruzar('comece');
+      expect(atual()).toEqual([]);
+    });
+  });
+
+  it('sem IntersectionObserver (jsdom) a página funciona e o capítulo atual vem da rolagem', () => {
+    expect('IntersectionObserver' in window).toBe(false);
+    render(<App />);
+    const nav = screen.getByRole('navigation', { name: 'Temas' });
+    expect(within(nav).getByRole('link', { name: 'Custos' })).not.toHaveAttribute('aria-current');
+    // Os capítulos "já passaram" do meio da tela até o de custos.
+    const ate = CAPITULOS.findIndex((c) => c.id === 'custos');
+    for (const [i, c] of CAPITULOS.entries()) {
+      vi.spyOn(secao(c.id), 'getBoundingClientRect').mockReturnValue({ top: i <= ate ? -100 : 5000 } as DOMRect);
+    }
+    vi.spyOn(secao('comece'), 'getBoundingClientRect').mockReturnValue({ top: -2000 } as DOMRect);
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(within(nav).getByRole('link', { name: 'Custos' })).toHaveAttribute('aria-current', 'true');
+  });
+});

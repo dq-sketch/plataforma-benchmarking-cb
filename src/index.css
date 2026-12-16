@@ -24,6 +24,7 @@
   --cor-cobre: #BC7E36; /* "Você" (marcador do produtor) */
   --cor-verde: #1F4937; /* favorável */
   --cor-linha: var(--cor-dourado); /* linhas finas douradas */
+  --cor-foco-claro: var(--cor-texto-escuro); /* anel de foco em áreas claras (o dourado some no creme) */
 }
 
 @theme inline {
@@ -38,6 +39,7 @@
   --color-cobre: var(--cor-cobre);
   --color-verde: var(--cor-verde);
   --color-linha: var(--cor-linha);
+  --color-foco-claro: var(--cor-foco-claro);
 }
 
 @theme {
@@ -62,5 +64,22 @@
   :focus-visible {
     outline: 3px solid var(--cor-dourado);
     outline-offset: 2px;
+  }
+}
+
+/*
+ * Área clara: toda região de fundo creme/gráfico (gráficos, cartões, campos) é envolvida em
+ * `.area-clara`. Ela aplica o fundo creme e o texto escuro e troca o anel de foco de dourado
+ * (1,7:1 sobre creme) para `--cor-foco-claro`, no próprio elemento e em todos os descendentes.
+ * Nunca definir cor de foco em .tsx.
+ */
+@layer components {
+  .area-clara {
+    background-color: var(--cor-grafico);
+    color: var(--cor-texto-escuro);
+  }
+  .area-clara:focus-visible,
+  .area-clara :focus-visible {
+    outline-color: var(--cor-foco-claro);
   }
 }

@@ -53,6 +53,21 @@ const servidor = spawn(
 
 let navegador;
 let estourou = false;
+
+function encerrarServidor() {
+  try {
+    process.kill(-servidor.pid);
+  } catch {
+    servidor.kill();
+  }
+}
+for (const sinal of ['SIGINT', 'SIGTERM']) {
+  process.on(sinal, () => {
+    encerrarServidor();
+    process.exit(1);
+  });
+}
+
 try {
   await esperarServidor(url, servidor);
   mkdirSync(PASTA, { recursive: true });
@@ -78,11 +93,10 @@ try {
   console.error(e);
   estourou = true;
 } finally {
-  await navegador?.close();
   try {
-    process.kill(-servidor.pid);
-  } catch {
-    servidor.kill();
+    await navegador?.close();
+  } finally {
+    encerrarServidor();
   }
 }
 process.exit(estourou ? 1 : 0);

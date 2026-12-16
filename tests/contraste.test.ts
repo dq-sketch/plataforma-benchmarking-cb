@@ -67,10 +67,20 @@ describe('contraste das cores do tema (src/index.css)', () => {
   const graficos: Array<[string, string, string]> = [
     ['cobre sobre creme', 'cobre', 'grafico'],
     ['linha dourada sobre fundo escuro', 'linha', 'fundo'],
-    ['dourado (anel de foco) sobre fundo escuro 2', 'dourado', 'fundo-2'],
+    ['anel de foco dourado sobre fundo escuro', 'dourado', 'fundo'],
+    ['anel de foco dourado sobre fundo escuro 2', 'dourado', 'fundo-2'],
+    ['anel de foco das áreas claras sobre creme', 'foco-claro', 'grafico'],
   ];
   it.each(graficos)('%s >= 3', (_rotulo, a, b) => {
     expect(razaoContraste(cor(a), cor(b))).toBeGreaterThanOrEqual(3);
+  });
+
+  it('.area-clara troca o anel de foco para --cor-foco-claro (no elemento e nos descendentes)', () => {
+    const css = readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/\.area-clara\s*\{[^}]*background-color:\s*var\(--cor-grafico\)/);
+    expect(css).toMatch(
+      /\.area-clara:focus-visible\s*,\s*\.area-clara\s+:focus-visible\s*\{[^}]*outline-color:\s*var\(--cor-foco-claro\)/,
+    );
   });
 
   it('as cores do site estão exatamente como no plano', () => {

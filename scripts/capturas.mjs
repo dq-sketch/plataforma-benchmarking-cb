@@ -40,7 +40,8 @@ const CENAS = [
   },
   {
     // Resultados: gmd 2,5 (favorável, fora do intervalo), gmc na mediana (intermediário), eb das fêmeas
-    // (desfavorável), peso de entrada (sem julgamento), diária (intermediário) e custo operacional com depreciação.
+    // (desfavorável), peso de entrada (sem julgamento), diária (intermediário), custo operacional com depreciação
+    // e custo por @ "1.250" (lido como 1,25: fora do intervalo, com aviso forte e fora da contagem).
     nome: 'passo3',
     armazenado: {
       etapa: 3,
@@ -50,7 +51,7 @@ const CENAS = [
       valores: {
         machos: { peso_entrada: '400', gmd: '2,5', gmc: '1,1', ca: '6,1' },
         femeas: { gmd: '1,25', eb: '180', rc: '53' },
-        custos: { diaria: '14,44', custo_operacional: '2,4', custo_arroba: '250' },
+        custos: { diaria: '14,44', custo_operacional: '2,4', custo_arroba: '1.250' },
       },
     },
   },

@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { Estatistica, Indicador } from '../data/tipos';
-import { formatarNumero } from '../lib/numero';
+import { formatarEco } from '../lib/numero';
 import { validarEntrada } from '../lib/validacao';
 import { BORDA_CAMPO, BORDA_ERRO, CAMPO_CLARO } from './estilos';
 
@@ -12,6 +12,10 @@ type Props = {
   aoMudar: (texto: string) => void;
 };
 
+// Um só ponto e exatamente três dígitos depois ("1.250"): lido como decimal (1,25), mas quem digita
+// costuma querer dizer milhar (1250). Só para este formato o eco sugere como digitar.
+const PONTO_E_TRES_DIGITOS = /^\d{1,3}\.\d{3}$/;
+
 export default function Campo({ indicador, estatistica, valor, aoMudar }: Props) {
   const id = useId();
   const idAjuda = `${id}-ajuda`;
@@ -21,7 +25,11 @@ export default function Campo({ indicador, estatistica, valor, aoMudar }: Props)
 
   const invalido = resultado.estado === 'invalido';
   const aviso = resultado.estado === 'ok' ? resultado.aviso : null;
-  const eco = resultado.estado === 'ok' ? `Entendi: ${formatarNumero(resultado.valor)}` : null;
+  const digitado = valor.trim();
+  const dica = PONTO_E_TRES_DIGITOS.test(digitado)
+    ? `. Se você quis dizer ${digitado}, digite ${digitado.replace('.', '')}.`
+    : '';
+  const eco = resultado.estado === 'ok' ? `Entendi: ${formatarEco(resultado.valor)}${dica}` : null;
 
   const descricao = [idAjuda, eco ? idEco : null, invalido || aviso ? idMensagem : null]
     .filter(Boolean)

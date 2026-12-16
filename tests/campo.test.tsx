@@ -78,15 +78,48 @@ describe('Campo', () => {
     expect(screen.getByRole('textbox')).not.toHaveAttribute('aria-invalid');
   });
 
-  it('o eco mostra como o número foi lido ("1.250" vira 1,25; "1.234,5" vira 1234,5)', async () => {
+  it('o eco mostra como o número foi lido ("1.234,5" vira 1234,5; "1,250" vira 1,25)', async () => {
     render(<Controlado id="custo_arroba" grupo="custos" />);
     const campo = screen.getByRole('textbox');
     const user = userEvent.setup();
-    await user.type(campo, '1.250');
-    expect(screen.getByText('Entendi: 1,25')).toBeInTheDocument();
-    await user.clear(campo);
     await user.type(campo, '1.234,5');
     expect(screen.getByText('Entendi: 1234,5')).toBeInTheDocument();
+    await user.clear(campo);
+    await user.type(campo, '1,250');
+    expect(screen.getByText('Entendi: 1,25')).toBeInTheDocument();
+  });
+
+  describe('dica para um ponto seguido de exatamente três dígitos ("1.250")', () => {
+    async function digitar(texto: string) {
+      render(<Controlado id="custo_arroba" grupo="custos" />);
+      await userEvent.setup().type(screen.getByRole('textbox'), texto);
+    }
+
+    it('"1.250" é lido como 1,25 e o eco sugere digitar 1250', async () => {
+      await digitar('1.250');
+      expect(
+        screen.getByText('Entendi: 1,25. Se você quis dizer 1.250, digite 1250.'),
+      ).toBeInTheDocument();
+    });
+
+    it('"12.500" recebe a mesma dica, com o valor realmente lido', async () => {
+      await digitar('12.500');
+      expect(
+        screen.getByText('Entendi: 12,5. Se você quis dizer 12.500, digite 12500.'),
+      ).toBeInTheDocument();
+    });
+
+    it.each([['1.25'], ['1,250'], ['1.234,5'], ['14,44'], ['1.2500']])('"%s" não recebe a dica', async (texto) => {
+      await digitar(texto);
+      expect(screen.getByText(/^Entendi:/)).toBeInTheDocument();
+      expect(screen.queryByText(/Se você quis dizer/)).toBeNull();
+    });
+
+    it('a dica não aparece quando o valor é inválido', async () => {
+      render(<Controlado id="custo_arroba" grupo="custos" />);
+      await userEvent.setup().type(screen.getByRole('textbox'), '0.000');
+      expect(screen.queryByText(/Se você quis dizer/)).toBeNull();
+    });
   });
 
   it('o eco não é um alerta nem uma região "status"', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatarNumero, lerNumero } from '../src/lib/numero';
+import { formatarEco, lerNumero } from '../src/lib/numero';
 
 describe('lerNumero', () => {
   it.each([
@@ -45,7 +45,7 @@ describe('lerNumero', () => {
   });
 });
 
-describe('formatarNumero', () => {
+describe('formatarEco', () => {
   it.each([
     [14.44, '14,44'],
     [1.25, '1,25'],
@@ -54,6 +54,6 @@ describe('formatarNumero', () => {
     [0.1 + 0.2, '0,3'],
     [1.0000004, '1'],
   ])('formata %s como "%s" (vírgula decimal, sem milhar)', (n, texto) => {
-    expect(formatarNumero(n)).toBe(texto);
+    expect(formatarEco(n)).toBe(texto);
   });
 });

@@ -2,12 +2,15 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import NotaDepreciacao from '../src/components/NotaDepreciacao';
-import Passo3Resumo from '../src/components/Passo3Resumo';
+import Passo3Resumo, { Cartao } from '../src/components/Passo3Resumo';
 import Selo from '../src/components/Selo';
-import type { Julgamento } from '../src/lib/comparacao';
+import { indicadorPorId } from '../src/data/indicadores';
+import { compararComAmostra, type Julgamento } from '../src/lib/comparacao';
 import { ESTADO_INICIAL, type EstadoFormulario } from '../src/state/formulario';
 
 const AVISO = 'Confira o valor: ele está fora do que o Confina Brasil observou.';
+const CORRIJA = 'Se houve erro de digitação, corrija na etapa anterior.';
+const SEM_JULGAMENTO = 'Nenhum dos indicadores preenchidos tem julgamento de melhor ou pior.';
 
 type Parcial = Omit<Partial<EstadoFormulario>, 'valores'> & { valores?: Partial<EstadoFormulario['valores']> };
 
@@ -30,9 +33,9 @@ function montar(parcial: Parcial = {}) {
 
 function cartao(nome: string): HTMLElement {
   const h4 = screen.getByRole('heading', { level: 4, name: nome });
-  const li = h4.closest('li');
-  if (!li) throw new Error(`cartão sem <li>: ${nome}`);
-  return li;
+  const article = h4.closest('article');
+  if (!article) throw new Error(`cartão sem <article>: ${nome}`);
+  return article;
 }
 
 describe('Passo3Resumo', () => {
@@ -167,6 +170,8 @@ describe('Passo3Resumo', () => {
         },
       });
       expect(screen.getByText('1 favorável · 0 intermediários · 2 desfavoráveis')).toBeInTheDocument();
+      expect(screen.getByText('Dos 3 indicadores comparados (machos, fêmeas e custos):')).toBeInTheDocument();
+      expect(screen.queryByText(/não entrou|não entraram/)).toBeNull();
     });
 
     it('usa o plural certo: 2 favoráveis · 1 intermediário · 0 desfavoráveis', () => {
@@ -174,11 +179,15 @@ describe('Passo3Resumo', () => {
       expect(screen.getByText('2 favoráveis · 1 intermediário · 0 desfavoráveis')).toBeInTheDocument();
     });
 
+    it('com um só indicador comparado, o singular: "1 indicador comparado"', () => {
+      montar({ valores: { machos: { gmd: '1,8', peso_entrada: '400' } } });
+      expect(screen.getByText('De 1 indicador comparado (machos, fêmeas e custos):')).toBeInTheDocument();
+      expect(screen.getByText('1 favorável · 0 intermediários · 0 desfavoráveis')).toBeInTheDocument();
+    });
+
     it('só indicadores neutros: mostra a frase alternativa', () => {
       montar({ valores: { machos: { peso_entrada: '400' } } });
-      expect(
-        screen.getByText('Nenhum dos indicadores preenchidos tem julgamento de melhor ou pior.'),
-      ).toBeInTheDocument();
+      expect(screen.getByText(SEM_JULGAMENTO)).toBeInTheDocument();
       expect(screen.queryByText(/favoráve/)).toBeNull();
     });
 
@@ -186,9 +195,99 @@ describe('Passo3Resumo', () => {
       montar();
       expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
       expect(screen.queryAllByRole('heading', { level: 4 })).toHaveLength(0);
+      expect(screen.getByText(SEM_JULGAMENTO)).toBeInTheDocument();
+    });
+
+    it('valor fora do intervalo não entra na contagem, e a faixa avisa (singular)', () => {
+      // gmd 2,5 (máx. 2,2) está fora; eb 180 das fêmeas está dentro e é desfavorável.
+      montar({ valores: { machos: { gmd: '2,5' }, femeas: { eb: '180' } } });
+      expect(screen.getByText('De 1 indicador comparado (machos, fêmeas e custos):')).toBeInTheDocument();
+      expect(screen.getByText('0 favoráveis · 0 intermediários · 1 desfavorável')).toBeInTheDocument();
       expect(
-        screen.getByText('Nenhum dos indicadores preenchidos tem julgamento de melhor ou pior.'),
+        screen.getByText('1 valor fora do que o Confina Brasil observou não entrou nesta contagem.'),
       ).toBeInTheDocument();
+    });
+
+    it('vários fora do intervalo: plural na linha de exclusão', () => {
+      montar({ valores: { machos: { gmd: '2,5', gmc: '3' }, custos: { diaria: '14,44' } } });
+      expect(screen.getByText('De 1 indicador comparado (machos, fêmeas e custos):')).toBeInTheDocument();
+      expect(
+        screen.getByText('2 valores fora do que o Confina Brasil observou não entraram nesta contagem.'),
+      ).toBeInTheDocument();
+    });
+
+    it('tudo fora do intervalo: "Nenhum indicador com julgamento entrou na contagem." e a linha de exclusão', () => {
+      montar({ valores: { machos: { gmd: '2,5' } } });
+      expect(screen.getByText('Nenhum indicador com julgamento entrou na contagem.')).toBeInTheDocument();
+      expect(screen.queryByText(SEM_JULGAMENTO)).toBeNull();
+      expect(
+        screen.getByText('1 valor fora do que o Confina Brasil observou não entrou nesta contagem.'),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/favoráve/)).toBeNull();
+    });
+
+    it('neutro fora do intervalo não conta como excluído (nunca entraria na contagem)', () => {
+      montar({ valores: { machos: { peso_entrada: '900' } } });
+      expect(screen.getByText(SEM_JULGAMENTO)).toBeInTheDocument();
+      expect(screen.queryByText(/não entrou|não entraram/)).toBeNull();
+    });
+  });
+
+  describe('valor fora do intervalo observado', () => {
+    it('o aviso vem logo depois do valor/selo e antes do título da comparação, com a frase extra', () => {
+      montar({ valores: { custos: { custo_arroba: '1.250' } } });
+      const c = cartao('Custo por @ produzida');
+      const aviso = within(c).getByText(AVISO);
+      const corrija = within(c).getByText(CORRIJA);
+      const titulo = within(c).getByText('Melhor que a mediana e a média');
+      const selo = within(c).getByText('Favorável');
+      expect(selo.compareDocumentPosition(aviso) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(aviso.compareDocumentPosition(corrija) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(corrija.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('o aviso é legível (texto base, negrito) e só aparece fora do intervalo', () => {
+      montar({ valores: { machos: { gmd: '2,5', gmc: '1,1' } } });
+      expect(within(cartao('Ganho médio diário (GMD)')).getByText(AVISO)).toHaveClass('text-base', 'font-bold');
+      expect(within(cartao('Ganho de carcaça médio (GMC)')).queryByText(CORRIJA)).toBeNull();
+    });
+
+    it('"1.250" em custo por @ (lido como 1,25): o cartão sinaliza e a faixa não conta como favorável', () => {
+      montar({ valores: { custos: { custo_arroba: '1.250' } } });
+      const c = cartao('Custo por @ produzida');
+      expect(within(c).getByText(AVISO)).toBeInTheDocument();
+      expect(within(c).getByText(CORRIJA)).toBeInTheDocument();
+      expect(screen.queryByText(/1 favorável/)).toBeNull();
+      expect(screen.getByText('Nenhum indicador com julgamento entrou na contagem.')).toBeInTheDocument();
+    });
+
+    it('sem referência + fora do intervalo: mostra o selo "Sem referência" e o aviso', () => {
+      const ind = indicadorPorId('gmd');
+      const est = { min: 1.3, media: null, mediana: null, max: 2.2, q1: null, q3: null, n: null };
+      const comparacao = compararComAmostra(2.5, ind, est);
+      expect(comparacao.julgamento).toBe('sem_referencia');
+      expect(comparacao.foraDoIntervalo).toBe('acima_max');
+      render(
+        <ul>
+          <Cartao item={{ grupo: 'machos', id: 'gmd', valor: 2.5 }} comparacao={comparacao} depreciacao={null} />
+        </ul>,
+      );
+      const c = cartao('Ganho médio diário (GMD)');
+      expect(within(c).getByText('Sem referência')).toBeInTheDocument();
+      expect(within(c).getByText('Sem referência disponível')).toBeInTheDocument();
+      expect(within(c).getByText(AVISO)).toBeInTheDocument();
+      expect(within(c).getByText(CORRIJA)).toBeInTheDocument();
+    });
+  });
+
+  describe('semântica dos cartões', () => {
+    it('cada cartão é um <article> nomeado pelo h4, dentro de um <li> de uma <ul>', () => {
+      montar({ valores: { machos: { gmd: '1,8' }, custos: { diaria: '14,3' } } });
+      const artigos = screen.getAllByRole('article');
+      expect(artigos).toHaveLength(2);
+      expect(artigos[0]).toHaveAccessibleName('Ganho médio diário (GMD)');
+      expect(artigos[0].parentElement?.tagName).toBe('LI');
+      expect(artigos[0].parentElement?.parentElement?.tagName).toBe('UL');
     });
   });
 

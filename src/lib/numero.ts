@@ -23,7 +23,7 @@ export function lerNumero(texto: string): number | null {
 
 const FORMATO = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 6, useGrouping: false });
 
-/** Número em português: vírgula decimal, sem separador de milhar (ex.: 1234,5). */
-export function formatarNumero(n: number): string {
+/** Eco do campo: vírgula decimal, sem separador de milhar (ex.: 1234,5). Os resultados usam `formatarNumero` de formato.ts. */
+export function formatarEco(n: number): string {
   return FORMATO.format(n);
 }

@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { base2026, estatisticaDaAmostra } from '../data/base';
 import { indicadorPorId } from '../data/indicadores';
 import type { Grupo } from '../data/tipos';
-import { compararComAmostra, type Julgamento } from '../lib/comparacao';
+import { compararComAmostra, type Comparacao, type Julgamento } from '../lib/comparacao';
 import { casasParaExibir, formatarNumero } from '../lib/formato';
 import { MSG_AVISO } from '../lib/validacao';
 import { indicadoresPreenchidos, type Acao, type EstadoFormulario, type Preenchido } from '../state/formulario';
@@ -21,6 +21,7 @@ const GRUPOS: { grupo: Grupo; titulo: string }[] = [
   { grupo: 'custos', titulo: 'Custos da operação' },
 ];
 
+const CORRIJA_NA_ETAPA_ANTERIOR = 'Se houve erro de digitação, corrija na etapa anterior.';
 const FRASE_SEM_JULGAMENTO = 'Nenhum dos indicadores preenchidos tem julgamento de melhor ou pior.';
 
 function plural(n: number, singular: string, formaPlural: string): string {
@@ -28,54 +29,117 @@ function plural(n: number, singular: string, formaPlural: string): string {
   return `${n}\u00a0${n === 1 ? singular : formaPlural}`;
 }
 
-function frasePlacar(julgamentos: Julgamento[]): string {
-  const conta = (j: Julgamento) => julgamentos.filter((x) => x === j).length;
+interface Placar {
+  comparados: number;
+  contagens: string | null;
+  excluidos: number;
+}
+
+/**
+ * Conta só indicadores com direção, com referência e dentro do que o Confina Brasil observou: um valor
+ * fora do intervalo pode ser erro de digitação e não deve inflar nenhuma das três contagens.
+ */
+function placar(itens: { item: Preenchido; comparacao: Comparacao }[]): Placar {
+  const direcionais = itens.filter(({ item }) => indicadorPorId(item.id).direcao !== 'neutro');
+  const excluidos = direcionais.filter(({ comparacao }) => comparacao.foraDoIntervalo !== null).length;
+  const contados = direcionais
+    .filter(({ comparacao }) => comparacao.foraDoIntervalo === null)
+    .map(({ comparacao }) => comparacao.julgamento);
+  const conta = (j: Julgamento) => contados.filter((x) => x === j).length;
   const favoraveis = conta('favoravel');
   const intermediarios = conta('intermediario');
   const desfavoraveis = conta('desfavoravel');
-  if (favoraveis + intermediarios + desfavoraveis === 0) return FRASE_SEM_JULGAMENTO;
-  return [
-    plural(favoraveis, 'favorável', 'favoráveis'),
-    plural(intermediarios, 'intermediário', 'intermediários'),
-    plural(desfavoraveis, 'desfavorável', 'desfavoráveis'),
-  ].join(' · ');
+  const comparados = favoraveis + intermediarios + desfavoraveis;
+  return {
+    comparados,
+    excluidos,
+    contagens:
+      comparados === 0
+        ? null
+        : [
+            plural(favoraveis, 'favorável', 'favoráveis'),
+            plural(intermediarios, 'intermediário', 'intermediários'),
+            plural(desfavoraveis, 'desfavorável', 'desfavoráveis'),
+          ].join(' · '),
+  };
 }
 
-function Cartao({ item, depreciacao }: { item: Preenchido; depreciacao: EstadoFormulario['depreciacao'] }) {
+function Resumo({ comparados, contagens, excluidos }: Placar) {
+  return (
+    <div className="mt-4">
+      {contagens === null ? (
+        <p className="text-lg font-bold">
+          {excluidos > 0 ? 'Nenhum indicador com julgamento entrou na contagem.' : FRASE_SEM_JULGAMENTO}
+        </p>
+      ) : (
+        <>
+          <p className="text-base">
+            {comparados === 1 ? 'De 1 indicador comparado' : `Dos ${comparados} indicadores comparados`} (machos,
+            fêmeas e custos):
+          </p>
+          <p className="text-lg font-bold">{contagens}</p>
+        </>
+      )}
+      {excluidos > 0 && (
+        <p className="mt-1 text-sm">
+          {excluidos === 1
+            ? '1 valor fora do que o Confina Brasil observou não entrou nesta contagem.'
+            : `${excluidos} valores fora do que o Confina Brasil observou não entraram nesta contagem.`}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function Cartao({
+  item,
+  comparacao,
+  depreciacao,
+}: {
+  item: Preenchido;
+  comparacao: Comparacao;
+  depreciacao: EstadoFormulario['depreciacao'];
+}) {
   const idTitulo = useId();
   const ind = indicadorPorId(item.id);
-  const comparacao = compararComAmostra(item.valor, ind, estatisticaDaAmostra(base2026, item.grupo, item.id));
   return (
-    <li aria-labelledby={idTitulo} className="rounded-chip border-2 border-fundo-2 p-4">
-      <h4 id={idTitulo} className="text-lg leading-tight font-bold">
-        {ind.nome}
-      </h4>
-      <div className="mt-3 flex flex-col items-start gap-2">
-        <p className="text-base">
-          <strong className="text-2xl">{formatarNumero(item.valor, casasParaExibir(item.valor, ind.casas))}</strong>{' '}
-          <span className="font-medium">{ind.unidade}</span>
-        </p>
-        <Selo julgamento={comparacao.julgamento} />
-      </div>
-      <p className="mt-3 text-base font-bold">{comparacao.titulo}</p>
-      {comparacao.apoio && <p className="mt-1 text-base">{comparacao.apoio}</p>}
-      {ind.nota && <p className="mt-2 text-sm">{ind.nota}</p>}
-      {comparacao.foraDoIntervalo && (
-        <p className="mt-3 border-l-4 border-cobre pl-2 text-sm font-medium">{MSG_AVISO}</p>
-      )}
-      {item.id === 'custo_operacional' && <NotaDepreciacao resposta={depreciacao} />}
+    <li>
+      <article aria-labelledby={idTitulo} className="h-full rounded-chip border-2 border-fundo-2 p-4">
+        <h4 id={idTitulo} className="text-lg leading-tight font-bold">
+          {ind.nome}
+        </h4>
+        <div className="mt-3 flex flex-col items-start gap-2">
+          <p className="text-base">
+            <strong className="text-2xl">{formatarNumero(item.valor, casasParaExibir(item.valor, ind.casas))}</strong>{' '}
+            <span className="font-medium">{ind.unidade}</span>
+          </p>
+          <Selo julgamento={comparacao.julgamento} />
+        </div>
+        {comparacao.foraDoIntervalo && (
+          <div className="mt-3 border-l-4 border-cobre pl-3">
+            <p className="text-base font-bold">{MSG_AVISO}</p>
+            <p className="mt-1 text-base">{CORRIJA_NA_ETAPA_ANTERIOR}</p>
+          </div>
+        )}
+        <p className="mt-3 text-base font-bold">{comparacao.titulo}</p>
+        {comparacao.apoio && <p className="mt-1 text-base">{comparacao.apoio}</p>}
+        {ind.nota && <p className="mt-2 text-sm">{ind.nota}</p>}
+        {item.id === 'custo_operacional' && <NotaDepreciacao resposta={depreciacao} />}
+      </article>
     </li>
   );
 }
 
 export default function Passo3Resumo({ estado, despachar }: Props) {
   const prefixo = useId();
-  const preenchidos = indicadoresPreenchidos(estado);
-  const julgamentos = preenchidos
-    .filter((p) => indicadorPorId(p.id).direcao !== 'neutro')
-    .map((p) =>
-      compararComAmostra(p.valor, indicadorPorId(p.id), estatisticaDaAmostra(base2026, p.grupo, p.id)).julgamento,
-    );
+  const itens = indicadoresPreenchidos(estado).map((item) => ({
+    item,
+    comparacao: compararComAmostra(
+      item.valor,
+      indicadorPorId(item.id),
+      estatisticaDaAmostra(base2026, item.grupo, item.id),
+    ),
+  }));
 
   return (
     <section className={CARTAO}>
@@ -86,11 +150,11 @@ export default function Passo3Resumo({ estado, despachar }: Props) {
         Comparação com a mediana e a média da amostra do Benchmarking Confina Brasil 2026. Machos e fêmeas são
         comparados separadamente.
       </p>
-      <p className="mt-4 text-lg font-bold">{frasePlacar(julgamentos)}</p>
+      <Resumo {...placar(itens)} />
 
       {GRUPOS.map(({ grupo, titulo }) => {
-        const itens = preenchidos.filter((p) => p.grupo === grupo);
-        if (itens.length === 0) return null;
+        const doGrupo = itens.filter(({ item }) => item.grupo === grupo);
+        if (doGrupo.length === 0) return null;
         const idTitulo = `${prefixo}-${grupo}`;
         return (
           <section key={grupo} aria-labelledby={idTitulo} className="mt-8">
@@ -98,8 +162,8 @@ export default function Passo3Resumo({ estado, despachar }: Props) {
               {titulo}
             </h3>
             <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {itens.map((item) => (
-                <Cartao key={item.id} item={item} depreciacao={estado.depreciacao} />
+              {doGrupo.map(({ item, comparacao }) => (
+                <Cartao key={item.id} item={item} comparacao={comparacao} depreciacao={estado.depreciacao} />
               ))}
             </ul>
           </section>

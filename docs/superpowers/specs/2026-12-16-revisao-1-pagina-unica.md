@@ -1,23 +1,40 @@
 # Revisão 1 do desenho — página única com temas (2026-12-16)
 
-Origem: validação da prévia (etapas 1 a 3) pelo cliente, com duas imagens de referência do tipo de tela desejado.
-Esta revisão **substitui** as seções 4 (fluxo em 5 etapas), 6 (régua na etapa 4) e 7 (estados na etapa 5) do desenho de 2026-12-15.
-O resto (fonte única dos dados, regras de comparação, tolerância, entrada digitada, dados só no navegador) continua valendo.
+Origem: validação da prévia (etapas 1 a 3) pelo cliente, duas imagens de referência e o arquivo
+`Confina_Brasil_2026_em_gráficos_Último.html` (cópia guardada em `docs/fonte/confina-brasil-2026-em-graficos.html`).
+Esta revisão **substitui** as seções 4 (fluxo em 5 etapas), 6 (régua na etapa 4) e 7 (estados na etapa 5) do desenho de 2026-12-15 e
+o “escopo de dados” da seção 3. O restante (regras de comparação, tolerância, digitação, dados só no navegador) continua valendo.
 
-## O que o cliente pediu (palavras dele, resumidas)
-1. **Uma única página**, rolando para baixo: no começo o pecuarista coloca os dados dele; dali para baixo só os resultados do Confina Brasil.
-2. **Fêmeas logo abaixo dos machos**, no mesmo formulário, sem outro botão/aba para abrir os campos das fêmeas.
-3. **Botões clicáveis no cabeçalho com os temas** do Benchmarking (os temas e dados virão depois, do cliente). Ao escolher **os estados** e **o tema**, os resultados daquele tema aparecem e **os estados escolhidos ficam em destaque** nos gráficos.
-4. **Sem a mensagem "Confira o valor… corrija na etapa anterior"**: ela sugere que o produtor errou quando ele pode simplesmente ser ineficiente. A ideia é mostrar **mínimo e máximo** da amostra e deixar o produtor ver onde está (como na imagem de referência).
-5. Visual: **manter os cartões claros (creme)** da prévia.
+## Decisões do cliente (2026-12-16)
+1. **Uma única página**, rolando: no começo o pecuarista coloca os dados dele; dali para baixo só os resultados do Confina Brasil.
+2. **Fêmeas logo abaixo dos machos**, no mesmo formulário (sem aba ou botão para abrir).
+3. **Botões no topo com os temas** do Benchmarking (um botão por capítulo) e **botões de estados** (seleção múltipla): os estados escolhidos
+   ficam em destaque em todos os gráficos por estado. O estado do produtor **não é campo à parte**: ele escolhe o(s) estado(s) que quiser
+   comparar e digita (ou não) os próprios números, de forma independente.
+4. **Sem a mensagem “Confira o valor… erro de digitação”**. Mostrar mínimo e máximo da amostra e deixar o produtor ver onde está (régua).
+5. **Sem percentual estimado** (“melhor que ~58% da amostra”). Continua “pelo menos metade das propriedades da amostra”.
+6. **A diferença percentual contra a média** (“acima da média, +6%”) **é calculada pela ferramenta** sobre o valor digitado.
+7. **Todos os temas do HTML do cliente** entram na primeira versão, **sem conferência contra o relatório** (decisão do cliente, ciente do risco:
+   só o tópico 3.6 tem relatório oficial em mãos; o HTML repete o número 93,8% de software que contradizia o artigo público no arquivo descartado).
+8. **Todos os campos do formulário do HTML** entram já na primeira versão (capacidade, giros, raio, colaboradores, tratos, idades de entrada e saída,
+   volumoso, mortalidade), além dos indicadores técnicos (machos e fêmeas) e custos.
+9. Visual: cartões claros (creme/branco) sobre a identidade do site (cabeçalho escuro, ouro, Anton), com a lógica de gráficos do HTML.
 
-## Consequências para o produto (proposta, a validar)
-- Sai a navegação por etapas (1–5). Entra: cabeçalho fixo com os temas + "Estados: …"; seção "Comece por você" (categorias, estados, índices); seções de resultado por tema.
-- Os temas passam a ser **dados**, não código: cada tema declara seus indicadores, tabelas e gráficos. Hoje só existem dados oficiais para o tópico 3.6 (indicadores técnicos e custos); os demais temas entram quando o cliente enviar as fontes (e passam pela mesma conferência automática).
-- Cada indicador mostra a régua (mínimo, mediana, média, máximo e "Você"). Valor fora da amostra: o marcador fica na ponta da régua com o número real do produtor, **sem acusação** (só um rótulo neutro "fora da faixa da amostra").
-- Estados: seleção de um ou mais; destacados em todos os gráficos por estado.
+## Integridade dos dados nesta versão (anti-objetivo explícito)
+- Fonte oficial conferida célula a célula: **só o tópico 3.6** (indicadores técnicos machos/fêmeas, estados, custos). Conferido também contra o HTML:
+  as 136 células do quadro por estado (machos) e as faixas mín/mediana/média/máx batem 100% com o JSON oficial.
+- Demais capítulos: números **iguais aos do HTML do cliente** e conferidos **contra o HTML** por script (fidelidade da cópia), **não** contra o relatório.
+  A tela de “fonte” e o guia para a TI dizem isso. Quando o cliente enviar o texto oficial de outro tópico, ele passa pela mesma conferência do 3.6.
+- Não reproduzidos do HTML por serem estimativas/cálculos que não vêm do relatório: o “melhor que ~X% (estimado)”, a “regra de bolso” (regressão)
+  do raio por porte e o **enquadramento do produtor** nos grupos do IEP (depende do percentual estimado). As tabelas do IEP, essas sim, entram como publicadas.
+- Onde o HTML só traz dados de machos (régua dos índices técnicos), as **fêmeas** usam o JSON oficial do 3.6 (referência própria, nunca misturadas).
 
-## Pontos que dependem de decisão do cliente
-- A imagem de referência mostra "melhor que ~58% da amostra (estimado)" e "acima da média (+6%)". O desenho aprovado proíbe percentis estimados e frases como "25% melhores/piores" (a fonte só traz mínimo, média, mediana e máximo). A diferença percentual contra a média é um cálculo sobre o dado dele.
-- Quais temas entram na primeira versão e a ordem dos botões.
-- Se o estado do produtor continua separado da seleção de estados para comparar.
+## Estrutura do produto
+- Cabeçalho (logos Confina Brasil e Scot) + **barra fixa**: botões dos 11 capítulos (rolagem com marcação do atual) e botão “Estados: GO, TO” / “Meus dados”.
+- Painel **“Comece por você”**: 1) estados (17 botões, seleção múltipla); 2) “Seus índices”: Machos → Fêmeas → Custos (com pergunta de depreciação) →
+  Operação e outros; “Limpar meus dados” (duas etapas). Nada sai do aparelho (memória + `sessionStorage`).
+- Capítulos: Índices técnicos, Índice de Eficiência Produtiva, Custos, Manejo do lote, Reposição, Venda e mercado, Gestão e tecnologia, Nutrição,
+  Sanidade e bem-estar, Infraestrutura e ambiente, Pessoas e desafios — cada um com cartões de figura (título, conclusão em texto que fala dos estados
+  escolhidos, gráfico, nota, fonte).
+- Em cada indicador do produtor: régua (mín–máx, mediana, média, **você**; eixo esticado se ele sai da amostra) + frase “Você: X · acima da média (+6%) ·
+  Favorável · Melhor que a mediana e a média” e apoio “pelo menos metade…”. Em gráficos por estado entra a barra “Você”.

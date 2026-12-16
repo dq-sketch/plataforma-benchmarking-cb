@@ -1,14 +1,11 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { desenharChamadas, notaExplicaAsterisco } from '../src/components/figuras/desenhar';
-import figurasJson from '../src/data/relatorio/figuras.json';
-import type { DadosBrutos, Motor } from '../src/data/relatorio/tipos';
+import type { Motor } from '../src/data/relatorio/tipos';
 import { criarContexto } from '../src/lib/selecao';
 import { ESTADO_INICIAL } from '../src/state/pagina';
+import { contexto, dados, ME, normalizar, SELECOES, textosDe } from './ajuda-figuras';
 import gabarito from './fixtures/html-textos.json';
-
-const dados = figurasJson as unknown as DadosBrutos;
-const normalizar = (t: string) => t.replace(/\s+/g, ' ').trim();
 
 interface Cenario {
   id: string;
@@ -17,23 +14,15 @@ interface Cenario {
   completo: boolean;
   cartoes: Record<string, { tk: string; grafico: string[] }>;
 }
-const cenarios = (gabarito as unknown as { cenarios: Cenario[] }).cenarios.filter(
-  (c) => c.completo && c.me === 'vazio' && (c.ufs.length === 0 || c.ufs.length === 3),
-);
+const completos = (gabarito as unknown as { cenarios: Cenario[] }).cenarios.filter((c) => c.completo);
 
-function textos(no: ReturnType<typeof desenharChamadas>): string {
-  const { container } = render(<>{no}</>);
-  const andador = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
-  const partes: string[] = [];
-  for (let n = andador.nextNode(); n; n = andador.nextNode()) {
-    const t = normalizar(n.textContent ?? '');
-    if (t !== '') partes.push(t);
-  }
-  return partes.join(' ');
-}
-
-// Réguas e faixas têm legenda e rótulos próprios (Task 5) e não repetem a do HTML (que traz o selo "melhor que ~N%").
+// Réguas e faixas têm legenda e rótulos próprios (Task 5) e não repetem a do HTML (que traz o selo "melhor que ~N%");
+// a estrutura delas é conferida em desenhar-estrutura.test.tsx.
 const SEM_PARIDADE_DE_TEXTO: Motor[] = ['custom', 'ranges', 'spans'];
+
+// Com os números do produtor preenchidos, estas três figuras do HTML acrescentam a linha "Você" no código do próprio
+// cartão (não vem do `figuras.json`): precisam de `grafico` próprio nas Tasks 10-12 e o mapeador genérico não a desenha.
+const PRECISA_DE_GRAFICO_PROPRIO_COM_PRODUTOR = new Set(['custos:Figura 60', 'nutricao:Figura 72', 'pessoas:Figura 129']);
 
 describe('desenharChamadas: o mapeador genérico reproduz o texto do gráfico do HTML', () => {
   const figuras = dados.figuras.filter((f) => !f.chamadas.some((c) => SEM_PARIDADE_DE_TEXTO.includes(c.motor)));
@@ -43,18 +32,41 @@ describe('desenharChamadas: o mapeador genérico reproduz o texto do gráfico do
     expect([...motores].sort()).toEqual(['bars', 'donut', 'groups', 'line', 'stack']);
   });
 
-  for (const c of cenarios) {
+  it('o gabarito tem as 4 seleções com e sem números do produtor', () => {
+    expect(completos.map((c) => `${c.ufs.join('+')}|${c.me}`).sort()).toEqual(
+      SELECOES.flatMap((u) => ME.map((m) => `${u.join('+')}|${m}`)).sort(),
+    );
+  });
+
+  for (const c of completos) {
     describe(c.id, () => {
-      const ctx = criarContexto({ ...ESTADO_INICIAL, ufs: c.ufs }, dados.D);
+      const ctx = contexto(c.ufs, c.me);
       for (const f of figuras) {
-        it(`${f.capitulo}: ${f.fig}`, () => {
-          const alvo = normalizar(c.cartoes[`${f.capitulo}:${f.fig}`].grafico.join(' '));
+        const chave = `${f.capitulo}:${f.fig}`;
+        if (c.me === 'preenchido' && PRECISA_DE_GRAFICO_PROPRIO_COM_PRODUTOR.has(chave)) continue;
+        it(chave, () => {
+          const alvo = normalizar(c.cartoes[chave].grafico.join(' '));
           const no = desenharChamadas(f.chamadas, ctx, { semNota: notaExplicaAsterisco(f.nota) });
-          expect(textos(no)).toBe(alvo);
+          expect(textosDe(no)).toBe(alvo);
         });
       }
     });
   }
+
+  it('as três exclusões existem mesmo e só diferem do HTML por causa da linha "Você"', () => {
+    for (const chave of PRECISA_DE_GRAFICO_PROPRIO_COM_PRODUTOR) {
+      const f = dados.figuras.find((x) => `${x.capitulo}:${x.fig}` === chave);
+      expect(f, chave).toBeDefined();
+      expect(f?.meKeys?.length, chave).toBeGreaterThan(0);
+      const vazio = completos.find((c) => c.ufs.length === 0 && c.me === 'vazio');
+      const cheio = completos.find((c) => c.ufs.length === 0 && c.me === 'preenchido');
+      // sem produtor a figura bate; com produtor, o HTML mostra mais texto do que o mapeador sabe desenhar
+      expect(textosDe(desenharChamadas(f!.chamadas, contexto([], 'vazio'), { semNota: notaExplicaAsterisco(f!.nota) }))).toBe(
+        normalizar(vazio!.cartoes[chave].grafico.join(' ')),
+      );
+      expect(normalizar(cheio!.cartoes[chave].grafico.join(' '))).not.toBe(normalizar(vazio!.cartoes[chave].grafico.join(' ')));
+    }
+  });
 });
 
 describe('desenharChamadas: casos de borda do mapeamento', () => {

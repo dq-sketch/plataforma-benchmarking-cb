@@ -29,3 +29,10 @@ function casasDoValor(valor: number): number {
 export function casasParaExibir(valor: number, casasDoIndicador: number): number {
   return Math.min(MAX_CASAS_EXIBIDAS, Math.max(casasDoIndicador, casasDoValor(valor)));
 }
+
+/** Número já formatado seguido da unidade: "%" cola no número ("57,0%"), as demais vêm depois de um espaço. */
+export function comUnidade(numero: string, unidade: string): string {
+  const u = unidade.trim();
+  if (u === '') return numero;
+  return u === '%' ? `${numero}%` : `${numero} ${u}`;
+}

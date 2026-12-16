@@ -138,3 +138,39 @@ export function compararComAmostra(
     apoio: apoioDaMediana(relMediana, direcional, ladoMelhor),
   };
 }
+
+const MENOS = '−';
+
+/**
+ * Diferença percentual do valor do produtor contra a média da amostra: `(valor − média) / média × 100`
+ * (sem arredondar; quem exibe arredonda a inteiro). Média zero ou inválida dá `NaN`, tratado como ausente.
+ * É a única conta que a ferramenta faz sobre o número digitado.
+ */
+export function diferencaPercentual(valor: number, media: number): number {
+  if (!Number.isFinite(valor) || !Number.isFinite(media) || media === 0) return Number.NaN;
+  return ((valor - media) / media) * 100;
+}
+
+function casasDe(numero: number): number {
+  const texto = String(numero);
+  const ponto = texto.indexOf('.');
+  return texto.includes('e') || ponto < 0 ? 0 : texto.length - ponto - 1;
+}
+
+/**
+ * "+6%" ou "−7%" (sinal de menos U+2212), com 0 casas, arredondado de meio para longe do zero.
+ * `null` quando não há média (nula ou 0) ou quando o valor está "na média" pela mesma tolerância de
+ * `relacionar` (meia unidade da última casa); nesse caso a frase diz só "na média".
+ * `casas` são as do indicador; sem elas, vale o número de casas da própria média.
+ * Diferença que arredonda para 0 mas está fora da tolerância sai "+0%"/"−0%" (sinal sempre presente, concorda com
+ * "acima"/"abaixo" da frase).
+ */
+export function formatarDiferenca(valor: number, media: number | null, casas?: number): string | null {
+  if (media === null || media === 0) return null;
+  if (relacionar(valor, media, casas ?? casasDe(media)) === 'igual') return null;
+  const diferenca = diferencaPercentual(valor, media);
+  if (Number.isNaN(diferenca)) return null;
+  // Folga de 1e-9: o ponto flutuante não pode derrubar uma metade exata (87,5 → 88) para o lado do zero.
+  const inteiro = Math.round(Math.abs(diferenca) + 1e-9);
+  return `${diferenca < 0 ? MENOS : '+'}${inteiro}%`;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { casasParaExibir, formatarNumero } from '../src/lib/formato';
+import { casasParaExibir, comUnidade, formatarNumero } from '../src/lib/formato';
 
 describe('formatarNumero (valor, casas)', () => {
   it('usa vírgula decimal e fixa as casas', () => {
@@ -43,5 +43,14 @@ describe('casasParaExibir (nunca arredonda o que o produtor digitou)', () => {
 
   it('valores muito pequenos (notação científica) ficam em 6', () => {
     expect(casasParaExibir(1e-7, 1)).toBe(6);
+  });
+});
+
+describe('comUnidade', () => {
+  it('% cola no número; outras unidades vão depois de um espaço; sem unidade, só o número', () => {
+    expect(comUnidade('57,0', '%')).toBe('57,0%');
+    expect(comUnidade('1,7', 'kg/cab./dia')).toBe('1,7 kg/cab./dia');
+    expect(comUnidade('1,7', ' m²')).toBe('1,7 m²');
+    expect(comUnidade('1,7', '')).toBe('1,7');
   });
 });

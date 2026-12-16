@@ -1,0 +1,103 @@
+import type { CSSProperties } from 'react';
+import type { Estatistica } from '../../data/tipos';
+import { casasParaExibir, comUnidade, formatarNumero } from '../../lib/formato';
+import { valorProdutorValido } from '../../lib/graficos';
+import { montarRegua } from '../../lib/regua';
+
+export interface ReguaProps {
+  nome: string;
+  unidade: string;
+  casas: number;
+  estatistica: Estatistica;
+  /** Número do produtor (`null`/ausente/≤ 0 = sem marca "Você"). */
+  voce: number | null;
+  /** Contorno no "mín."/"máx." do lado em que o produtor saiu da amostra (padrão: sim). Nunca é uma mensagem. */
+  destaqueFora?: boolean;
+}
+
+const emPercentual = (n: number) => n.toFixed(3);
+const posicao = (n: number) => ({ '--pos': emPercentual(n) }) as CSSProperties;
+
+/**
+ * Régua de um indicador, no desenho do motor `ranges()` do HTML do cliente: faixa mín–máx da amostra, mediana
+ * (traço), média (círculo) e "Você" (losango). O eixo se estica até o valor do produtor, esteja ele dentro ou
+ * fora da amostra; fora, só o "mín."/"máx." do lado dele ganha contorno. Sem julgamento nem aviso: a frase de
+ * comparação é o componente `FraseVoce`.
+ */
+export function Regua({ nome, unidade, casas, estatistica, voce, destaqueFora = true }: ReguaProps) {
+  const { min, max, mediana, media } = estatistica;
+  const meu = valorProdutorValido(voce) ? voce : null;
+  const geo = montarRegua(estatistica, casas, meu, destaqueFora);
+  if (geo.rotulos.length === 0) return null;
+
+  const n = (x: number) => comUnidade(formatarNumero(x, casas), unidade);
+  const linhas = Math.max(...geo.rotulos.map((r) => r.linha));
+
+  return (
+    <div role="group" aria-label={nome} className="area-clara py-2.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <span className="font-semibold">{nome}</span>
+        {media !== null && (
+          <span className="text-sm whitespace-nowrap">
+            média <b className="text-xl tabular-nums">{formatarNumero(media, casas)}</b>
+            {unidade.trim() === '%' ? '%' : ` ${unidade}`}
+          </span>
+        )}
+      </div>
+      <div className="regua-trilha">
+        {min !== null && max !== null && (
+          <span
+            data-faixa=""
+            role="img"
+            aria-label={`Mínimo a máximo: ${formatarNumero(min, casas)} a ${n(max)}`}
+            style={{ '--pos': emPercentual(geo.pos(min)), '--larg': emPercentual(geo.pos(max) - geo.pos(min)) } as CSSProperties}
+            className="regua-faixa"
+          />
+        )}
+        {mediana !== null && (
+          <i
+            data-marcador="mediana"
+            role="img"
+            aria-label={`Mediana: ${n(mediana)}`}
+            style={posicao(geo.pos(mediana))}
+            className="regua-mediana"
+          />
+        )}
+        {media !== null && (
+          <i
+            data-marcador="media"
+            role="img"
+            aria-label={`Média: ${n(media)}`}
+            style={posicao(geo.pos(media))}
+            className="regua-media"
+          />
+        )}
+        {meu !== null && (
+          <i
+            data-marcador="voce"
+            role="img"
+            aria-label={`Você: ${comUnidade(formatarNumero(meu, casasParaExibir(meu, casas)), unidade)}`}
+            style={posicao(geo.pos(meu))}
+            className="regua-voce"
+          />
+        )}
+      </div>
+      <div aria-hidden="true" className="regua-rotulos" style={{ '--linhas': linhas } as CSSProperties}>
+        {geo.rotulos.map((r) => (
+          <span
+            key={r.chave}
+            data-rotulo-regua=""
+            data-chave={r.chave}
+            data-linha={r.linha}
+            data-alinhar={r.alinhar}
+            data-contorno={r.contorno ? '' : undefined}
+            style={{ '--pos': emPercentual(r.pos), '--linha': r.linha } as CSSProperties}
+            className="regua-rotulo"
+          >
+            {r.texto}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

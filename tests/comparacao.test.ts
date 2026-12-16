@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { base2026, estatisticaDaAmostra } from '../src/data/base';
 import { indicadorPorId } from '../src/data/indicadores';
-import { compararComAmostra, relacionar } from '../src/lib/comparacao';
+import { compararComAmostra, diferencaPercentual, formatarDiferenca, relacionar } from '../src/lib/comparacao';
 import type { Comparacao } from '../src/lib/comparacao';
 import type { Estatistica, Indicador } from '../src/data/tipos';
 
@@ -341,5 +341,64 @@ describe('nenhuma saída fala em 25%', () => {
     }
     expect(textos.length).toBeGreaterThan(100);
     expect(textos.some((t) => t.includes('25%'))).toBe(false);
+  });
+});
+
+describe('diferencaPercentual e formatarDiferenca (única conta feita sobre o número do produtor)', () => {
+  it('diferença contra a média: (valor − média) / média × 100', () => {
+    expect(diferencaPercentual(1.7, 1.6)).toBeCloseTo(6.25, 10);
+    expect(diferencaPercentual(100, 107.9)).toBeCloseTo(-7.3216, 3);
+    expect(diferencaPercentual(1.6, 1.6)).toBe(0);
+  });
+
+  it('média zero ou inválida dá NaN (tratado como ausente)', () => {
+    expect(diferencaPercentual(5, 0)).toBeNaN();
+    expect(diferencaPercentual(5, Number.NaN)).toBeNaN();
+    expect(diferencaPercentual(Number.NaN, 5)).toBeNaN();
+  });
+
+  it('formata com 0 casas e sinal; negativo usa o sinal de menos U+2212', () => {
+    expect(formatarDiferenca(1.7, 1.6, 1)).toBe('+6%');
+    expect(formatarDiferenca(100, 107.9, 1)).toBe('\u22127%');
+    expect(formatarDiferenca(100, 107.9, 1)).not.toContain('-');
+    expect(formatarDiferenca(1.9, 1.6, 1)).toBe('+19%');
+    expect(formatarDiferenca(1.3, 1.6, 1)).toBe('\u221219%');
+  });
+
+  it('na média pela tolerância (meia unidade da última casa) não mostra percentual', () => {
+    expect(formatarDiferenca(1.6, 1.6, 1)).toBeNull();
+    expect(formatarDiferenca(1.64, 1.6, 1)).toBeNull();
+    expect(formatarDiferenca(1.55, 1.6, 1)).toBeNull();
+    expect(formatarDiferenca(1.65, 1.6, 1)).toBe('+3%'); // limite superior exclusivo
+    expect(formatarDiferenca(1.549, 1.6, 1)).toBe('\u22123%');
+    expect(formatarDiferenca(14.3, 14.3, 2)).toBeNull();
+  });
+
+  it('média nula ou zero: sem percentual', () => {
+    expect(formatarDiferenca(1.7, null, 1)).toBeNull();
+    expect(formatarDiferenca(1.7, 0, 1)).toBeNull();
+  });
+
+  it('sem informar as casas, usa as casas da própria média (exemplo do plano)', () => {
+    expect(formatarDiferenca(1.7, 1.6)).toBe('+6%');
+    expect(formatarDiferenca(100, 107.9)).toBe('\u22127%');
+    expect(formatarDiferenca(1.6, 1.6)).toBeNull();
+  });
+
+  it('fora de [mín, máx] da amostra continua sendo só uma diferença (sem aviso)', () => {
+    expect(formatarDiferenca(3, 1.6, 1)).toBe('+88%');
+    expect(formatarDiferenca(1, 1.6, 1)).toBe('\u221238%');
+  });
+
+  it('diferença que arredonda para zero fora da tolerância mantém o sinal (concorda com acima/abaixo)', () => {
+    expect(formatarDiferenca(174.1, 174.0, 1)).toBe('+0%');
+    expect(formatarDiferenca(173.9, 174.0, 1)).toBe('\u22120%');
+  });
+
+  it('meia exata arredonda para longe do zero, sem erro de ponto flutuante (87,5 → +88%, −37,5 → −38%)', () => {
+    expect(formatarDiferenca(3, 1.6, 1)).toBe('+88%');
+    expect(formatarDiferenca(1, 1.6, 1)).toBe('\u221238%');
+    expect(formatarDiferenca(150, 100, 0)).toBe('+50%');
+    expect(formatarDiferenca(102.5, 100, 0)).toBe('+3%');
   });
 });

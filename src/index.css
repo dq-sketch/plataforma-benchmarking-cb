@@ -175,3 +175,149 @@
     stroke-linejoin: round;
   }
 }
+
+/*
+ * Réguas (src/components/graficos/Regua.tsx e Faixas.tsx). Posições em % vêm do componente em `--pos` (e `--larg`);
+ * tamanhos em rem. Média = círculo, mediana = traço, "Você" = losango/traço: o sentido nunca depende só da cor.
+ */
+@layer components {
+  .regua-trilha {
+    position: relative;
+    height: 2.25rem;
+    margin-top: 0.5rem;
+  }
+  /* Linha do eixo (decorativa: todos os valores vêm impressos em texto). */
+  .regua-trilha::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 0.25rem;
+    transform: translateY(-50%);
+    border-radius: 9999px;
+    background-color: var(--cor-trilha);
+  }
+  .regua-faixa {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--pos) * 1%);
+    width: calc(var(--larg) * 1%);
+    height: 0.75rem;
+    min-width: 0.25rem;
+    transform: translateY(-50%);
+    border-radius: 9999px;
+    background-color: var(--cor-serie-0);
+  }
+  .regua-mediana {
+    position: absolute;
+    top: 0.125rem;
+    bottom: 0.125rem;
+    left: calc(var(--pos) * 1%);
+    width: 0.1875rem;
+    margin-left: -0.09375rem;
+    background-color: var(--cor-tinta);
+    outline: 0.125rem solid var(--cor-grafico);
+  }
+  .regua-media {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--pos) * 1%);
+    width: 1rem;
+    height: 1rem;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    border: 0.1875rem solid var(--cor-tinta);
+    background-color: var(--cor-grafico);
+  }
+  .regua-voce {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--pos) * 1%);
+    width: 1.125rem;
+    height: 1.125rem;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background-color: var(--cor-voce);
+    box-shadow: 0 0 0 0.125rem var(--cor-grafico);
+  }
+  .regua-rotulos {
+    position: relative;
+    height: calc(var(--linhas) * 1.5rem);
+    margin-top: 0.125rem;
+    font-size: 0.875rem;
+  }
+  .regua-rotulo {
+    position: absolute;
+    top: calc((var(--linha) - 1) * 1.5rem);
+    left: calc(var(--pos) * 1%);
+    line-height: 1.5rem;
+    white-space: nowrap;
+  }
+  .regua-rotulo[data-alinhar='centro'] {
+    transform: translateX(-50%);
+  }
+  .regua-rotulo[data-alinhar='fim'] {
+    transform: translateX(-100%);
+  }
+  .regua-rotulo[data-chave='voce'] {
+    font-weight: 700;
+  }
+  /* Bandeira do "mín."/"máx." do lado em que o produtor saiu da amostra (contorno e negrito: nunca só cor). */
+  .regua-rotulo[data-contorno] {
+    font-weight: 700;
+    outline: 0.125rem solid var(--cor-tinta);
+    outline-offset: 0.125rem;
+    border-radius: 0.1875rem;
+    padding-inline: 0.1875rem;
+  }
+
+  /* Faixas por linha (mín–máx com média e traço do "Você"), como o `spans()` do HTML do cliente. */
+  .faixa-trilha {
+    position: relative;
+    height: 1.5rem;
+  }
+  .faixa-trilha::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    border-top: 0.125rem solid var(--cor-trilha);
+  }
+  .faixa-intervalo {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--pos) * 1%);
+    width: max(0.1875rem, calc(var(--larg) * 1%));
+    height: 0.625rem;
+    transform: translateY(-50%);
+    border-radius: 9999px;
+    background-color: var(--cor-serie-0);
+  }
+  .faixa-media {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--pos) * 1%);
+    width: 0.875rem;
+    height: 0.875rem;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    border: 0.1875rem solid var(--cor-tinta);
+    background-color: var(--cor-grafico);
+  }
+  .faixa-voce {
+    position: absolute;
+    top: -0.125rem;
+    bottom: -0.125rem;
+    left: calc(var(--pos) * 1%);
+    margin-left: -0.125rem;
+    border-left: 0.25rem solid var(--cor-voce);
+    outline: 0.0625rem solid var(--cor-grafico);
+  }
+  .faixa-linha[data-destaque] .faixa-intervalo {
+    background-color: var(--cor-destaque-estado);
+  }
+  .frase-voce {
+    border-radius: var(--radius-chip);
+    padding: 0.5rem 0.75rem;
+    background-color: color-mix(in srgb, var(--cor-tinta) 7%, transparent);
+  }
+}

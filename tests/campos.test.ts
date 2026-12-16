@@ -7,13 +7,13 @@ import {
 } from '../src/data/indicadores';
 
 describe('definição dos campos do produtor', () => {
-  it('tem 31 campos com chaves únicas "grupo.id"', () => {
-    expect(CAMPOS).toHaveLength(31);
-    expect(new Set(CAMPOS.map((c) => c.chave)).size).toBe(31);
+  it('tem 29 campos com chaves únicas "grupo.id"', () => {
+    expect(CAMPOS).toHaveLength(29);
+    expect(new Set(CAMPOS.map((c) => c.chave)).size).toBe(29);
     for (const c of CAMPOS) expect(c.chave).toBe(`${c.grupo}.${c.id}`);
   });
 
-  it('segue a ordem: 9 de machos, 9 de fêmeas, 4 custos e 9 extras', () => {
+  it('segue a ordem: 9 de machos, 9 de fêmeas, 4 custos e 7 extras', () => {
     const zoo = INDICADORES_ZOOTECNICOS.map((i) => i.id);
     const custos = INDICADORES_CUSTOS.map((i) => i.id);
     expect(custos).toEqual(['custo_nutricional', 'custo_operacional', 'diaria', 'custo_arroba']);
@@ -26,8 +26,6 @@ describe('definição dos campos do produtor', () => {
       'extras.raio',
       'extras.colaboradores',
       'extras.tratos',
-      'extras.idade_entrada',
-      'extras.idade_saida',
       'extras.volumoso',
       'extras.mortalidade',
     ]);
@@ -59,12 +57,16 @@ describe('definição dos campos do produtor', () => {
       raio: ['km', 0],
       colaboradores: ['pessoas', 0],
       tratos: ['por dia', 0],
-      idade_entrada: ['meses', 1],
-      idade_saida: ['meses', 1],
       volumoso: ['%', 1],
       mortalidade: ['%', 2],
     });
     expect(campoPorChave('extras.mortalidade')?.casas).toBe(2);
+  });
+
+  it('as idades de entrada e de saída não são campos da ferramenta', () => {
+    expect(campoPorChave('extras.idade_entrada')).toBeUndefined();
+    expect(campoPorChave('extras.idade_saida')).toBeUndefined();
+    expect(CAMPOS.some((c) => /\bidade_/.test(c.id))).toBe(false);
   });
 
   it('campoPorChave devolve undefined para chave desconhecida ou de protótipo', () => {

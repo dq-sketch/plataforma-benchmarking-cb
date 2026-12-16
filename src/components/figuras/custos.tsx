@@ -71,7 +71,7 @@ const FIGURA_60 = definirFigura({
       mais barata, reflexo da oferta local de grãos.
       {porEstado(LINHAS_DE_TEXTO, ctx.ufs, (uf, r) => (
         <Fragment>
-          No <Destaque>{uf}</Destaque> a diária é {reais(r[3])},{' '}
+          Em <Destaque>{uf}</Destaque> a diária é {reais(r[3])},{' '}
           {r[3] < GERAL.diaria ? `${reais(GERAL.diaria - r[3])} abaixo` : `${reais(r[3] - GERAL.diaria)} acima`} da média (
           {LINHAS_DE_TEXTO.findIndex((x) => x === r) + 1}ª mais cara de {LINHAS_DE_TEXTO.length}).
         </Fragment>

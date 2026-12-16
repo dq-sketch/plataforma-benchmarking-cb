@@ -39,8 +39,6 @@ const EXTRAS: CampoDef[] = [
   extra('raio', 'Raio de reposição', 'km', 0),
   extra('colaboradores', 'Colaboradores no confinamento', 'pessoas', 0),
   extra('tratos', 'Tratos por dia', 'por dia', 0),
-  extra('idade_entrada', 'Idade de entrada', 'meses', 1),
-  extra('idade_saida', 'Idade de saída', 'meses', 1),
   extra('volumoso', 'Volumoso na dieta', '%', 1),
   extra('mortalidade', 'Mortalidade anual', '%', 2),
 ];

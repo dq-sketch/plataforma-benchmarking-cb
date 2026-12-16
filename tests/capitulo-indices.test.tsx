@@ -1,6 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import App from '../src/App';
 import { Renderizador, AVISO_FIGURA_QUEBRADA } from '../src/components/figuras/Renderizador';
@@ -19,6 +18,9 @@ import {
   PARCIAIS,
   ctxCom,
   dados,
+  dadosCorrigidos,
+  doHtml,
+  doHtmlComCasasDoRelatorio,
   estadoDoCenario,
   normalizar,
   textoCorrido,
@@ -32,7 +34,7 @@ const figura = (nome: string) => {
   return f;
 };
 const bruta = (nome: string) => {
-  const b = dados.figuras.find((x) => x.capitulo === 'indices' && x.fig === nome);
+  const b = dadosCorrigidos.figuras.find((x) => x.capitulo === 'indices' && x.fig === nome);
   if (!b) throw new Error(`figura ausente no figuras.json: ${nome}`);
   return b;
 };
@@ -54,9 +56,6 @@ function linhasDeRegua(nome: string) {
 const rotuloDaRegua = (grupo: HTMLElement, chave: string) => grupo.querySelector(`[data-rotulo-regua][data-chave="${chave}"]`)?.textContent;
 const mediaDoCabecalho = (grupo: HTMLElement) => grupo.querySelector('b')?.textContent;
 
-// Casas de exibição das réguas: as do HTML do cliente (GMD e GMC com 2), as demais com 1.
-const CASAS_DA_REGUA: Record<string, number> = { gmd: 2, gmc: 2 };
-const casasDaRegua = (id: string) => CASAS_DA_REGUA[id] ?? 1;
 
 describe('capítulo Índices técnicos: registro', () => {
   it('registra as 8 figuras na ordem do ORD do HTML, com título do figuras.json', () => {
@@ -67,13 +66,17 @@ describe('capítulo Índices técnicos: registro', () => {
     }
   });
 
-  it('a nota é a do HTML, menos a Tabela 18 e a Tabela 20 (agora com machos e fêmeas, e sem a estimativa de percentual)', () => {
-    for (const f of indices.filter((x) => !['Tabela 18', 'Tabela 20'].includes(x.fig))) {
+  it('a nota é a do HTML com a lista de correções (Tabelas 18 e 20: machos e fêmeas, sem a estimativa de percentual)', () => {
+    for (const f of indices) {
       expect(f.nota, f.fig).toBe(bruta(f.fig).nota ?? undefined);
+      expect(f.nota ?? '', f.fig).not.toMatch(PROIBIDO);
     }
-    expect(figura('Tabela 18').nota).toMatch(/machos e fêmeas/i);
-    expect(figura('Tabela 20').nota).toMatch(/machos e fêmeas/i);
-    for (const f of indices) expect(f.nota ?? '', f.fig).not.toMatch(PROIBIDO);
+    expect(figura('Tabela 18').nota).toBe('Machos e fêmeas confinados, cada grupo comparado só com o seu.');
+    expect(figura('Tabela 20').nota).toBe('Machos e fêmeas confinados, cada grupo comparado só com o seu.');
+  });
+
+  it('a Tabela 18 só tem pesos: o título não fala em idade', () => {
+    expect(figura('Tabela 18').titulo).toBe('Peso na entrada e na saída');
   });
 
   it('as chaves capitulo:fig não se repetem e cada uma existe no gabarito', () => {
@@ -89,7 +92,7 @@ describe('paridade da conclusão com o HTML (4 seleções x números do produtor
       const ctx = criarContexto(estadoDoCenario(c), dados.D);
       for (const nome of COM_CONCLUSAO_FIXA) {
         it(`${nome}: conclusão igual ao texto do HTML`, () => {
-          expect(textoCorrido(figura(nome).conclusao(ctx))).toBe(normalizar(c.cartoes[`indices:${nome}`].tk));
+          expect(textoCorrido(figura(nome).conclusao(ctx))).toBe(doHtml(c.cartoes[`indices:${nome}`].tk));
         });
       }
     });
@@ -103,7 +106,7 @@ describe('paridade dos gráficos sem régua com o HTML (rótulos e valores)', ()
       for (const nome of ['Para entender', 'Figura 58', 'Figura 59', 'Figura 56']) {
         it(`${nome}: texto do gráfico igual ao do HTML`, () => {
           const { container } = render(<>{figura(nome).grafico(ctx)}</>);
-          expect(textosDoElemento(container)).toBe(normalizar(c.cartoes[`indices:${nome}`].grafico.join(' ')));
+          expect(textosDoElemento(container)).toBe(doHtml(c.cartoes[`indices:${nome}`].grafico.join(' ')));
         });
       }
     });
@@ -119,12 +122,7 @@ describe('paridade dos gráficos sem régua com o HTML (rótulos e valores)', ()
 describe('Tabela 18 e Tabela 20: réguas de machos e fêmeas em blocos separados', () => {
   it('cada figura tem um bloco Machos e um bloco Fêmeas, cada um com as suas réguas', () => {
     render(<>{figura('Tabela 18').grafico(ctxCom([]))}</>);
-    expect(regiao('Machos').getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual([
-      'Peso de entrada',
-      'Peso de saída',
-      'Idade de entrada',
-      'Idade de saída',
-    ]);
+    expect(regiao('Machos').getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual(['Peso de entrada', 'Peso de saída']);
     expect(regiao('Fêmeas').getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual(['Peso de entrada', 'Peso de saída']);
   });
 
@@ -144,37 +142,41 @@ describe('Tabela 18 e Tabela 20: réguas de machos e fêmeas em blocos separados
     );
     const nomes = INDICADORES_ZOOTECNICOS.map((i) => i.nome);
     expect(nomes).toHaveLength(9);
-    // 4 + 7 réguas de machos (as duas de idade ficam de fora dos 9) e 2 + 7 de fêmeas
+    // 2 + 7 réguas de machos e 2 + 7 de fêmeas: os 9 indicadores de cada grupo
     const grupos = (nome: string) => screen.getAllByRole('region', { name: nome }).flatMap((r) => within(r).getAllByRole('group'));
-    expect(grupos('Machos')).toHaveLength(11);
+    expect(grupos('Machos').map((g) => g.getAttribute('aria-label'))).toHaveLength(9);
     expect(grupos('Fêmeas')).toHaveLength(9);
-    expect(container.querySelectorAll('[data-indicador]')).toHaveLength(20);
+    expect(container.querySelectorAll('[data-indicador]')).toHaveLength(18);
   });
 
   for (const nome of ['Tabela 18', 'Tabela 20']) {
-    it(`${nome}: números de machos iguais aos do HTML e à base oficial; os de fêmeas, à base oficial`, () => {
+    it(`${nome}: números de machos iguais aos do HTML e à base oficial; os de fêmeas, à base oficial (casas do relatório)`, () => {
       const c = COMPLETOS[0]; // sem estados e sem números do produtor
       const tokens = c.cartoes[`indices:${nome}`].grafico;
       render(<>{figura(nome).grafico(ctxCom([]))}</>);
-      for (const r of linhasDeRegua(nome)) {
-        const idBase = (
-          { pe: 'peso_entrada', ps: 'peso_saida', dias: 'dias_cocho', cms: 'cms', gmd: 'gmd', gmc: 'gmc', ca: 'ca', eb: 'eb', rc: 'rc' } as Record<string, IndicadorId>
-        )[r.k];
+      const ids: Record<string, IndicadorId> = { pe: 'peso_entrada', ps: 'peso_saida', dias: 'dias_cocho', cms: 'cms', gmd: 'gmd', gmc: 'gmc', ca: 'ca', eb: 'eb', rc: 'rc' };
+      // idade (`ie`, `is`) saiu da ferramenta: as linhas do HTML sem indicador na base não são desenhadas
+      const linhas = linhasDeRegua(nome).filter((r) => ids[r.k]);
+      expect(linhas.length).toBe(nome === 'Tabela 18' ? 2 : 7);
+      for (const r of linhas) {
+        const id = ids[r.k];
+        const d = indicadorPorId(id).casas; // as do relatório: 1 casa nos técnicos
         const nomeRegua = textoDoRotulo(r.l, ' ');
-        const m = within(regiao('Machos').getByRole('group', { name: nomeRegua })).getByText(/^mín\./).closest('[role="group"]') as HTMLElement;
-        expect(rotuloDaRegua(m, 'min'), `${r.l} machos`).toBe(`mín. ${formatarNumero(r.min, r.d)}`);
-        expect(rotuloDaRegua(m, 'mediana')).toBe(`mediana ${formatarNumero(r.med, r.d)}`);
-        expect(rotuloDaRegua(m, 'max')).toBe(`máx. ${formatarNumero(r.max, r.d)}`);
-        expect(rotuloDaRegua(m, 'media')).toBe(`média ${formatarNumero(r.mean, r.d)}`);
-        expect(mediaDoCabecalho(m)).toBe(formatarNumero(r.mean, r.d));
-        // o HTML mostra exatamente os mesmos textos
-        for (const chave of ['min', 'mediana', 'max'] as const) expect(tokens, `${r.l} ${chave}`).toContain(rotuloDaRegua(m, chave));
-        if (!idBase) continue; // idade: só machos, conferida contra o relatório em outro teste
-        const sm = estatisticaDaAmostra(base2026, 'machos', idBase)!;
+        const m = regiao('Machos').getByRole('group', { name: nomeRegua });
+        expect(rotuloDaRegua(m, 'min'), `${r.l} machos`).toBe(`mín. ${formatarNumero(r.min, d)}`);
+        expect(rotuloDaRegua(m, 'mediana')).toBe(`mediana ${formatarNumero(r.med, d)}`);
+        expect(rotuloDaRegua(m, 'max')).toBe(`máx. ${formatarNumero(r.max, d)}`);
+        expect(rotuloDaRegua(m, 'media')).toBe(`média ${formatarNumero(r.mean, d)}`);
+        expect(mediaDoCabecalho(m)).toBe(formatarNumero(r.mean, d));
+        // o HTML mostra os mesmos números; onde ele imprimia uma casa a mais (GMD e GMC), só o zero final difere
+        for (const chave of ['min', 'mediana', 'max'] as const) {
+          const meu = rotuloDaRegua(m, chave) ?? '';
+          expect(tokens.some((t) => t === meu || t.replace(/(\d,\d)0$/, '$1') === meu), `${r.l} ${chave}: ${meu}`).toBe(true);
+        }
+        const sm = estatisticaDaAmostra(base2026, 'machos', id)!;
         expect([sm.min, sm.mediana, sm.media, sm.max]).toEqual([r.min, r.med, r.mean, r.max]);
         const f = regiao('Fêmeas').getByRole('group', { name: nomeRegua });
-        const sf = estatisticaDaAmostra(base2026, 'femeas', idBase)!;
-        const d = casasDaRegua(idBase);
+        const sf = estatisticaDaAmostra(base2026, 'femeas', id)!;
         expect(rotuloDaRegua(f, 'min')).toBe(`mín. ${formatarNumero(sf.min!, d)}`);
         expect(rotuloDaRegua(f, 'mediana')).toBe(`mediana ${formatarNumero(sf.mediana!, d)}`);
         expect(rotuloDaRegua(f, 'max')).toBe(`máx. ${formatarNumero(sf.max!, d)}`);
@@ -260,41 +262,29 @@ describe('Tabela 18 e Tabela 20: réguas de machos e fêmeas em blocos separados
     expect(frase.textContent).not.toMatch(/Melhor|Pior|Favorável|Desfavorável/);
   });
 
-  it('idade de entrada digitada: aparece só no bloco de machos (sem referência de fêmeas)', () => {
-    render(<>{figura('Tabela 18').grafico(ctxCom([], { 'extras.idade_entrada': '24', 'extras.idade_saida': '30' }))}</>);
-    const idade = regiao('Machos').getByRole('group', { name: 'Idade de entrada' });
-    expect(within(idade.parentElement as HTMLElement).getByText(/Você:/).closest('p')?.textContent).toContain('24,0 meses');
-    expect(regiao('Machos').getAllByText(/Você:/)).toHaveLength(2);
-    expect(regiao('Fêmeas').queryAllByText(/Você:/)).toHaveLength(0);
+  it('idade não existe na ferramenta: nem régua, nem frase, nem texto, mesmo que haja idade digitada em estado antigo', () => {
+    const idades = { 'extras.idade_entrada': '24', 'extras.idade_saida': '30' };
+    const { container } = render(
+      <>
+        {figura('Tabela 18').grafico(ctxCom(['GO'], idades))}
+        {figura('Tabela 20').grafico(ctxCom(['GO'], idades))}
+        <p>{textoCorrido(figura('Tabela 18').conclusao(ctxCom([])))}</p>
+        <p>{figura('Tabela 18').titulo}</p>
+      </>,
+    );
+    expect(container.textContent).not.toMatch(/\bidades?\b|\bmeses\b/i);
+    expect(container.querySelectorAll('.frase-voce')).toHaveLength(0);
   });
 
-  it('a nota da Tabela 18 diz de onde vêm os pesos e as idades', () => {
+  it('a nota de fonte da Tabela 18 cita só pesos (Tabelas 18 e 19 do relatório)', () => {
     render(<>{figura('Tabela 18').grafico(ctxCom([]))}</>);
-    expect(screen.getByText(/idade.*Tabela 18 do relatório/i)).toBeInTheDocument();
-  });
-
-  it('a idade de machos (figuras.json) é igual à Tabela 18 do relatório oficial', () => {
-    const md = readFileSync('docs/fonte/topico-3.6-benchmarking-confina-brasil-2026.md', 'utf8');
-    const trecho = md.slice(md.indexOf('**Tabela 18.'), md.indexOf('**Tabela 19.'));
-    const linha = (rotulo: string) =>
-      trecho
-        .split('\n')
-        .find((l) => l.startsWith(`| ${rotulo}`))!
-        .split('|')
-        .slice(2, 6)
-        .map((c) => Number(c.trim().replace(',', '.')));
-    const doHtml = (k: string) => {
-      const r = linhasDeRegua('Tabela 18').find((x) => x.k === k)!;
-      return [r.min, r.mean, r.med, r.max];
-    };
-    expect(doHtml('ie')).toEqual(linha('Idade de entrada (meses)'));
-    expect(doHtml('is')).toEqual(linha('Idade de saída (meses)'));
+    expect(regiao('Machos').getByText('Pesos: Tabela 18 do relatório.')).toBeInTheDocument();
+    expect(regiao('Fêmeas').getByText('Pesos: Tabela 19 do relatório.')).toBeInTheDocument();
   });
 
   it('nenhum texto de nenhuma régua traz estimativa de posição, "25%" nem "Confira"', () => {
     const cheio = {
       'machos.gmd': '1,7', 'machos.eb': '160', 'machos.rc': '56', 'machos.peso_entrada': '380', 'femeas.eb': '180', 'femeas.gmd': '1,2',
-      'extras.idade_entrada': '20', 'extras.idade_saida': '25',
     };
     const { container } = render(
       <>
@@ -347,8 +337,8 @@ describe('Tabela por estado: seletor de indicador e de grupo', () => {
     it(`${c.id}: texto e gráfico do indicador padrão (EB, machos) iguais aos do HTML`, () => {
       const { conclusao, grafico } = abrir(c.ufs, estadoDoCenario(c).valores);
       const alvo = c.cartoes['indices:Tabela por estado'];
-      expect(normalizar(conclusao().textContent ?? '')).toBe(normalizar(alvo.tk));
-      expect(textosDoElemento(grafico())).toBe(normalizar(alvo.grafico.join(' ')));
+      expect(normalizar(conclusao().textContent ?? '')).toBe(doHtml(alvo.tk));
+      expect(textosDoElemento(grafico())).toBe(doHtml(alvo.grafico.join(' ')));
     });
   }
 
@@ -358,8 +348,10 @@ describe('Tabela por estado: seletor de indicador e de grupo', () => {
       const rotulo = METRICAS_POR_ESTADO.find((m) => m.chave === c.m24)!.rotulo;
       await userEvent.setup().click(botao(rotulo));
       const alvo = c.cartoes['indices:Tabela por estado'];
-      expect(normalizar(conclusao().textContent ?? '')).toBe(normalizar(alvo.tk));
-      expect(textosDoElemento(grafico())).toBe(normalizar(alvo.grafico.join(' ')));
+      // GMD e GMC: o HTML imprimia 2 casas, o relatório (e a ferramenta) 1.
+      const esperado = ['gmd', 'gmc'].includes(c.m24) ? doHtmlComCasasDoRelatorio : doHtml;
+      expect(normalizar(conclusao().textContent ?? '')).toBe(esperado(alvo.tk));
+      expect(textosDoElemento(grafico())).toBe(esperado(alvo.grafico.join(' ')));
     });
   });
 
@@ -476,7 +468,7 @@ describe('Tabela por estado: seletor de indicador e de grupo', () => {
     await user.click(botao('Rendimento de carcaça'));
     expect(grafico().querySelectorAll('[data-destaque]')).toHaveLength(1);
     expect(normalizar(conclusao().textContent ?? '')).toBe(
-      'Escolha o indicador. A média geral de rendimento de carcaça é 52,8 % e, aqui, maior é melhor. ES: 51,1 % (pior que a média; amostra reduzida).',
+      'Escolha o indicador. A média geral de rendimento de carcaça é 52,8% e, aqui, maior é melhor. ES: 51,1% (pior que a média; amostra reduzida).',
     );
   });
 
@@ -543,7 +535,7 @@ describe('Tabela 38: mortalidade por estado', () => {
 
 describe('capítulo inteiro no Renderizador', () => {
   it('as 8 figuras desenham, com estados e números do produtor, sem o aviso de figura quebrada', () => {
-    const cheio = { 'machos.gmd': '1,7', 'femeas.eb': '180', 'extras.mortalidade': '0,6', 'extras.idade_entrada': '20', 'machos.eb': '150' };
+    const cheio = { 'machos.gmd': '1,7', 'femeas.eb': '180', 'extras.mortalidade': '0,6', 'machos.eb': '150' };
     const ctx = ctxCom(['GO', 'TO'], cheio);
     const { container } = render(
       <>
@@ -583,7 +575,7 @@ describe('na página inteira (App)', () => {
     await user.click(screen.getByRole('button', { name: 'Goiás (GO)' }));
     const cartao = secao.getByRole('article', { name: /Tabela por estado/ });
     await user.click(within(cartao).getByRole('button', { name: 'GMD' }));
-    expect(cartao.querySelector('[data-conclusao-estado]')?.textContent).toContain('GO: 1,60 kg/dia (igual que a média).');
+    expect(cartao.querySelector('[data-conclusao-estado]')?.textContent).toContain('GO: 1,6 kg/dia (igual à média).');
     expect(cartao.querySelectorAll('[data-destaque]').length).toBeGreaterThan(0);
     expect(cartao.querySelector('[data-voce]')).not.toBeNull();
     window.sessionStorage.clear();

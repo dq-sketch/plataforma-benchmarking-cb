@@ -6,6 +6,8 @@ import type { DadosBrutos } from '../src/data/relatorio/tipos';
 import { figurasDoCapitulo } from '../src/components/figuras/registro';
 import { CHAVE_DO_HTML, criarContexto, type ContextoFigura } from '../src/lib/selecao';
 import { ESTADO_INICIAL, type EstadoPagina } from '../src/state/pagina';
+import { corrigirTexto } from '../src/data/relatorio/correcoes-texto';
+import { DADOS } from '../src/data/relatorio/dados';
 import gabarito from './fixtures/html-textos.json';
 
 const dados = figurasJson as unknown as DadosBrutos;
@@ -25,7 +27,7 @@ const normalizar = (t: string) => t.replace(/\s+/g, ' ').trim();
 /** Estado da página equivalente ao estado do HTML do gabarito (os números do produtor entram como digitados). */
 export function estadoDoCenario(c: Cenario): EstadoPagina {
   const valores: Record<string, string> = {};
-  for (const [k, texto] of Object.entries(c.me === 'preenchido' ? mePreenchido : {})) if (texto !== '') valores[CHAVE_DO_HTML[k]] = texto;
+  for (const [k, texto] of Object.entries(c.me === 'preenchido' ? mePreenchido : {})) if (texto !== '') if (Object.hasOwn(CHAVE_DO_HTML, k)) valores[CHAVE_DO_HTML[k]] = texto;
   return { ...ESTADO_INICIAL, ufs: c.ufs, valores };
 }
 
@@ -53,7 +55,7 @@ describe('paridade com o HTML do cliente: capítulo manejo', () => {
   it('registra as 4 figuras do capítulo, na ordem do HTML, com título e nota do figuras.json', () => {
     expect(manejo.map((f) => f.fig)).toEqual(FIGURAS);
     for (const f of manejo) {
-      const bruta = dados.figuras.find((b) => b.capitulo === 'manejo' && b.fig === f.fig);
+      const bruta = DADOS.figuras.find((b) => b.capitulo === 'manejo' && b.fig === f.fig);
       expect(f.capitulo).toBe('manejo');
       expect(f.titulo).toBe(bruta?.titulo);
       expect(f.nota).toBe(bruta?.nota ?? undefined);
@@ -81,12 +83,12 @@ describe('paridade com o HTML do cliente: capítulo manejo', () => {
 
         it(`${fig}: conclusão igual ao texto do HTML`, () => {
           const f = manejo.find((x) => x.fig === fig);
-          expect(textoCorrido(f?.conclusao(ctx))).toBe(normalizar(alvo.tk));
+          expect(textoCorrido(f?.conclusao(ctx))).toBe(corrigirTexto(normalizar(alvo.tk)));
         });
 
         it(`${fig}: rótulos e valores do gráfico iguais aos do HTML`, () => {
           const f = manejo.find((x) => x.fig === fig);
-          expect(textosDoGrafico(f?.grafico(ctx))).toBe(normalizar(alvo.grafico.join(' ')));
+          expect(textosDoGrafico(f?.grafico(ctx))).toBe(corrigirTexto(normalizar(alvo.grafico.join(' '))));
         });
       }
     });
@@ -100,11 +102,11 @@ describe('paridade com o HTML do cliente: capítulo manejo', () => {
   });
 
   it('Figura 34: os três ramos de comparação com a média (acima, em linha, abaixo), com asterisco na tabela', () => {
-    // O gabarito não tem estado exatamente na média (PR*, 2,1); a frase do HTML é "em linha com da média".
+    // O gabarito não tem estado exatamente na média (PR*, 2,1); o HTML diz "em linha com da média" (corrigido na lista).
     const f = manejo.find((x) => x.fig === 'Figura 34');
     const ctx = criarContexto({ ...ESTADO_INICIAL, ufs: ['PR', 'MT', 'RJ'] }, dados.D);
     expect(textoCorrido(f?.conclusao(ctx))).toBe(
-      'A média nacional é de 2,1 giros por ano. PR roda 2,1 giros, em linha com da média. MT roda 2,2 giros, acima da média. RJ roda 0,9 giros, abaixo da média: 57% menos uso anual da mesma estrutura.',
+      'A média nacional é de 2,1 giros por ano. PR roda 2,1 giros, em linha com a média. MT roda 2,2 giros, acima da média. RJ roda 0,9 giros, abaixo da média: 57% menos uso anual da mesma estrutura.',
     );
   });
 

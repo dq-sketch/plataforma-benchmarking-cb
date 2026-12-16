@@ -76,11 +76,11 @@ describe('App (página única)', () => {
     const antes = secao('manejo').textContent;
     await user.click(screen.getByRole('button', { name: 'Goiás (GO)' }));
     await user.click(screen.getByRole('button', { name: 'Tocantins (TO)' }));
-    expect(screen.getByRole('button', { name: 'Estados: GO, TO' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '2 estados selecionados: Goiás, Tocantins' })).toBeInTheDocument();
     expect(secao('manejo').textContent).not.toBe(antes);
     expect(guardado().ufs).toEqual(['GO', 'TO']);
     await user.click(screen.getByRole('button', { name: 'Goiás (GO)' }));
-    expect(screen.getByRole('button', { name: 'Estados: TO' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1 estado selecionado: Tocantins' })).toBeInTheDocument();
   });
 
   it('digitar um número grava no sessionStorage e faz o "Você" aparecer na figura que o usa', async () => {
@@ -102,7 +102,7 @@ describe('App (página única)', () => {
   it('restaura o estado salvo: estados, números e depreciação', () => {
     guardar({ ufs: ['GO', 'TO'], depreciacao: 'sim', valores: { 'femeas.gmd': '1,4', 'custos.diaria': '14,44' } });
     render(<App />);
-    expect(screen.getByRole('button', { name: 'Estados: GO, TO' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '2 estados selecionados: Goiás, Tocantins' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Goiás (GO)' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*fêmeas/)).toHaveValue('1,4');
     expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/)).toHaveValue('');

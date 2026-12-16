@@ -238,6 +238,23 @@ describe('persistência', () => {
     expect(({} as Record<string, unknown>)['1']).toBeUndefined();
   });
 
+  it('estado guardado antes da revisão 2 (com idades) abre sem as idades e mantém o resto', () => {
+    const antigo = JSON.stringify({
+      ufs: ['TO', 'GO'],
+      depreciacao: 'nao',
+      valores: { 'machos.gmd': '1,8', 'extras.idade_entrada': '20', 'extras.idade_saida': '25', 'extras.capacidade': '8000' },
+    });
+    const e = carregarEstado(armazenamento(antigo));
+    expect(e.valores).toEqual({ 'machos.gmd': '1,8', 'extras.capacidade': '8000' });
+    expect(e.ufs).toEqual(['GO', 'TO']);
+    expect(e.depreciacao).toBe('nao');
+    expect(valorNumerico(e, 'extras.idade_entrada')).toBeNull();
+    // e ao gravar de novo as idades não voltam
+    const s = armazenamento();
+    salvarEstado(s, e);
+    expect(carregarEstado(s)).toEqual(e);
+  });
+
   it('ordena e deduplica ufs; depreciação inválida vira null', () => {
     const e = carregarEstado(
       armazenamento('{"ufs":["TO","GO","GO",3,null],"depreciacao":"talvez","valores":{}}'),

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { UFS } from '../data/indicadores';
 import type { CapituloInfo } from '../lib/capitulos';
 
 type Props = {
@@ -12,7 +13,8 @@ type Props = {
 
 /**
  * Barra fixa no topo: um botão-âncora por capítulo (a lista rola na horizontal dentro da barra, a página não) e,
- * no fim, o botão que leva de volta ao painel: "Meus dados" ou "Estados: GO, TO".
+ * no fim, o botão que leva de volta ao painel: "Meus dados" ou "2 estados" (curto, para caber no celular; a lista
+ * completa fica no nome acessível e no `title`).
  */
 export default function BarraTopo({ capitulos, ativo, ufs, aoIrParaMeusDados }: Props) {
   const lista = useRef<HTMLUListElement>(null);
@@ -25,7 +27,11 @@ export default function BarraTopo({ capitulos, ativo, ufs, aoIrParaMeusDados }: 
     nav.scrollTo({ left: atual.offsetLeft - nav.clientWidth / 2 + atual.clientWidth / 2 });
   }, [ativo]);
 
-  const rotuloEstados = ufs.length > 0 ? `Estados: ${ufs.join(', ')}` : 'Meus dados';
+  const rotuloEstados = ufs.length > 0 ? `${ufs.length} ${ufs.length === 1 ? 'estado' : 'estados'}` : 'Meus dados';
+  // O nome falado começa pelo texto visível e traz a lista toda: "2 estados selecionados: Goiás, Tocantins".
+  const nomes = ufs.map((u) => UFS.find((x) => x.sigla === u)?.nome ?? u).join(', ');
+  const descricao =
+    ufs.length > 0 ? `${rotuloEstados} ${ufs.length === 1 ? 'selecionado' : 'selecionados'}: ${nomes}` : 'Meus dados';
 
   return (
     <div className="barra-topo sticky top-0 z-20 border-b border-linha bg-fundo-3">
@@ -48,7 +54,8 @@ export default function BarraTopo({ capitulos, ativo, ufs, aoIrParaMeusDados }: 
         <button
           type="button"
           onClick={aoIrParaMeusDados}
-          title={rotuloEstados}
+          title={descricao}
+          aria-label={descricao}
           className={`inline-flex min-h-12 max-w-2/5 flex-none cursor-pointer items-center rounded-chip border-2 px-3 text-base font-bold ${ufs.length > 0 ? 'border-destaque-estado bg-destaque-estado text-rotulo-claro' : 'border-dourado text-texto'}`}
         >
           <span className="truncate">{rotuloEstados}</span>

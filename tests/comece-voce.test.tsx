@@ -241,15 +241,15 @@ describe('ComeceVoce', () => {
     ]);
   });
 
-  it('os 31 campos aparecem de uma vez, em Machos, Fêmeas, Custos e Operação, na ordem do DOM', () => {
+  it('os 29 campos aparecem de uma vez, em Machos, Fêmeas, Custos e Operação, na ordem do DOM', () => {
     render(<Painel />);
     const campos = screen.getAllByRole('textbox');
     expect(campos).toHaveLength(CAMPOS.length);
-    expect(CAMPOS).toHaveLength(31);
+    expect(CAMPOS).toHaveLength(29);
     const grupos = ['Machos', 'Fêmeas', 'Custos da operação', 'Operação e outros'].map((nome) =>
       screen.getByRole('region', { name: nome }),
     );
-    expect(grupos.map((g) => within(g).getAllByRole('textbox').length)).toEqual([9, 9, 4, 9]);
+    expect(grupos.map((g) => within(g).getAllByRole('textbox').length)).toEqual([9, 9, 4, 7]);
     // ordem no documento
     for (let i = 0; i < grupos.length - 1; i++) {
       expect(grupos[i].compareDocumentPosition(grupos[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -262,7 +262,7 @@ describe('ComeceVoce', () => {
   it('cada campo tem nome acessível único (machos e fêmeas não se confundem)', () => {
     render(<Painel />);
     const nomes = screen.getAllByRole('textbox').map((c) => c.getAttribute('id'));
-    expect(new Set(nomes).size).toBe(31);
+    expect(new Set(nomes).size).toBe(29);
     const gmdM = screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/);
     const gmdF = screen.getByLabelText(/Ganho médio diário \(GMD\).*fêmeas/);
     expect(gmdM).not.toBe(gmdF);

@@ -16,6 +16,8 @@ export interface ItemBarra {
   voce?: boolean;
   /** Destaque forçado, além do destaque por estado. */
   destaque?: boolean;
+  /** Texto do valor no lugar do padrão (por exemplo, o número que o produtor digitou, com as casas dele). */
+  valorTexto?: string;
 }
 
 export interface ItemGrupo {
@@ -70,6 +72,7 @@ export function ufsSemDado(itens: readonly { uf?: string }[], ufsDestaque: reado
 export interface LinhaBarra {
   rotulo: string;
   valor: number;
+  valorTexto?: string;
   serie: number;
   voce: boolean;
   destaque: boolean;
@@ -98,6 +101,7 @@ export function prepararBarras(
   const linhas: LinhaBarra[] = itens.map((i) => ({
     rotulo: i.rotulo,
     valor: i.valor,
+    valorTexto: i.valorTexto,
     serie: i.serie ?? 0,
     voce: !!i.voce,
     destaque: !i.voce && (!!i.destaque || ehDestaque(i.uf, ufs)),

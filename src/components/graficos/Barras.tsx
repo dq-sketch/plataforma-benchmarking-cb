@@ -65,7 +65,8 @@ export function Barras({
       <div className="flex flex-col gap-1.5" style={{ '--lw': larguraRotulo } as CSSProperties}>
         {linhas.map((l, i) => {
           const fundo = l.voce ? 'bg-voce' : l.destaque ? 'bg-destaque-estado' : fundoDaSerie(l.serie);
-          const nomeAcessivel = `${rotuloAcessivel(l.rotulo)}: ${texto(l.valor)}${l.destaque ? ', selecionado' : ''}`;
+          const valorImpresso = l.valorTexto ?? texto(l.valor);
+          const nomeAcessivel = `${rotuloAcessivel(l.rotulo)}: ${valorImpresso}${l.destaque ? ', selecionado' : ''}`;
           return (
             <div
               key={`${i}-${l.rotulo}`}
@@ -97,7 +98,7 @@ export function Barras({
                   className={`barra-preenchimento block h-full min-w-0.5 flex-none rounded-r-sm ${fundo}`}
                 />
                 <b aria-hidden="true" className="ml-1.5 text-base font-semibold whitespace-nowrap tabular-nums">
-                  {texto(l.valor)}
+                  {valorImpresso}
                 </b>
                 {media && (
                   <s

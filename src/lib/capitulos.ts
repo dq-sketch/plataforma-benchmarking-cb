@@ -1,5 +1,4 @@
-import figurasJson from '../data/relatorio/figuras.json';
-import type { DadosBrutos } from '../data/relatorio/tipos';
+import { DADOS } from '../data/relatorio/dados';
 
 export interface CapituloInfo {
   id: string;
@@ -8,7 +7,7 @@ export interface CapituloInfo {
 }
 
 /** Os 11 capítulos, na ordem do HTML do cliente. Títulos e aberturas vêm do `figuras.json` (nada digitado à mão). */
-export const CAPITULOS: CapituloInfo[] = (figurasJson as unknown as DadosBrutos).capitulos.map((c) => ({
+export const CAPITULOS: CapituloInfo[] = DADOS.capitulos.map((c) => ({
   id: c.id,
   titulo: c.titulo,
   abertura: c.abertura,

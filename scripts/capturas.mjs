@@ -17,7 +17,7 @@ const PASTA = resolve('capturas');
 const CHAVE = 'confina-benchmarking-2026-pagina';
 const ALVO_MINIMO = 44;
 
-// Todos os 31 campos digitados (como o produtor digitaria), dois estados escolhidos e depreciação respondida.
+// Todos os 29 campos digitados (como o produtor digitaria), dois estados escolhidos e depreciação respondida.
 const VALORES = {
   'machos.peso_entrada': '380', 'machos.peso_saida': '545,5', 'machos.dias_cocho': '95', 'machos.cms': '10,2',
   'machos.gmd': '1,75', 'machos.gmc': '0,95', 'machos.rc': '54,5', 'machos.ca': '6,3', 'machos.eb': '172',
@@ -25,7 +25,7 @@ const VALORES = {
   'femeas.gmd': '1,3', 'femeas.gmc': '0,7', 'femeas.rc': '53', 'femeas.ca': '6,9', 'femeas.eb': '165',
   'custos.custo_nutricional': '1.250', 'custos.custo_operacional': '14,44', 'custos.diaria': '14,44', 'custos.custo_arroba': '250',
   'extras.capacidade': '8000', 'extras.giros': '2,6', 'extras.raio': '350', 'extras.colaboradores': '12', 'extras.tratos': '3',
-  'extras.idade_entrada': '24', 'extras.idade_saida': '30', 'extras.volumoso': '18', 'extras.mortalidade': '0,6',
+  'extras.volumoso': '18', 'extras.mortalidade': '0,6',
 };
 // Cena dos capítulos de índices técnicos e custos: machos e fêmeas com números dentro, acima e abaixo da amostra
 // (peso de saída de machos 700 kg > máx. 690; dias de cocho de machos 50 < mín. 60), GO e TO escolhidos, depreciação respondida.
@@ -35,7 +35,7 @@ const VALORES_INDICES = {
   'femeas.peso_entrada': '330', 'femeas.peso_saida': '460', 'femeas.dias_cocho': '100', 'femeas.cms': '8,9',
   'femeas.gmd': '1,3', 'femeas.gmc': '0,7', 'femeas.rc': '53', 'femeas.ca': '6,9', 'femeas.eb': '180',
   'custos.custo_nutricional': '12,2', 'custos.custo_operacional': '2,6', 'custos.diaria': '14,8', 'custos.custo_arroba': '250',
-  'extras.capacidade': '8000', 'extras.idade_entrada': '22', 'extras.idade_saida': '26', 'extras.mortalidade': '0,6',
+  'extras.capacidade': '8000', 'extras.mortalidade': '0,6',
 };
 // Cada cena grava um arquivo por largura. `armazenado` pré-enche o sessionStorage; `ir` (id de capítulo) clica no botão da
 // barra e confere que o título do capítulo não fica atrás dela; `vista` grava também só o que cabe na tela naquele ponto.
@@ -144,6 +144,19 @@ try {
         }
         return lista;
       }, ALVO_MINIMO);
+      if (cena.armazenado?.ufs?.length) {
+        // O botão de estados da barra mostra "N estados" por inteiro (nunca cortado), em qualquer largura.
+        const botao = await pagina.evaluate(() => {
+          const b = document.querySelector('.barra-topo button');
+          const texto = b.querySelector('span');
+          return { texto: texto.textContent, cortado: texto.scrollWidth > texto.clientWidth, nome: b.getAttribute('aria-label') };
+        });
+        const esperado = `${cena.armazenado.ufs.length} ${cena.armazenado.ufs.length === 1 ? 'estado' : 'estados'}`;
+        if (botao.texto !== esperado || botao.cortado || !botao.nome.includes(esperado)) {
+          estourou = true;
+          console.error(`ERRO: botão de estados da barra errado em ${cena.nome} ${largura}px: ${JSON.stringify(botao)}`);
+        }
+      }
       const arquivo = resolve(PASTA, `${cena.nome}-${largura}.png`);
       await pagina.screenshot({ path: arquivo, fullPage: true });
       console.log(`${cena.nome} ${largura}px: ${arquivo}`);

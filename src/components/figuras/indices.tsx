@@ -17,10 +17,9 @@ const pc = (v: number, casas: number) => `${formatarNumero(v, casas)}%`;
 const TABELA_18 = definirFigura({
   capitulo: 'indices',
   fig: 'Tabela 18',
-  nota: 'Machos e fêmeas confinados, cada grupo comparado só com o seu.',
   conclusao: () => (
     <>
-      O macho típico entra com <strong>380 kg</strong> e 20 meses e sai com <strong>551 kg</strong> e 25 meses. Atenção ao{' '}
+      O macho típico entra com <strong>380 kg</strong> e sai com <strong>551 kg</strong>. Atenção ao{' '}
       <Destaque>peso máximo de entrada: 455,2 kg</Destaque>. É o <strong>teto</strong> da amostra, não a referência: nenhum
       confinamento declarou entrada média acima disso, e a maioria trabalha perto dos 380 kg.
     </>
@@ -29,15 +28,15 @@ const TABELA_18 = definirFigura({
     <div className="flex flex-col gap-6">
       <BlocoReguas
         titulo="Machos"
-        itens={itensDaTabela(bruta, 'machos', ['pe', 'ps', 'ie', 'is'])}
+        itens={itensDaTabela(bruta, 'machos', ['pe', 'ps'])}
         ctx={ctx}
-        rodape="Pesos e idades: Tabela 18 do relatório."
+        rodape="Pesos: Tabela 18 do relatório."
       />
       <BlocoReguas
         titulo="Fêmeas"
         itens={itensDaTabela(bruta, 'femeas', ['pe', 'ps'])}
         ctx={ctx}
-        rodape="Pesos: Tabela 19 do relatório. A idade de fêmeas não tem régua nesta página."
+        rodape="Pesos: Tabela 19 do relatório."
       />
     </div>
   ),
@@ -50,7 +49,6 @@ const PREENCHIDOS = ['gmd', 'gmc', 'eb', 'ca', 'rc'];
 const TABELA_20 = definirFigura({
   capitulo: 'indices',
   fig: 'Tabela 20',
-  nota: 'Machos e fêmeas confinados, cada grupo comparado só com o seu.',
   conclusao: (ctx) => {
     const preencheu = PREENCHIDOS.some((id) => ctx.valor(`machos.${id}`) !== null || ctx.valor(`femeas.${id}`) !== null);
     return (
@@ -125,8 +123,8 @@ const TABELA_38 = definirFigura({
         A mortalidade média é de <strong>0,43%</strong> ao ano (mediana 0,32%). O pior caso da amostra chegou a 1,30%.
         {porEstado(mort, ctx.ufs, (uf, r) => (
           <Fragment>
-            No <Destaque>{uf}</Destaque>, média de {pc(r[2], 2)}
-            {r[2] < 0.43 ? ', abaixo' : r[2] > 0.43 ? ', acima' : ', igual'} da média geral.
+            Em <Destaque>{uf}</Destaque>, média de {pc(r[2], 2)}
+            {r[2] < 0.43 ? ', abaixo da' : r[2] > 0.43 ? ', acima da' : ', igual à'} média geral.
           </Fragment>
         ))}
         {sua !== null && ` A sua é de ${pc(sua, 2)}.`}

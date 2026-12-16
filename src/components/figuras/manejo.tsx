@@ -59,7 +59,7 @@ const FIGURA_34 = definirFigura({
         {porEstado(D.giros as LinhaGiros[], ufs, (uf, r) => (
           <>
             <Destaque>{uf}</Destaque> roda {formatarNumero(r[1], 1)} giros,{' '}
-            {r[1] > media ? 'acima' : r[1] < media ? 'abaixo' : 'em linha com'} da média
+            {r[1] > media ? 'acima da média' : r[1] < media ? 'abaixo da média' : 'em linha com a média'}
             {r[1] < media ? `: ${formatarNumero((1 - r[1] / media) * 100, 0)}% menos uso anual da mesma estrutura` : ''}.
           </>
         ))}

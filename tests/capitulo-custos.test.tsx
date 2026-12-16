@@ -7,7 +7,7 @@ import type { IndicadorId } from '../src/data/tipos';
 import { formatarNumero } from '../src/lib/formato';
 import { criarContexto } from '../src/lib/selecao';
 import { ESTADO_INICIAL } from '../src/state/pagina';
-import { COMPLETOS, ctxCom, dados, estadoDoCenario, normalizar, textoCorrido, textosDoElemento } from './ajuda-figuras';
+import { COMPLETOS, ctxCom, dados, dadosCorrigidos, doHtml, estadoDoCenario, normalizar, textoCorrido, textosDoElemento } from './ajuda-figuras';
 
 const custos = figurasDoCapitulo('custos');
 const figura = (nome: string) => {
@@ -15,7 +15,7 @@ const figura = (nome: string) => {
   if (!f) throw new Error(`figura ausente: ${nome}`);
   return f;
 };
-const bruta = (nome: string) => dados.figuras.find((x) => x.capitulo === 'custos' && x.fig === nome)!;
+const bruta = (nome: string) => dadosCorrigidos.figuras.find((x) => x.capitulo === 'custos' && x.fig === nome)!;
 
 const PROIBIDO = /confira|erro de digita|~\s?\d|\b25%|melhor que \d+%|pior que \d+%|estimad|regra de bolso/i;
 const ORDEM = ['Tabela 29', 'Figura 60', 'Figura 65'];
@@ -45,7 +45,7 @@ describe('paridade com o HTML (4 seleções x números do produtor vazios e pree
 
       for (const nome of ORDEM) {
         it(`${nome}: conclusão igual ao texto do HTML`, () => {
-          expect(textoCorrido(figura(nome).conclusao(ctx))).toBe(normalizar(c.cartoes[`custos:${nome}`].tk));
+          expect(textoCorrido(figura(nome).conclusao(ctx))).toBe(doHtml(c.cartoes[`custos:${nome}`].tk));
         });
       }
 
@@ -55,7 +55,7 @@ describe('paridade com o HTML (4 seleções x números do produtor vazios e pree
           // A legenda "Média geral desta tabela" é acréscimo desta página (o HTML não a tem): fica fora da comparação.
           const copia = container.cloneNode(true) as HTMLElement;
           copia.querySelectorAll('[data-media-tabela]').forEach((e) => e.remove());
-          expect(textosDoElemento(copia)).toBe(normalizar(c.cartoes[`custos:${nome}`].grafico.join(' ')));
+          expect(textosDoElemento(copia)).toBe(doHtml(c.cartoes[`custos:${nome}`].grafico.join(' ')));
         });
       }
     });
@@ -230,7 +230,7 @@ describe('Figura 60: diária por estado', () => {
   it('estado selecionado fica em destaque; o da conclusão vem da base (GO: R$ 15,04, 5ª mais cara de 14)', () => {
     const { container } = abrir(['GO']);
     expect(container.querySelectorAll('[data-destaque]').length).toBeGreaterThan(0);
-    expect(textoCorrido(figura('Figura 60').conclusao(ctxCom(['GO'])))).toContain('No GO a diária é R$ 15,04, R$ 0,37 acima da média (5ª mais cara de 14).');
+    expect(textoCorrido(figura('Figura 60').conclusao(ctxCom(['GO'])))).toContain('Em GO a diária é R$ 15,04, R$ 0,37 acima da média (5ª mais cara de 14).');
   });
 
   it('estado fora da tabela de custos (PI) diz que não aparece neste recorte', () => {

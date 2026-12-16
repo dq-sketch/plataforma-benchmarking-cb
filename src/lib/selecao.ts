@@ -26,7 +26,7 @@ export interface FiguraDef {
 
 /**
  * Chaves de `FIELDS` do HTML do cliente (as de `meKey`/`meKeys` em `figuras.json`) para as chaves dos campos da
- * página. O HTML só tem machos nos campos de desempenho, então todas apontam para machos, custos ou extras.
+ * página. O HTML só tem machos nos campos de desempenho, então todas apontam para machos, custos ou extras. As idades do HTML (`ie`, `is`) saíram da ferramenta: não têm chave.
  */
 export const CHAVE_DO_HTML: Readonly<Record<string, string>> = {
   cap: 'extras.capacidade',
@@ -34,8 +34,6 @@ export const CHAVE_DO_HTML: Readonly<Record<string, string>> = {
   raio: 'extras.raio',
   colab: 'extras.colaboradores',
   tratos: 'extras.tratos',
-  ie: 'extras.idade_entrada',
-  is: 'extras.idade_saida',
   pe: 'machos.peso_entrada',
   ps: 'machos.peso_saida',
   dias: 'machos.dias_cocho',

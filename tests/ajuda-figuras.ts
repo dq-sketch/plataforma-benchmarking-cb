@@ -3,6 +3,8 @@ import { createElement, type ReactNode } from 'react';
 import figurasJson from '../src/data/relatorio/figuras.json';
 import type { ChamadaMotor, DadosBrutos } from '../src/data/relatorio/tipos';
 import { desenharChamadas } from '../src/components/figuras/desenhar';
+import { corrigirTexto } from '../src/data/relatorio/correcoes-texto';
+import { DADOS } from '../src/data/relatorio/dados';
 import { CHAVE_DO_HTML, criarContexto, type ContextoFigura } from '../src/lib/selecao';
 import { ESTADO_INICIAL, type EstadoPagina } from '../src/state/pagina';
 import gabarito from './fixtures/html-textos.json';
@@ -19,7 +21,7 @@ const mePreenchido = (gabarito as unknown as { mePreenchido: Record<string, stri
 /** Contexto da página: estados selecionados e, em `preenchido`, os números do produtor do gabarito (como digitados). */
 export function contexto(ufs: string[], me: 'vazio' | 'preenchido'): ContextoFigura {
   const valores: Record<string, string> = {};
-  if (me === 'preenchido') for (const [k, texto] of Object.entries(mePreenchido)) valores[CHAVE_DO_HTML[k]] = texto;
+  if (me === 'preenchido') for (const [k, texto] of Object.entries(mePreenchido)) if (Object.hasOwn(CHAVE_DO_HTML, k)) valores[CHAVE_DO_HTML[k]] = texto;
   return criarContexto({ ...ESTADO_INICIAL, ufs, valores }, dados.D);
 }
 
@@ -63,7 +65,7 @@ export const PARCIAIS = CENARIOS.filter((c) => !c.completo);
 /** Estado da página equivalente ao estado do HTML do gabarito: os números do produtor entram como digitados. */
 export function estadoDoCenario(c: Cenario): EstadoPagina {
   const valores: Record<string, string> = {};
-  for (const [k, texto] of Object.entries(c.me === 'preenchido' ? mePreenchido : {})) if (texto !== '') valores[CHAVE_DO_HTML[k]] = texto;
+  for (const [k, texto] of Object.entries(c.me === 'preenchido' ? mePreenchido : {})) if (texto !== '') if (Object.hasOwn(CHAVE_DO_HTML, k)) valores[CHAVE_DO_HTML[k]] = texto;
   return { ...ESTADO_INICIAL, ufs: c.ufs, valores };
 }
 
@@ -84,3 +86,15 @@ export function textosDoElemento(el: Element): string {
 }
 
 export const textoCorrido = (no: ReactNode): string => normalizar(render(createElement('div', null, no)).container.textContent ?? '');
+
+/** Dados do HTML com a lista de correções de texto aplicada (o que o aplicativo usa): títulos, notas e aberturas. */
+export const dadosCorrigidos = DADOS;
+
+/** Texto do gabarito do HTML como deve sair do aplicativo: espaços normalizados e lista de correções aplicada. */
+export const doHtml = (texto: string): string => corrigirTexto(normalizar(texto));
+
+/**
+ * Para GMD e GMC: o HTML imprimia 2 casas ("1,60"); o relatório e a ferramenta usam 1 ("1,6", revisão 2, item 3). Tira o
+ * zero a mais depois da correção de texto. Vale só para os gabaritos dessas duas métricas.
+ */
+export const doHtmlComCasasDoRelatorio = (texto: string): string => doHtml(texto).replace(/(\d,\d)0(?!\d)/g, '$1');

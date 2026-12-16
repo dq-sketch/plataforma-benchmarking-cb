@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import figurasJson from '../../data/relatorio/figuras.json';
-import type { DadosBrutos, FiguraBruta } from '../../data/relatorio/tipos';
+import { DADOS } from '../../data/relatorio/dados';
+import type { FiguraBruta } from '../../data/relatorio/tipos';
 import type { ContextoFigura, FiguraDef } from '../../lib/selecao';
 import { desenharChamadas, notaExplicaAsterisco } from './desenhar';
 
-/** Dados do HTML do cliente (`npm run extrair-html`). Não conferidos contra o relatório: só o tópico 3.6 foi. */
-export const DADOS = figurasJson as unknown as DadosBrutos;
+// Dados do HTML do cliente, já com a lista de correções de texto (`correcoes-texto.ts`).
+export { DADOS };
 
 export function figuraBruta(capitulo: string, fig: string): FiguraBruta {
   const f = DADOS.figuras.find((x) => x.capitulo === capitulo && x.fig === fig);
@@ -17,21 +17,19 @@ interface Definicao {
   capitulo: string;
   fig: string;
   conclusao: FiguraDef['conclusao'];
-  /** Nota própria, no lugar da do `figuras.json` (quando a figura mostra mais do que o HTML, ou deixa de reproduzir um trecho dele). */
-  nota?: string;
   /** Gráfico próprio; sem isto, as chamadas do `figuras.json` são desenhadas pelo mapeador genérico. */
   grafico?: (ctx: ContextoFigura, bruta: FiguraBruta) => ReactNode;
 }
 
 /** Monta a figura com título, nota e dados do `figuras.json` (nada digitado à mão), mais o texto de conclusão. */
-export function definirFigura({ capitulo, fig, conclusao, nota, grafico }: Definicao): FiguraDef {
+export function definirFigura({ capitulo, fig, conclusao, grafico }: Definicao): FiguraDef {
   const bruta = figuraBruta(capitulo, fig);
   const semNota = notaExplicaAsterisco(bruta.nota);
   return {
     capitulo,
     fig,
     titulo: bruta.titulo,
-    nota: nota ?? bruta.nota ?? undefined,
+    nota: bruta.nota ?? undefined,
     conclusao,
     grafico: (ctx) => (grafico ? grafico(ctx, bruta) : desenharChamadas(bruta.chamadas, ctx, { semNota })),
   };

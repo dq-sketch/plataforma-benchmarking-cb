@@ -15,12 +15,10 @@ export type Referencia = Pick<Indicador, 'unidade' | 'casas' | 'direcao'>;
 export interface ItemDaRegua {
   id: string;
   nome: string;
-  unidade: string;
-  /** Casas dos rótulos da régua: as do HTML do cliente (GMD e GMC com 2). A tolerância da frase usa as do indicador. */
-  casas: number;
   estatistica: Estatistica;
+  /** Unidade, casas (rótulos da régua, frase e tolerância: as do relatório) e sentido do indicador. */
   referencia: Referencia;
-  /** Chave do campo do produtor ("machos.gmd", "custos.diaria", "extras.idade_entrada"). */
+  /** Chave do campo do produtor ("machos.gmd", "custos.diaria"). */
   campo: string;
   /** Texto a mais sob a frase de posição (por exemplo, a nota da depreciação no custo operacional). */
   extra?: (ctx: ContextoFigura) => ReactNode;
@@ -54,43 +52,21 @@ const ID_DA_CHAVE: Readonly<Record<string, IndicadorId>> = {
   arroba: 'custo_arroba',
 };
 
-// Idade de machos: sem contrapartida em `base2026`; os números vêm do `figuras.json` (iguais à Tabela 18 do relatório,
-// conferido em tests/capitulo-indices.test.tsx). Não há idade de fêmeas nesta página.
-const IDADE: Readonly<Record<string, { id: string; campo: string }>> = {
-  ie: { id: 'idade_entrada', campo: 'extras.idade_entrada' },
-  is: { id: 'idade_saida', campo: 'extras.idade_saida' },
-};
-const REFERENCIA_DE_IDADE: Referencia = { unidade: 'meses', casas: 1, direcao: 'neutro' };
-
 /**
  * Réguas de uma tabela do HTML (`ranges` do `figuras.json`) para um grupo. Os números da amostra vêm de `base2026`
- * (nunca do HTML), exceto idade, que só existe no HTML e no relatório. Nome, unidade e casas de exibição são os do HTML.
+ * (nunca do HTML). O nome é o do HTML; unidade e casas são as do indicador (as mesmas do relatório e da frase de posição).
  */
 export function itensDaTabela(figura: FiguraBruta, grupo: Grupo, chaves: readonly string[]): ItemDaRegua[] {
   const linhas = figura.chamadas.flatMap((c) => (c.motor === 'ranges' ? (c.args[0] as LinhaBruta[]) : []));
   return chaves.map((k) => {
     const r = linhas.find((x) => x.k === k);
     if (!r) throw new Error(`Régua "${k}" não existe em ${figura.capitulo}:${figura.fig}`);
-    const nome = textoDoRotulo(r.l, ' ');
     const id = Object.hasOwn(ID_DA_CHAVE, k) ? ID_DA_CHAVE[k] : undefined;
-    if (id) {
-      const estatistica = estatisticaDaAmostra(base2026, grupo, id);
-      if (!estatistica) throw new Error(`Sem amostra de ${id} para ${grupo}`);
-      // A unidade é a do indicador (a mesma que a frase de posição usa); o HTML abrevia "kg MS/cab./dia" como "kg/cab./dia".
-      const referencia = indicadorPorId(id);
-      return { id, nome, unidade: referencia.unidade, casas: r.d, estatistica, referencia, campo: `${grupo}.${id}` };
-    }
-    const idade = Object.hasOwn(IDADE, k) ? IDADE[k] : undefined;
-    if (!idade || grupo !== 'machos') throw new Error(`Régua "${k}" sem fonte para ${grupo}`);
-    return {
-      id: idade.id,
-      nome,
-      unidade: r.u,
-      casas: r.d,
-      estatistica: { min: r.min, media: r.mean, mediana: r.med, max: r.max, q1: null, q3: null, n: null },
-      referencia: REFERENCIA_DE_IDADE,
-      campo: idade.campo,
-    };
+    if (!id) throw new Error(`Régua "${k}" não tem indicador na base`);
+    const estatistica = estatisticaDaAmostra(base2026, grupo, id);
+    if (!estatistica) throw new Error(`Sem amostra de ${id} para ${grupo}`);
+    const referencia = indicadorPorId(id);
+    return { id, nome: textoDoRotulo(r.l, ' '), estatistica, referencia, campo: `${grupo}.${id}` };
   });
 }
 
@@ -116,7 +92,13 @@ export function BlocoReguas({ titulo, itens, ctx, rodape }: BlocoProps) {
       <div className="divide-y divide-trilha">
         {itens.map((item) => (
           <div key={item.id} data-indicador={item.id} className="py-1">
-            <Regua nome={item.nome} unidade={item.unidade} casas={item.casas} estatistica={item.estatistica} voce={ctx.valor(item.campo)} />
+            <Regua
+              nome={item.nome}
+              unidade={item.referencia.unidade}
+              casas={item.referencia.casas}
+              estatistica={item.estatistica}
+              voce={ctx.valor(item.campo)}
+            />
             <FraseVoce indicador={item.referencia} valor={ctx.valor(item.campo)} estatistica={item.estatistica} />
             {item.extra?.(ctx)}
           </div>

@@ -17,19 +17,21 @@ interface Definicao {
   capitulo: string;
   fig: string;
   conclusao: FiguraDef['conclusao'];
+  /** Nota própria, no lugar da do `figuras.json` (quando a figura mostra mais do que o HTML, ou deixa de reproduzir um trecho dele). */
+  nota?: string;
   /** Gráfico próprio; sem isto, as chamadas do `figuras.json` são desenhadas pelo mapeador genérico. */
   grafico?: (ctx: ContextoFigura, bruta: FiguraBruta) => ReactNode;
 }
 
 /** Monta a figura com título, nota e dados do `figuras.json` (nada digitado à mão), mais o texto de conclusão. */
-export function definirFigura({ capitulo, fig, conclusao, grafico }: Definicao): FiguraDef {
+export function definirFigura({ capitulo, fig, conclusao, nota, grafico }: Definicao): FiguraDef {
   const bruta = figuraBruta(capitulo, fig);
   const semNota = notaExplicaAsterisco(bruta.nota);
   return {
     capitulo,
     fig,
     titulo: bruta.titulo,
-    nota: bruta.nota ?? undefined,
+    nota: nota ?? bruta.nota ?? undefined,
     conclusao,
     grafico: (ctx) => (grafico ? grafico(ctx, bruta) : desenharChamadas(bruta.chamadas, ctx, { semNota })),
   };

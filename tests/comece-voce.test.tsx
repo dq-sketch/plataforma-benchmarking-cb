@@ -108,14 +108,104 @@ describe('CampoNumero', () => {
     expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('rendimento de carcaça acima de 100 bloqueia; 0 também', async () => {
+  it('rendimento de carcaça acima de 100 bloqueia na hora; 0 bloqueia ao sair do campo', async () => {
     const user = userEvent.setup();
     render(<Um chave="machos.rc" />);
     await user.type(screen.getByRole('textbox'), '101');
     expect(screen.getByRole('alert')).toHaveTextContent('O rendimento não pode passar de 100%.');
     await user.clear(screen.getByRole('textbox'));
     await user.type(screen.getByRole('textbox'), '0');
+    expect(screen.queryByRole('alert')).toBeNull();
+    await user.tab();
     expect(screen.getByRole('alert')).toHaveTextContent('O valor precisa ser maior que zero.');
+  });
+
+  describe('digitação em andamento (nada de alerta enquanto o número ainda pode ficar válido)', () => {
+    it('digitar "1,6" tecla a tecla nunca mostra alerta nem marca o campo como inválido', async () => {
+      const user = userEvent.setup();
+      render(<Um chave="machos.gmd" />);
+      const campo = screen.getByRole('textbox');
+      await user.click(campo);
+      for (const tecla of ['1', ',', '6']) {
+        await user.keyboard(tecla);
+        expect(screen.queryByRole('alert'), `depois de "${(campo as HTMLInputElement).value}"`).toBeNull();
+        expect(campo).not.toHaveAttribute('aria-invalid');
+      }
+      expect(screen.getByText('Entendi: 1,6')).toBeInTheDocument();
+    });
+
+    it.each([
+      ['0,5', ['0', ',', '5']],
+      ['0,05', ['0', ',', '0', '5']],
+      ['-3', ['-']],
+      ['1.234,5', ['1', '.', '2', '3', '4', ',']],
+    ])('o caminho até %s é silencioso em cada tecla (parte "%j")', async (_alvo, teclas) => {
+      const user = userEvent.setup();
+      render(<Um chave="machos.peso_saida" />);
+      const campo = screen.getByRole('textbox');
+      await user.click(campo);
+      for (const tecla of teclas) {
+        await user.keyboard(tecla);
+        expect(screen.queryByRole('alert'), `depois de "${(campo as HTMLInputElement).value}"`).toBeNull();
+      }
+    });
+
+    it('"abc" bloqueia na hora, mesmo com o campo em foco', async () => {
+      render(<Um chave="machos.gmd" />);
+      await userEvent.setup().type(screen.getByRole('textbox'), 'abc');
+      expect(screen.getByRole('alert')).toHaveTextContent('Digite um número.');
+    });
+
+    it.each(['-3', '1,6,2', ',5', '1e3'])('%s não tem como ficar válido digitando mais: bloqueia na hora', async (texto) => {
+      render(<Um chave="machos.peso_saida" />);
+      await userEvent.setup().type(screen.getByRole('textbox'), texto);
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+    });
+
+    it('"0" em foco: sem alerta; ao sair do campo: "maior que zero"; ao voltar e continuar, o alerta some', async () => {
+      const user = userEvent.setup();
+      render(<Um chave="machos.gmd" />);
+      const campo = screen.getByRole('textbox');
+      await user.type(campo, '0');
+      expect(screen.queryByRole('alert')).toBeNull();
+      await user.tab();
+      expect(screen.getByRole('alert')).toHaveTextContent('O valor precisa ser maior que zero.');
+      expect(campo).toHaveAttribute('aria-invalid', 'true');
+      await user.click(campo);
+      expect(screen.queryByRole('alert')).toBeNull();
+      await user.keyboard(',5');
+      expect(screen.queryByRole('alert')).toBeNull();
+      await user.tab();
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.getByText('Entendi: 0,5')).toBeInTheDocument();
+    });
+
+    it('"1," e "-" soltos, ao sair do campo, avisam que não é número', async () => {
+      const user = userEvent.setup();
+      render(<Um chave="machos.gmd" />);
+      const campo = screen.getByRole('textbox');
+      await user.type(campo, '1,');
+      expect(screen.queryByRole('alert')).toBeNull();
+      await user.tab();
+      expect(screen.getByRole('alert')).toHaveTextContent('Digite um número.');
+      await user.clear(campo);
+      await user.type(campo, '-');
+      expect(screen.queryByRole('alert')).toBeNull();
+      await user.tab();
+      expect(screen.getByRole('alert')).toHaveTextContent('Digite um número.');
+    });
+
+    it('valor inválido que já estava guardado (campo sem foco) mostra o aviso desde o começo', () => {
+      render(<Um chave="machos.gmd" inicial="0" />);
+      expect(screen.getByRole('alert')).toHaveTextContent('O valor precisa ser maior que zero.');
+    });
+
+    it('a dica do 1.250 continua igual com o campo em foco', async () => {
+      render(<Um chave="custos.custo_arroba" />);
+      await userEvent.setup().type(screen.getByRole('textbox'), '1.250');
+      expect(screen.getByText('Entendi: 1,25. Para 1.250, digite 1250.')).toBeInTheDocument();
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
   });
 
   it('texto só com espaços é vazio: nada é guardado e não há eco', async () => {

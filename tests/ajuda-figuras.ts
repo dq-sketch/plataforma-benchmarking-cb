@@ -4,7 +4,7 @@ import figurasJson from '../src/data/relatorio/figuras.json';
 import type { ChamadaMotor, DadosBrutos } from '../src/data/relatorio/tipos';
 import { desenharChamadas } from '../src/components/figuras/desenhar';
 import { CHAVE_DO_HTML, criarContexto, type ContextoFigura } from '../src/lib/selecao';
-import { ESTADO_INICIAL } from '../src/state/pagina';
+import { ESTADO_INICIAL, type EstadoPagina } from '../src/state/pagina';
 import gabarito from './fixtures/html-textos.json';
 
 /** Dados do HTML do cliente (`figuras.json`): as figuras e os números que os testes usam como verdade. */
@@ -41,3 +41,46 @@ export function textosDe(no: ReactNode): string {
 export function desenhar(c: ChamadaMotor, ctx: ContextoFigura, semNota = true): HTMLElement {
   return render(createElement('div', null, desenharChamadas([c], ctx, { semNota }))).container;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Gabarito do HTML por cenário (usado pelos testes de paridade dos capítulos das Tasks 8 a 12)
+// ---------------------------------------------------------------------------------------------------------------
+
+export interface Cenario {
+  id: string;
+  ufs: string[];
+  me: 'vazio' | 'preenchido';
+  m24: string;
+  lot: number;
+  completo: boolean;
+  cartoes: Record<string, { tk: string; grafico: string[] }>;
+}
+
+export const CENARIOS = (gabarito as unknown as { cenarios: Cenario[] }).cenarios;
+export const COMPLETOS = CENARIOS.filter((c) => c.completo);
+export const PARCIAIS = CENARIOS.filter((c) => !c.completo);
+
+/** Estado da página equivalente ao estado do HTML do gabarito: os números do produtor entram como digitados. */
+export function estadoDoCenario(c: Cenario): EstadoPagina {
+  const valores: Record<string, string> = {};
+  for (const [k, texto] of Object.entries(c.me === 'preenchido' ? mePreenchido : {})) if (texto !== '') valores[CHAVE_DO_HTML[k]] = texto;
+  return { ...ESTADO_INICIAL, ufs: c.ufs, valores };
+}
+
+/** Contexto com estados e números do produtor dados por chave de campo ("machos.gmd", "extras.capacidade"...). */
+export function ctxCom(ufs: string[], valores: Record<string, string> = {}, depreciacao: EstadoPagina['depreciacao'] = null): ContextoFigura {
+  return criarContexto({ ...ESTADO_INICIAL, ufs, valores, depreciacao }, dados.D);
+}
+
+/** Texto de um elemento do DOM, um trecho por nó de texto (como o gabarito do HTML). */
+export function textosDoElemento(el: Element): string {
+  const andador = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const partes: string[] = [];
+  for (let n = andador.nextNode(); n; n = andador.nextNode()) {
+    const t = normalizar(n.textContent ?? '');
+    if (t !== '') partes.push(t);
+  }
+  return partes.join(' ');
+}
+
+export const textoCorrido = (no: ReactNode): string => normalizar(render(createElement('div', null, no)).container.textContent ?? '');

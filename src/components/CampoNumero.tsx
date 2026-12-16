@@ -1,7 +1,7 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import type { CampoDef } from '../data/campos';
 import { formatarEco } from '../lib/numero';
-import { validarEntrada } from '../lib/validacao';
+import { entradaEmAndamento, validarEntrada } from '../lib/validacao';
 import { BORDA_CAMPO, BORDA_ERRO, CAMPO_CLARO } from './estilos';
 
 type Props = {
@@ -24,8 +24,11 @@ export default function CampoNumero({ campo, valor, aoMudar }: Props) {
   const idAjuda = `${id}-ajuda`;
   const idEco = `${id}-eco`;
   const idMensagem = `${id}-mensagem`;
+  const [emFoco, setEmFoco] = useState(false);
   const resultado = validarEntrada(valor, campo.id);
-  const invalido = resultado.estado === 'invalido';
+  // Com o campo em foco, "1,", "0" ou "-" ainda podem virar número: o aviso espera o produtor sair do campo
+  // (ou digitar algo que não tem mais como ficar válido, como letras).
+  const invalido = resultado.estado === 'invalido' && !(emFoco && entradaEmAndamento(valor));
   const digitado = valor.trim();
   const dica = PONTO_E_TRES_DIGITOS.test(digitado)
     ? `. Para ${digitado}, digite ${digitado.replace('.', '')}.`
@@ -60,6 +63,8 @@ export default function CampoNumero({ campo, valor, aoMudar }: Props) {
           value={valor}
           // Texto só com espaços vale como vazio: aparar antes de guardar (espaço não faz parte de nenhum número válido).
           onChange={(e) => aoMudar(e.target.value.trim())}
+          onFocus={() => setEmFoco(true)}
+          onBlur={() => setEmFoco(false)}
           aria-invalid={invalido ? 'true' : undefined}
           aria-describedby={descricao || undefined}
           className={`${CAMPO_CLARO} ${invalido ? BORDA_ERRO : BORDA_CAMPO}`}
@@ -70,7 +75,7 @@ export default function CampoNumero({ campo, valor, aoMudar }: Props) {
               {eco}
             </p>
           )}
-          {invalido && (
+          {invalido && resultado.estado === 'invalido' && (
             <p id={idMensagem} role="alert" className="mt-1 text-sm font-bold text-erro">
               {resultado.motivo}
             </p>

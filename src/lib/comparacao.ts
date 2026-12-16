@@ -99,7 +99,7 @@ function apoioDaMediana(relMediana: Relacao, direcional: boolean, ladoMelhor: Re
  */
 export function compararComAmostra(
   valor: number,
-  ind: Indicador,
+  ind: Pick<Indicador, 'casas' | 'direcao'>,
   est: Estatistica | null,
 ): Comparacao {
   const fora = foraDoIntervalo(valor, est);

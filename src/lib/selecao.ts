@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DadosBrutos } from '../data/relatorio/tipos';
-import { valorNumerico, type EstadoPagina } from '../state/pagina';
+import { valorNumerico, type Depreciacao, type EstadoPagina } from '../state/pagina';
 import { ufDoRotulo } from './graficos';
 
 /** Tudo que uma figura precisa saber da página: estados em destaque, números do produtor e as tabelas `D.*` do HTML. */
@@ -9,6 +9,8 @@ export interface ContextoFigura {
   ufs: string[];
   /** Número do produtor para uma chave do HTML (`giros`, `raio`, `eb`...): só se válido, senão `null` (nunca zero). */
   valor: (chave: string) => number | null;
+  /** Resposta do produtor sobre incluir depreciação no custo operacional (`null` = não respondeu). */
+  depreciacao: Depreciacao | null;
   D: DadosBrutos['D'];
 }
 
@@ -56,6 +58,7 @@ export function criarContexto(estado: EstadoPagina, D: DadosBrutos['D']): Contex
   return {
     ufs: [...estado.ufs],
     valor: (chave) => valorNumerico(estado, Object.hasOwn(CHAVE_DO_HTML, chave) ? CHAVE_DO_HTML[chave] : chave),
+    depreciacao: estado.depreciacao,
     D,
   };
 }

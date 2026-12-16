@@ -124,9 +124,11 @@ describe('Renderizador', () => {
 });
 
 describe('figurasDoCapitulo', () => {
-  it('só o manejo tem figuras registradas por enquanto; os outros capítulos devolvem lista vazia', () => {
+  it('só manejo, índices técnicos e custos têm figuras registradas por enquanto; os outros capítulos devolvem lista vazia', () => {
     expect(figurasDoCapitulo('manejo')).toHaveLength(4);
-    for (const id of ['indices', 'iep', 'custos', 'reposicao', 'venda', 'gestao', 'nutricao', 'sanidade', 'infra', 'pessoas', 'nao-existe']) {
+    expect(figurasDoCapitulo('indices')).toHaveLength(8);
+    expect(figurasDoCapitulo('custos')).toHaveLength(3);
+    for (const id of ['iep', 'reposicao', 'venda', 'gestao', 'nutricao', 'sanidade', 'infra', 'pessoas', 'nao-existe']) {
       expect(figurasDoCapitulo(id)).toEqual([]);
     }
   });

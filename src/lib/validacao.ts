@@ -34,3 +34,16 @@ export function validarEntrada(texto: string, id: string): ResultadoEntrada {
 
   return { estado: 'ok', valor };
 }
+
+// Textos que ainda não são número, mas podem virar um com mais teclas: só o sinal, separador no fim ("1,", "1.234,") ou
+// zero em andamento ("0", "0,", "0,0"), que vira positivo em "0,5". Já "abc", "-3" ou "1,6,2" nunca ficam válidos.
+const EM_ANDAMENTO = [/^-$/, /^\d+[.,]$/, /^\d{1,3}(?:\.\d{3})+,$/, /^\d{1,3}(?:,\d{3})+\.$/, /^0+(?:[.,]0*)?$/];
+
+/**
+ * O que está digitado ainda pode ficar válido digitando mais? Serve só para o campo ficar em silêncio enquanto o
+ * produtor digita ("1," a caminho de "1,6"); as regras de bloqueio de `validarEntrada` não mudam.
+ */
+export function entradaEmAndamento(texto: string): boolean {
+  const t = texto.trim();
+  return EM_ANDAMENTO.some((r) => r.test(t));
+}

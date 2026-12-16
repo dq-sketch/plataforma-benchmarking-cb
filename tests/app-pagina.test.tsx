@@ -106,7 +106,7 @@ describe('App (página única)', () => {
     expect(screen.getByRole('button', { name: 'Goiás (GO)' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*fêmeas/)).toHaveValue('1,4');
     expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/)).toHaveValue('');
-    expect(screen.getByLabelText(/Diária/)).toHaveValue('14,44');
+    expect(screen.getByRole('textbox', { name: /Diária/ })).toHaveValue('14,44');
     expect(screen.getByRole('radio', { name: 'Sim' })).toBeChecked();
   });
 

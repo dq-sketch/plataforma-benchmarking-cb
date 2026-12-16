@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validarEntrada } from '../src/lib/validacao';
+import { entradaEmAndamento, validarEntrada } from '../src/lib/validacao';
 
 // O segundo argumento é o id do campo: só "rc" (rendimento de carcaça) tem teto, os demais só precisam ser > 0.
 describe('validarEntrada', () => {
@@ -60,6 +60,25 @@ describe('validarEntrada', () => {
   it('o texto nunca menciona "Confira"', () => {
     for (const texto of ['abc', '0', 'R$ 5', '2,5']) {
       expect(JSON.stringify(validarEntrada(texto, 'gmd'))).not.toMatch(/confira/i);
+    }
+  });
+});
+
+describe('entradaEmAndamento (o campo fica em silêncio enquanto o número ainda pode ficar válido)', () => {
+  it.each(['-', '1,', '1.', '12,', '1.234,', '1,234.', '0', '00', '0,', '0,0', '0,00', '0.'])('%j ainda pode virar número', (texto) => {
+    expect(entradaEmAndamento(texto)).toBe(true);
+  });
+
+  it.each(['', '1', '1,6', 'abc', '-3', '-0', ',', ',5', '1,6,2', '1e3', '1,,', '--', 'R$', '14 kg', '101', '0,5x'])(
+    '%j não está "em andamento"',
+    (texto) => {
+      expect(entradaEmAndamento(texto)).toBe(false);
+    },
+  );
+
+  it('só serve para silenciar: tudo que está em andamento continua inválido para quem valida', () => {
+    for (const texto of ['-', '1,', '0', '0,0', '1.234,']) {
+      expect(validarEntrada(texto, 'gmd').estado).toBe('invalido');
     }
   });
 });

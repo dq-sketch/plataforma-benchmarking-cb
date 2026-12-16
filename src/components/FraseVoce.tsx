@@ -5,7 +5,8 @@ import { valorProdutorValido } from '../lib/graficos';
 import Selo from './Selo';
 
 type Props = {
-  indicador: Indicador;
+  /** Só o que a frase usa: unidade, casas (tolerância e exibição) e direção (melhor/pior ou neutro). */
+  indicador: Pick<Indicador, 'unidade' | 'casas' | 'direcao'>;
   /** Número digitado pelo produtor; vazio, zero ou negativo = nada a mostrar. */
   valor: number | null | undefined;
   estatistica: Estatistica | null;

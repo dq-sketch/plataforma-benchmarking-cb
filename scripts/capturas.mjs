@@ -27,6 +27,16 @@ const VALORES = {
   'extras.capacidade': '8000', 'extras.giros': '2,6', 'extras.raio': '350', 'extras.colaboradores': '12', 'extras.tratos': '3',
   'extras.idade_entrada': '24', 'extras.idade_saida': '30', 'extras.volumoso': '18', 'extras.mortalidade': '0,6',
 };
+// Cena dos capítulos de índices técnicos e custos: machos e fêmeas com números dentro, acima e abaixo da amostra
+// (peso de saída de machos 700 kg > máx. 690; dias de cocho de machos 50 < mín. 60), GO e TO escolhidos, depreciação respondida.
+const VALORES_INDICES = {
+  'machos.peso_entrada': '380', 'machos.peso_saida': '700', 'machos.dias_cocho': '50', 'machos.cms': '10,2',
+  'machos.gmd': '1,75', 'machos.gmc': '0,95', 'machos.rc': '54,5', 'machos.ca': '6,3', 'machos.eb': '172',
+  'femeas.peso_entrada': '330', 'femeas.peso_saida': '460', 'femeas.dias_cocho': '100', 'femeas.cms': '8,9',
+  'femeas.gmd': '1,3', 'femeas.gmc': '0,7', 'femeas.rc': '53', 'femeas.ca': '6,9', 'femeas.eb': '180',
+  'custos.custo_nutricional': '12,2', 'custos.custo_operacional': '2,6', 'custos.diaria': '14,8', 'custos.custo_arroba': '250',
+  'extras.capacidade': '8000', 'extras.idade_entrada': '22', 'extras.idade_saida': '26', 'extras.mortalidade': '0,6',
+};
 // Cada cena grava um arquivo por largura. `armazenado` pré-enche o sessionStorage; `ir` (id de capítulo) clica no botão da
 // barra e confere que o título do capítulo não fica atrás dela; `vista` grava também só o que cabe na tela naquele ponto.
 const CENAS = [
@@ -36,6 +46,13 @@ const CENAS = [
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
     ir: 'manejo',
     vista: true,
+  },
+  {
+    nome: 'indices',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES_INDICES },
+    // Um arquivo por capítulo (a seção inteira) e, em "Índices técnicos", a tabela por estado de machos e de fêmeas.
+    capitulos: ['indices', 'custos'],
+    porEstado: true,
   },
 ];
 
@@ -186,6 +203,30 @@ try {
           const giros = resolve(PASTA, `${cena.nome}-giros-${largura}.png`);
           await pagina.screenshot({ path: giros });
           console.log(`${cena.nome} (Figura 34) ${largura}px: ${giros}`);
+        }
+      }
+      if (cena.capitulos) {
+        // A barra fixa cobriria o topo das fotos de seção: some só durante as fotos (não muda o layout).
+        await pagina.addStyleTag({ content: '.barra-topo { visibility: hidden !important; }' });
+        for (const id of cena.capitulos) {
+          const arquivoCap = resolve(PASTA, `${cena.nome}-${id}-${largura}.png`);
+          await pagina.locator(`section#${id}`).screenshot({ path: arquivoCap });
+          console.log(`${cena.nome} (capítulo ${id}) ${largura}px: ${arquivoCap}`);
+        }
+        if (cena.porEstado) {
+          const cartao = pagina.locator('section#indices article', { hasText: 'Indicadores técnicos por estado' });
+          for (const [grupo, indicador] of [['Machos', 'Eficiência biológica'], ['Fêmeas', 'Eficiência biológica'], ['Fêmeas', 'Rendimento de carcaça']]) {
+            await cartao.getByRole('button', { name: grupo, exact: true }).click();
+            await cartao.getByRole('button', { name: indicador, exact: true }).click();
+            const arquivoEstado = resolve(PASTA, `${cena.nome}-estado-${grupo === 'Machos' ? 'machos' : 'femeas'}-${indicador === 'Rendimento de carcaça' ? 'rc' : 'eb'}-${largura}.png`);
+            await cartao.screenshot({ path: arquivoEstado });
+            console.log(`${cena.nome} (por estado: ${grupo}, ${indicador}) ${largura}px: ${arquivoEstado}`);
+          }
+        }
+        const larguraFinal = await pagina.evaluate(() => document.documentElement.scrollWidth);
+        if (larguraFinal > innerWidth) {
+          estourou = true;
+          console.error(`ERRO: rolagem horizontal depois de usar o seletor por estado em ${cena.nome} ${largura}px`);
         }
       }
       await pagina.close();

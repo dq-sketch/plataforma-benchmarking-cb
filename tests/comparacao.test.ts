@@ -390,9 +390,25 @@ describe('diferencaPercentual e formatarDiferenca (única conta feita sobre o n�
     expect(formatarDiferenca(1, 1.6, 1)).toBe('\u221238%');
   });
 
-  it('diferença que arredonda para zero fora da tolerância mantém o sinal (concorda com acima/abaixo)', () => {
-    expect(formatarDiferenca(174.1, 174.0, 1)).toBe('+0%');
-    expect(formatarDiferenca(173.9, 174.0, 1)).toBe('\u22120%');
+  it('diferença que arredonda para 0% não mostra percentual (nada de +0% nem −0%)', () => {
+    expect(formatarDiferenca(174.1, 174.0, 1)).toBeNull();
+    expect(formatarDiferenca(173.9, 174.0, 1)).toBeNull();
+    // 1 casa: 380 contra a média 379,9 está fora da tolerância (acima), mas a diferença é 0,03%.
+    expect(relacionar(380, 379.9, 1)).toBe('acima');
+    expect(formatarDiferenca(380, 379.9, 1)).toBeNull();
+    expect(relacionar(551, 551.2, 1)).toBe('abaixo');
+    expect(formatarDiferenca(551, 551.2, 1)).toBeNull();
+    // diferenças de cerca de 0,4%: ainda arredondam para 0
+    expect(formatarDiferenca(100.4, 100, 0)).toBeNull();
+    expect(formatarDiferenca(99.6, 100, 0)).toBeNull();
+  });
+
+  it('a partir de 0,5% o percentual volta (+1% e −1% continuam aparecendo)', () => {
+    expect(formatarDiferenca(101, 100, 0)).toBe('+1%');
+    expect(formatarDiferenca(99, 100, 0)).toBe('\u22121%');
+    expect(formatarDiferenca(100.5, 100, 1)).toBe('+1%'); // 0,5% arredonda para longe do zero
+    expect(formatarDiferenca(99.5, 100, 1)).toBe('\u22121%');
+    expect(formatarDiferenca(383, 379.9, 1)).toBe('+1%');
   });
 
   it('meia exata arredonda para longe do zero, sem erro de ponto flutuante (87,5 → +88%, −37,5 → −38%)', () => {

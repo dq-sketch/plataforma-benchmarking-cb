@@ -40,9 +40,28 @@ describe('FraseVoce', () => {
     expect(t).not.toContain('pelo menos metade');
   });
 
-  it('acima da média por pouco: o sinal concorda com a palavra, mesmo arredondando para 0%', () => {
+  it('acima/abaixo da média por muito pouco: só a palavra, sem parêntese nem "+0%"/"−0%"', () => {
     const { container } = render(<FraseVoce indicador={eb} valor={174} estatistica={estEb} />);
-    expect(texto(container)).toContain('acima da média (+0%)');
+    expect(texto(container)).toContain('· acima da média · ');
+    expect(texto(container)).not.toMatch(/0%|\(/);
+    const { container: c2 } = render(<FraseVoce indicador={pesoEntrada} valor={380} estatistica={estPeso} />);
+    expect(texto(c2)).toContain('· acima da média · ');
+    expect(texto(c2)).not.toMatch(/0%|\(/);
+    const estSaida = estatisticaDaAmostra(base2026, 'machos', 'peso_saida')!;
+    const { container: c3 } = render(<FraseVoce indicador={indicadorPorId('peso_saida')} valor={551} estatistica={estSaida} />);
+    expect(texto(c3)).toContain('· abaixo da média · ');
+    expect(texto(c3)).not.toMatch(/0%|\(/);
+  });
+
+  it('com diferença de 1% o parêntese aparece', () => {
+    const { container } = render(<FraseVoce indicador={pesoEntrada} valor={383.7} estatistica={estPeso} />);
+    expect(texto(container)).toContain('acima da média (+1%)');
+  });
+
+  it('a raiz da frase é área clara (o selo e o fundo dependem dela)', () => {
+    const { container } = render(<FraseVoce indicador={gmd} valor={1.7} estatistica={estGmd} />);
+    expect(container.firstElementChild).toHaveClass('area-clara');
+    expect(container.firstElementChild).toHaveClass('frase-voce');
   });
 
   it('EB fêmeas 173,9: entre a mediana e a média, intermediário (média < mediana)', () => {

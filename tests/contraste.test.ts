@@ -130,3 +130,40 @@ describe('contraste das cores do tema (src/index.css)', () => {
     expect(cor('grafico').toUpperCase()).toBe('#FEF9EF');
   });
 });
+
+describe('superfície da frase de posição (.frase-voce, FraseVoce)', () => {
+  const css = readFileSync('src/index.css', 'utf8');
+  const bloco = css.match(/\.frase-voce\s*\{([^}]*)\}/)?.[1] ?? '';
+  const mistura = bloco.match(/background-color:\s*color-mix\(in srgb,\s*var\(--cor-tinta\)\s*(\d+)%,\s*var\(--cor-grafico\)\)/);
+
+  /** Cor opaca de `percentual`% da tinta sobre o creme (mistura em sRGB, como o color-mix do CSS). */
+  function fundoDaFrase(): string {
+    if (!mistura) throw new Error('.frase-voce deve ter fundo opaco: color-mix(in srgb, var(--cor-tinta) N%, var(--cor-grafico))');
+    const t = Number(mistura[1]) / 100;
+    const a = cor('tinta');
+    const b = cor('grafico');
+    const canal = (h: string, i: number) => Number.parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16);
+    return `#${[0, 1, 2].map((i) => Math.round(canal(a, i) * t + canal(b, i) * (1 - t)).toString(16).padStart(2, '0')).join('')}`;
+  }
+
+  it('o fundo da frase é opaco (creme com tinta), nunca transparente sobre o fundo escuro do site', () => {
+    expect(mistura).not.toBeNull();
+    expect(bloco).not.toMatch(/transparent/);
+  });
+
+  const textos: Array<[string, string]> = [
+    ['texto escuro (frase e selos intermediário, neutro, sem referência)', 'texto-escuro'],
+    ['texto de erro (selo desfavorável)', 'erro'],
+    ['verde (texto)', 'verde'],
+    ['tinta (texto de gráfico)', 'tinta'],
+  ];
+  it.each(textos)('%s sobre o fundo da frase >= 4,5', (_r, texto) => {
+    expect(razaoContraste(cor(texto), fundoDaFrase())).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('bordas dos selos (fundo-2, erro, verde) sobre o fundo da frase >= 3', () => {
+    for (const borda of ['fundo-2', 'erro', 'verde']) {
+      expect(razaoContraste(cor(borda), fundoDaFrase())).toBeGreaterThanOrEqual(3);
+    }
+  });
+});

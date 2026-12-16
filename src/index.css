@@ -318,6 +318,6 @@
   .frase-voce {
     border-radius: var(--radius-chip);
     padding: 0.5rem 0.75rem;
-    background-color: color-mix(in srgb, var(--cor-tinta) 7%, transparent);
+    background-color: color-mix(in srgb, var(--cor-tinta) 7%, var(--cor-grafico)); /* opaco: creme com 7% de tinta (pares em tests/contraste.test.ts) */
   }
 }

@@ -33,7 +33,7 @@ export function FraseVoce({ indicador, valor, estatistica }: Props) {
 
   const numero = formatarNumero(valor, casasParaExibir(valor, indicador.casas));
   return (
-    <p className="frase-voce text-base">
+    <p className="area-clara frase-voce text-base">
       Você: <strong>{comUnidade(numero, indicador.unidade)}</strong>
       {relacaoComMedia && <> · {relacaoComMedia}</>} · <Selo julgamento={comparacao.julgamento} /> ·{' '}
       <strong>{comparacao.titulo}</strong>

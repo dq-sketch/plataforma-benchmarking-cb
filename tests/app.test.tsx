@@ -123,5 +123,24 @@ describe('App', () => {
       expect(screen.queryByText('Apagar tudo o que você digitou?')).toBeNull();
       expect(guardado()).toEqual(ESTADO_INICIAL);
     });
+
+    it('depois de apagar na etapa 2, o foco vai para o título da etapa 1', async () => {
+      guardar(COM_GMD);
+      const user = userEvent.setup();
+      render(<App />);
+      await user.click(screen.getByRole('button', { name: 'Começar de novo' }));
+      await user.click(screen.getByRole('button', { name: 'Sim, apagar' }));
+      expect(screen.getByRole('heading', { level: 2 })).toHaveFocus();
+    });
+
+    it('depois de apagar já na etapa 1, o foco vai para o título (não se perde no body)', async () => {
+      const user = userEvent.setup();
+      render(<App />);
+      await user.click(screen.getByRole('radio', { name: 'Machos' }));
+      await user.click(screen.getByRole('button', { name: 'Começar de novo' }));
+      await user.click(screen.getByRole('button', { name: 'Sim, apagar' }));
+      expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+      expect(screen.getByRole('heading', { level: 2 })).toHaveFocus();
+    });
   });
 });

@@ -30,12 +30,15 @@ export default function Campo({ indicador, estatistica, valor, aoMudar }: Props)
   return (
     <div className="flex h-full flex-col">
       <label htmlFor={id} className="block text-base font-bold">
-        {indicador.nome} <span className="font-medium">({indicador.unidade})</span>
+        {indicador.nome} <span className="font-medium whitespace-nowrap">({indicador.unidade})</span>
       </label>
       <p id={idAjuda} className="mt-1 text-sm">
         {indicador.ajuda}
       </p>
-      {/* Em colunas, o campo desce até o fim do bloco: os campos da mesma linha ficam alinhados. */}
+      {/* Em colunas, o campo desce até o fim do bloco: os campos da mesma linha ficam alinhados.
+          A área de mensagens (flow-root: a margem do texto não vaza para fora dela) tem altura reservada (eco + um aviso/erro de até 2 linhas no 2 colunas,
+          só o eco no celular), para nada se mexer quando o texto aparece ou some. Mensagem maior que a
+          reserva ainda cabe, mas aí a linha cresce (caso raro). */}
       <div className="mt-auto pt-2">
         <input
           id={id}
@@ -49,21 +52,23 @@ export default function Campo({ indicador, estatistica, valor, aoMudar }: Props)
           aria-describedby={descricao}
           className={`${CAMPO_CLARO} ${invalido ? BORDA_ERRO : BORDA_CAMPO}`}
         />
-        {eco && (
-          <p id={idEco} className="mt-1 text-sm">
-            {eco}
-          </p>
-        )}
-        {invalido && (
-          <p id={idMensagem} role="alert" className="mt-1 text-sm font-bold text-erro">
-            {resultado.motivo}
-          </p>
-        )}
-        {aviso && (
-          <p id={idMensagem} role="status" className="mt-1 border-l-4 border-cobre pl-2 text-sm font-medium">
-            {aviso}
-          </p>
-        )}
+        <div className="flow-root min-h-6 sm:min-h-18">
+          {eco && (
+            <p id={idEco} className="mt-1 text-sm">
+              {eco}
+            </p>
+          )}
+          {invalido && (
+            <p id={idMensagem} role="alert" className="mt-1 text-sm font-bold text-erro">
+              {resultado.motivo}
+            </p>
+          )}
+          {aviso && (
+            <p id={idMensagem} role="status" className="mt-1 border-l-4 border-cobre pl-2 text-sm font-medium">
+              {aviso}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

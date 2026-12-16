@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 import Cabecalho from './components/Cabecalho';
 import ComecarDeNovo from './components/ComecarDeNovo';
 import EmConstrucao from './components/EmConstrucao';
@@ -37,6 +37,13 @@ export default function App() {
     principal.current?.querySelector('h2')?.focus();
   }, [estado.etapa]);
 
+  // "Começar de novo" na etapa 1 não troca de etapa; mesmo assim o foco vai ao título.
+  const [apagadas, setApagadas] = useState(0);
+  useEffect(() => {
+    if (apagadas === 0) return;
+    principal.current?.querySelector('h2')?.focus();
+  }, [apagadas]);
+
   return (
     <>
       <Cabecalho />
@@ -55,7 +62,12 @@ export default function App() {
           {estado.etapa >= 3 && <EmConstrucao />}
         </div>
         <div className="mt-6">
-          <ComecarDeNovo aoConfirmar={() => despachar({ tipo: 'limpar' })} />
+          <ComecarDeNovo
+            aoConfirmar={() => {
+              despachar({ tipo: 'limpar' });
+              setApagadas((n) => n + 1);
+            }}
+          />
         </div>
       </main>
     </>

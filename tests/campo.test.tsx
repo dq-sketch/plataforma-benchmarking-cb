@@ -124,4 +124,38 @@ describe('Campo', () => {
     expect(a.id).not.toBe('');
     expect(a.id).not.toBe(b.id);
   });
+
+  it('a área de mensagens reservada existe em todos os estados (a estrutura não muda ao digitar)', async () => {
+    render(<Controlado id="gmd" />);
+    const campo = screen.getByRole('textbox');
+    const user = userEvent.setup();
+    const estrutura = () => {
+      const bloco = campo.parentElement as HTMLElement;
+      return {
+        filhos: bloco.children.length,
+        reserva: bloco.children[1].className,
+        pai: bloco.className,
+      };
+    };
+    const vazio = estrutura();
+    expect(vazio.filhos).toBe(2);
+    expect(vazio.reserva).toMatch(/min-h-/);
+    await user.type(campo, '1,6'); // eco
+    expect(estrutura()).toEqual(vazio);
+    await user.clear(campo);
+    await user.type(campo, '2,5'); // eco + aviso
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(estrutura()).toEqual(vazio);
+    await user.clear(campo);
+    await user.type(campo, 'abc'); // erro
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(estrutura()).toEqual(vazio);
+    await user.clear(campo);
+    expect(estrutura()).toEqual(vazio);
+  });
+
+  it('a unidade não quebra no meio', () => {
+    render(<Controlado id="cms" />);
+    expect(screen.getByText('(kg MS/cab./dia)')).toHaveClass('whitespace-nowrap');
+  });
 });

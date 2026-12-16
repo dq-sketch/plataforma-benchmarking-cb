@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { formatarNumero } from '../../lib/formato';
-import { fracaoCss, prepararBarras, type ItemBarra } from '../../lib/graficos';
+import { fracaoCss, prepararBarras, rotuloAcessivel, type ItemBarra } from '../../lib/graficos';
 import { fundoDaSerie, NotaAmostraReduzida } from './Legenda';
 
 export interface BarrasProps {
@@ -65,7 +65,7 @@ export function Barras({
       <div className="flex flex-col gap-1.5" style={{ '--lw': larguraRotulo } as CSSProperties}>
         {linhas.map((l, i) => {
           const fundo = l.voce ? 'bg-voce' : l.destaque ? 'bg-destaque-estado' : fundoDaSerie(l.serie);
-          const nomeAcessivel = `${l.rotulo}: ${texto(l.valor)}${l.destaque ? ', selecionado' : ''}`;
+          const nomeAcessivel = `${rotuloAcessivel(l.rotulo)}: ${texto(l.valor)}${l.destaque ? ', selecionado' : ''}`;
           return (
             <div
               key={`${i}-${l.rotulo}`}
@@ -76,7 +76,7 @@ export function Barras({
               <span
                 data-rotulo={l.rotulo}
                 aria-hidden="true"
-                className={`min-w-0 text-right text-sm leading-tight break-words ${
+                className={`min-w-0 text-right text-sm leading-tight break-words whitespace-pre-line ${
                   l.destaque ? 'font-bold text-destaque-estado' : l.voce ? 'font-bold' : ''
                 }`}
               >

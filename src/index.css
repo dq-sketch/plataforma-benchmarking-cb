@@ -34,6 +34,13 @@
   --cor-serie-2: #667585;
   --cor-serie-3: #8A5A9E;
   --cor-serie-4: #837E70;
+  --cor-rotulo-claro: #FFFFFF; /* números impressos dentro de segmentos de série escura */
+  --cor-rotulo-escuro: #0A110E; /* ... e de série clara (o amarelo e o cinza-oliva não alcançam 4,5:1 com a tinta comum) */
+  --cor-sobre-serie-0: var(--cor-rotulo-claro); /* texto sobre cada série (>= 4,5:1; tests/contraste.test.ts) */
+  --cor-sobre-serie-1: var(--cor-rotulo-escuro);
+  --cor-sobre-serie-2: var(--cor-rotulo-claro);
+  --cor-sobre-serie-3: var(--cor-rotulo-claro);
+  --cor-sobre-serie-4: var(--cor-rotulo-escuro);
   --cor-trilha: #E3E0D6; /* fundo decorativo da escala atrás das barras (o valor sempre vem impresso em texto) */
   --cor-linha: var(--cor-dourado); /* linhas finas douradas */
   --cor-foco-claro: var(--cor-texto-escuro); /* anel de foco em áreas claras (o dourado some no creme) */
@@ -60,6 +67,11 @@
   --color-serie-2: var(--cor-serie-2);
   --color-serie-3: var(--cor-serie-3);
   --color-serie-4: var(--cor-serie-4);
+  --color-sobre-serie-0: var(--cor-sobre-serie-0);
+  --color-sobre-serie-1: var(--cor-sobre-serie-1);
+  --color-sobre-serie-2: var(--cor-sobre-serie-2);
+  --color-sobre-serie-3: var(--cor-sobre-serie-3);
+  --color-sobre-serie-4: var(--cor-sobre-serie-4);
   --color-trilha: var(--cor-trilha);
   --color-linha: var(--cor-linha);
   --color-foco-claro: var(--cor-foco-claro);
@@ -132,5 +144,34 @@
     display: inline-block;
     width: 1.125rem;
     border-top: 2px dashed var(--cor-tinta);
+  }
+
+  /*
+   * Barras empilhadas. `--frac` (0 a 1) é o total da linha sobre o máximo (modo absoluto); o total impresso à direita
+   * ocupa `--reserva-total`. Anel do estado selecionado e do "Você": contorno (não só cor de fundo) em torno da barra.
+   */
+  .grafico-empilhado {
+    --reserva-total: 3.5rem;
+  }
+  .empilhado-barra-absoluta {
+    width: calc((100% - var(--reserva-total)) * var(--frac, 0));
+  }
+  .anel-destaque {
+    outline: 0.15rem solid var(--cor-destaque-estado);
+    outline-offset: 0.125rem;
+    border-radius: 0.25rem;
+  }
+  .anel-voce {
+    outline: 0.15rem solid var(--cor-voce);
+    outline-offset: 0.125rem;
+    border-radius: 0.25rem;
+  }
+
+  /* Gráfico de linha: o número impresso ganha um halo da cor do fundo para a linha passar por trás dele. */
+  .ponto-rotulo {
+    paint-order: stroke;
+    stroke: var(--cor-grafico);
+    stroke-width: 0.1875rem;
+    stroke-linejoin: round;
   }
 }

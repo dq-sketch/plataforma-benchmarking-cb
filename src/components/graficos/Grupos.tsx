@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { formatarNumero } from '../../lib/formato';
-import { ehDestaque, fracaoCss, maximoGrupos, type ItemGrupo } from '../../lib/graficos';
+import { ehDestaque, fracaoCss, maximoGrupos, rotuloAcessivel, type ItemGrupo } from '../../lib/graficos';
 import { fundoDaSerie, Legenda, NotaAmostraReduzida } from './Legenda';
 
 export interface GruposProps {
@@ -48,7 +48,7 @@ export function Grupos({
             <div
               key={`${i}-${item.rotulo}`}
               role="group"
-              aria-label={destaque ? `${item.rotulo}, selecionado` : undefined}
+              aria-label={destaque ? `${rotuloAcessivel(item.rotulo)}, selecionado` : undefined}
               data-destaque={destaque ? '' : undefined}
               className={`grid min-h-7 grid-cols-[var(--lw)_minmax(0,1fr)] items-center gap-2 rounded-chip py-0.5 ${
                 destaque ? 'bg-destaque-estado-suave' : ''
@@ -57,7 +57,7 @@ export function Grupos({
               <span
                 data-rotulo={item.rotulo}
                 aria-hidden="true"
-                className={`min-w-0 text-right text-sm leading-tight break-words ${destaque ? 'font-bold text-destaque-estado' : ''}`}
+                className={`min-w-0 text-right text-sm leading-tight break-words whitespace-pre-line ${destaque ? 'font-bold text-destaque-estado' : ''}`}
               >
                 {item.rotulo}
               </span>
@@ -67,7 +67,7 @@ export function Grupos({
                     <div
                       key={s}
                       role="img"
-                      aria-label={`${item.rotulo}, ${series[s] ?? `Série ${s + 1}`}: ${texto(v)}`}
+                      aria-label={`${rotuloAcessivel(item.rotulo)}, ${series[s] ?? `Série ${s + 1}`}: ${texto(v)}`}
                       className="relative my-0.5 flex h-3.5 items-center"
                     >
                       <i

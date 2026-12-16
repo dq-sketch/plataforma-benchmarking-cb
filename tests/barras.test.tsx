@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Barras } from '../src/components/graficos/Barras';
+import { Grupos } from '../src/components/graficos/Grupos';
 import type { DadosBrutos } from '../src/data/relatorio/tipos';
 import figurasJson from '../src/data/relatorio/figuras.json';
 import {
@@ -8,6 +9,7 @@ import {
   larguraBarra,
   NOTA_AMOSTRA_REDUZIDA,
   prepararBarras,
+  textoDoRotulo,
   ufDoRotulo,
   ufsSemDado,
   valorProdutorValido,
@@ -271,5 +273,17 @@ describe('Barras com a Figura 34 real (giros por ano)', () => {
     expect(container.querySelector('[data-rotulo="GO"]')).toHaveClass('font-bold');
     expect(container.querySelector('[data-rotulo="Sua propriedade"]')).toHaveClass('font-bold');
     expect(container.querySelector('[data-rotulo="SP"]')).not.toHaveClass('font-bold');
+  });
+});
+
+describe('rótulo de várias linhas (vindo de textoDoRotulo)', () => {
+  it('Barras e Grupos mantêm a quebra na tela e a tiram do nome acessível', () => {
+    const rotulo = textoDoRotulo('EB melhor · 133,6<br><small style="color:var(--mut)">dieta R$ 12,80/dia</small>');
+    const barras = render(<Barras itens={[{ rotulo, valor: 133.6 }]} ufsDestaque={[]} unidade="" casas={1} />);
+    expect(barras.container.querySelector('[data-rotulo]')?.className).toMatch(/whitespace-pre-line/);
+    expect(screen.getByRole('img', { name: 'EB melhor · 133,6 dieta R$ 12,80/dia: 133,6' })).toBeInTheDocument();
+    barras.unmount();
+    render(<Grupos itens={[{ rotulo, valores: [1, 2] }]} series={['a', 'b']} ufsDestaque={[]} unidade="" casas={1} />);
+    expect(screen.getByRole('img', { name: 'EB melhor · 133,6 dieta R$ 12,80/dia, a: 1,0' })).toBeInTheDocument();
   });
 });

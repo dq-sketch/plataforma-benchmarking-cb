@@ -65,6 +65,7 @@ describe('contraste das cores do tema (src/index.css)', () => {
     ['rótulo do estado selecionado (coral) sobre a faixa suave', 'destaque-estado', 'destaque-estado-suave'],
     ['texto de gráfico (tinta) sobre creme', 'tinta', 'grafico'],
     ['texto de gráfico (tinta) sobre a faixa suave do estado selecionado', 'tinta', 'destaque-estado-suave'],
+    ...[0, 1, 2, 3, 4].map((i): [string, string, string] => [`número dentro do segmento da série ${i}`, `sobre-serie-${i}`, `serie-${i}`]),
   ];
   it.each(textoSobreFundo)('%s >= 4,5', (_rotulo, texto, fundo) => {
     expect(razaoContraste(cor(texto), cor(fundo))).toBeGreaterThanOrEqual(4.5);
@@ -83,6 +84,7 @@ describe('contraste das cores do tema (src/index.css)', () => {
     ['barra "Você" (preto-tinta) sobre creme', 'voce', 'grafico'],
     ['barra "Você" (preto-tinta) sobre a faixa suave', 'voce', 'destaque-estado-suave'],
     ['linha tracejada da média (tinta) sobre creme', 'tinta', 'grafico'],
+    ['anel do "Você" (preto-tinta) sobre a faixa suave', 'voce', 'destaque-estado-suave'],
     ['série 0 sobre creme', 'serie-0', 'grafico'],
     ['série 1 sobre creme', 'serie-1', 'grafico'],
     ['série 2 sobre creme', 'serie-2', 'grafico'],

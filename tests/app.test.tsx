@@ -45,17 +45,22 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: '3. Resultados' })).not.toHaveAttribute('aria-disabled');
   });
 
-  it('as etapas 3, 4 e 5 mostram "Em construção" por enquanto', async () => {
+  it('a etapa 3 mostra os resultados, com o foco no título, e a 4 e a 5 ainda mostram "Em construção"', async () => {
     guardar(COM_GMD);
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getByRole('button', { name: 'Ver resultados' }));
+    expect(screen.getByRole('heading', { level: 2, name: 'Seus resultados' })).toHaveFocus();
+    expect(screen.getByRole('heading', { level: 4, name: 'Ganho médio diário (GMD)' })).toBeInTheDocument();
+    expect(screen.getByText('Na mediana')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ver comparação' }));
     expect(screen.getByRole('heading', { level: 2, name: 'Em construção' })).toBeInTheDocument();
     expect(screen.getByText('Esta etapa será liberada na próxima versão.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '4. Amostra geral' }));
-    expect(screen.getByRole('heading', { level: 2, name: 'Em construção' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '5. Estados' }));
     expect(screen.getByRole('heading', { level: 2, name: 'Em construção' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '3. Resultados' }));
+    await user.click(screen.getByRole('button', { name: 'Voltar e editar' }));
+    expect(screen.getByRole('button', { name: '2. Indicadores' })).toHaveAttribute('aria-current', 'step');
   });
 
   it('restaura o estado salvo na sessão', () => {

@@ -5,6 +5,7 @@ import EmConstrucao from './components/EmConstrucao';
 import Etapas from './components/Etapas';
 import Passo1Categorias from './components/Passo1Categorias';
 import Passo2Indicadores from './components/Passo2Indicadores';
+import Passo3Resumo from './components/Passo3Resumo';
 import { etapaMaximaDe } from './lib/etapaMaxima';
 import { ESTADO_INICIAL, carregarEstado, reduzir, salvarEstado } from './state/formulario';
 
@@ -59,7 +60,8 @@ export default function App() {
         <div className="mt-6">
           {estado.etapa === 1 && <Passo1Categorias estado={estado} despachar={despachar} />}
           {estado.etapa === 2 && <Passo2Indicadores estado={estado} despachar={despachar} />}
-          {estado.etapa >= 3 && <EmConstrucao />}
+          {estado.etapa === 3 && <Passo3Resumo estado={estado} despachar={despachar} />}
+          {estado.etapa >= 4 && <EmConstrucao />}
         </div>
         <div className="mt-6">
           <ComecarDeNovo

@@ -10,7 +10,7 @@ const MSG_NUMERO = 'Digite um número.';
 const MSG_UNIDADE = 'Digite só o número, sem R$ ou unidade.';
 const MSG_ZERO = 'O valor precisa ser maior que zero.';
 const MSG_RC = 'O rendimento não pode passar de 100%.';
-const MSG_AVISO = 'Confira o valor: ele está fora do que o Confina Brasil observou.';
+export const MSG_AVISO = 'Confira o valor: ele está fora do que o Confina Brasil observou.';
 
 // "R$" em qualquer posição, ou um número seguido de unidade ("14 kg", "85%", "1,6 kg/cab./dia").
 // "1e3" não casa (há dígito depois da letra) e cai em "Digite um número.".

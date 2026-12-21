@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { campoPorChave } from '../data/campos';
 import type { Divergencia } from '../lib/consistencia';
@@ -136,26 +136,36 @@ export default function AvisoDivergencias({ divergencias, estado, despachar, con
   const vivos = divergencias.map((s) => conferencia.divergencias.find((d) => d.chave === s.chave) ?? s);
   const pendentes = vivos.filter((d) => d.gravidade === 'relevante' && decisaoVigente(estado, d.chave, d.assinatura) === null);
 
-  function aoTeclar(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      aoFechar();
-      return;
+  // Teclado no documento inteiro (não só dentro da janela): depois de um clique em texto ou no fundo da janela o foco fica no
+  // <body>, fora da árvore do portal, e um ouvinte da janela não receberia a tecla. Esc fecha sem decidir; Tab e Shift+Tab
+  // prendem o foco dentro da janela, também quando o foco está no <body> ou fora dela.
+  const fecharAtual = useRef(aoFechar);
+  fecharAtual.current = aoFechar;
+  useEffect(() => {
+    function aoTeclar(e: globalThis.KeyboardEvent) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        fecharAtual.current();
+        return;
+      }
+      if (e.key !== 'Tab' || !janela.current) return;
+      const itens = [...janela.current.querySelectorAll<HTMLElement>(FOCAVEIS)].filter((el) => !el.closest('[hidden]'));
+      if (itens.length === 0) return;
+      const primeiro = itens[0];
+      const ultimo = itens[itens.length - 1];
+      const atual = document.activeElement;
+      const dentro = atual !== null && janela.current.contains(atual);
+      if (e.shiftKey && (atual === primeiro || atual === titulo.current || !dentro)) {
+        e.preventDefault();
+        ultimo.focus();
+      } else if (!e.shiftKey && (atual === ultimo || !dentro)) {
+        e.preventDefault();
+        primeiro.focus();
+      }
     }
-    if (e.key !== 'Tab' || !janela.current) return;
-    const itens = [...janela.current.querySelectorAll<HTMLElement>(FOCAVEIS)].filter((el) => !el.closest('[hidden]'));
-    if (itens.length === 0) return;
-    const primeiro = itens[0];
-    const ultimo = itens[itens.length - 1];
-    const atual = document.activeElement;
-    if (e.shiftKey && (atual === primeiro || atual === titulo.current || !janela.current.contains(atual))) {
-      e.preventDefault();
-      ultimo.focus();
-    } else if (!e.shiftKey && (atual === ultimo || !janela.current.contains(atual))) {
-      e.preventDefault();
-      primeiro.focus();
-    }
-  }
+    document.addEventListener('keydown', aoTeclar);
+    return () => document.removeEventListener('keydown', aoTeclar);
+  }, []);
 
   function decidirTodos(tipo: TipoDecisao) {
     aoDecidir(pendentes.map((divergencia) => ({ divergencia, tipo })));
@@ -166,7 +176,7 @@ export default function AvisoDivergencias({ divergencias, estado, despachar, con
   const botaoGeralSecundario = ACAO_SECUNDARIA;
 
   return createPortal(
-    <div className="aviso-fundo" onKeyDown={aoTeclar}>
+    <div className="aviso-fundo">
       <div
         ref={janela}
         role="dialog"
@@ -184,7 +194,10 @@ export default function AvisoDivergencias({ divergencias, estado, despachar, con
           </p>
           <ul className="mt-4 flex flex-col gap-4">
             {vivos.map((d) => (
-              <Bloco key={d.chave} d={d} estado={estado} despachar={despachar} conferencia={conferencia} aoDecidir={aoDecidir} aoRevisar={aoRevisar} />
+              <Bloco
+                key={d.chave}
+                d={d}
+                estado={estado} despachar={despachar} conferencia={conferencia} aoDecidir={aoDecidir} aoRevisar={aoRevisar} />
             ))}
           </ul>
         </div>

@@ -460,3 +460,51 @@ describe('aviso consolidado: foco, teclado e linguagem', () => {
     expect(t).toContain('Dados usados');
   });
 });
+
+describe('aviso consolidado: teclado depois de clicar em área não focável (fix I1)', () => {
+  it('clicar em texto do diálogo e apertar Esc fecha sem decidir e devolve o foco ao gatilho', async () => {
+    guardar(TRES);
+    render(<App />);
+    const usuario = userEvent.setup();
+    const gatilho = conferir();
+    await usuario.click(gatilho);
+    await usuario.click(screen.getByText(/Os valores abaixo não fecham/));
+    expect(document.activeElement).toBe(document.body);
+    await usuario.keyboard('{Escape}');
+    expect(dialogo()).toBeNull();
+    expect(guardado().decisoes).toEqual({});
+    await waitFor(() => expect(gatilho).toHaveFocus());
+  });
+
+  it('clicar em texto e apertar Tab leva ao primeiro item da janela; Shift+Tab, ao último; nunca sai', async () => {
+    guardar(TRES);
+    render(<App />);
+    const usuario = userEvent.setup();
+    await usuario.click(conferir());
+    const d = screen.getByRole('dialog');
+    await usuario.click(screen.getByText(/Os valores abaixo não fecham/));
+    expect(document.activeElement).toBe(document.body);
+    await usuario.tab();
+    expect(document.activeElement).toBe(d.querySelector('button'));
+    await usuario.click(screen.getByText(/Os valores abaixo não fecham/));
+    await usuario.tab({ shift: true });
+    expect(document.activeElement).toBe(emDialogo().getByRole('button', { name: 'Decidir depois' }));
+    for (let i = 0; i < 30; i++) {
+      await usuario.click(screen.getByText(/Os valores abaixo não fecham/));
+      await usuario.tab();
+      expect(d.contains(document.activeElement)).toBe(true);
+    }
+  });
+
+  it('depois que o aviso fecha, Esc e Tab voltam ao comportamento normal da página', async () => {
+    guardar(UMA);
+    render(<App />);
+    const usuario = userEvent.setup();
+    await usuario.click(conferir());
+    await usuario.keyboard('{Escape}');
+    expect(dialogo()).toBeNull();
+    await usuario.tab();
+    expect(document.activeElement).not.toBe(document.body);
+  });
+});
+

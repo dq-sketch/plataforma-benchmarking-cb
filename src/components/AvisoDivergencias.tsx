@@ -196,9 +196,11 @@ export default function AvisoDivergencias({ divergencias, estado, despachar, con
         className="aviso-janela area-clara rounded-chip border-2 border-fundo-2"
       >
         <div className="aviso-corpo p-4 sm:p-6">
-          <h2 ref={titulo} id={idTitulo} tabIndex={-1} className="text-xl leading-tight outline-none sm:text-3xl wrap-anywhere">
-            {TITULO_AVISO}
-          </h2>
+          <div className="area-verde -mx-4 -mt-4 mb-4 rounded-t-chip border-b-4 border-linha px-4 py-2 sm:-mx-6 sm:-mt-6 sm:px-6 sm:py-3">
+            <h2 ref={titulo} id={idTitulo} tabIndex={-1} className="text-xl leading-tight outline-none sm:text-3xl wrap-anywhere">
+              {TITULO_AVISO}
+            </h2>
+          </div>
           <p id={idTexto} className="mt-2 max-w-3xl">
             {TEXTO_AVISO}
           </p>

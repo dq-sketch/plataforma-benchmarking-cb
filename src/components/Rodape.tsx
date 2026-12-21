@@ -13,7 +13,7 @@ export const AVISO_DADOS =
 
 export default function Rodape() {
   return (
-    <footer className="border-t border-linha">
+    <footer className="area-verde border-t-4 border-linha bg-fundo-3">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 pt-8 pb-24 text-base">
         <p data-testid="aviso-dados">{AVISO_DADOS}</p>
         <p data-testid="credito">

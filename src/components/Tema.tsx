@@ -28,25 +28,27 @@ export default function Tema({ tema, aberto, aoAlternar, ctx }: Props) {
   const nomes = tema.capitulos.map((id) => TITULOS.get(id) ?? id);
 
   return (
-    <section id={tema.id} aria-labelledby={idTitulo} className="alvo-ancora mt-8 rounded-chip border border-linha p-4 sm:p-6">
-      <h2 id={idTitulo} className="text-2xl leading-tight sm:text-4xl">
-        <Recolhivel aberto={aberto} aoAlternar={aoAlternar} idRegiao={idRegiao}>
-          {tema.titulo}
-        </Recolhivel>
-      </h2>
-      <p className="mt-2 max-w-3xl text-lg">{tema.descricao}</p>
-      <p className="mt-2 text-base">
-        {figuras} {figuras === 1 ? 'figura' : 'figuras'} · capítulos: {nomes.join(', ')}
-      </p>
-      <div id={idRegiao} hidden={!aberto}>
+    <section id={tema.id} aria-labelledby={idTitulo} className="alvo-ancora mt-8 rounded-chip border border-fundo-2">
+      <div className={`area-verde border-b-4 border-linha p-4 sm:p-6 ${aberto ? 'rounded-t-chip' : 'rounded-chip border-b-0'}`}>
+        <h2 id={idTitulo} className="text-2xl leading-tight sm:text-4xl">
+          <Recolhivel aberto={aberto} aoAlternar={aoAlternar} idRegiao={idRegiao}>
+            {tema.titulo}
+          </Recolhivel>
+        </h2>
+        <p className="mt-2 max-w-3xl text-lg">{tema.descricao}</p>
+        <p className="mt-2 text-base">
+          {figuras} {figuras === 1 ? 'figura' : 'figuras'} · capítulos: {nomes.join(', ')}
+        </p>
+      </div>
+      <div id={idRegiao} hidden={!aberto} className="px-4 pb-6 sm:px-6">
         {aberto && (
           <>
-            <ul aria-label={`Capítulos de ${tema.titulo}`} className="mt-4 flex flex-wrap gap-2">
+            <ul aria-label={`Capítulos de ${tema.titulo}`} className="mt-6 flex flex-wrap gap-2">
               {tema.capitulos.map((id) => (
                 <li key={id}>
                   <a
                     href={`#${id}`}
-                    className="inline-flex min-h-12 items-center rounded-chip border border-linha px-3 text-base font-bold text-texto hover:bg-fundo-2"
+                    className="inline-flex min-h-12 items-center rounded-chip border-2 border-fundo-2 px-3 text-base font-bold text-texto-pagina hover:bg-fundo-2 hover:text-texto"
                   >
                     {TITULOS.get(id) ?? id}
                   </a>

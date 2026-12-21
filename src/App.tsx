@@ -26,7 +26,7 @@ function armazenamento(): Storage | null {
 const IDS_TEMAS = TEMAS.map((t) => t.id);
 
 const BOTAO_DA_LISTA =
-  'inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-chip border border-linha px-4 text-base font-bold text-texto hover:bg-fundo-2';
+  'inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-chip border-2 border-fundo-2 px-4 text-base font-bold text-texto-pagina hover:bg-fundo-2 hover:text-texto';
 
 export default function App() {
   const [estado, despachar] = useReducer(reduzir, undefined, () => {

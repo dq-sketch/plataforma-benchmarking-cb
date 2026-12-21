@@ -3,7 +3,7 @@ import logoScot from '../assets/scot-consultoria.webp';
 
 export default function Cabecalho() {
   return (
-    <header className="border-y border-linha bg-fundo-3">
+    <header className="area-verde border-b-2 border-linha bg-fundo-3">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <img src={logoConfina} alt="Confina Brasil" width={201} height={54} className="h-10 w-auto sm:h-12" />

@@ -50,7 +50,7 @@ export default function BarraTopo({ temas, ativo, ufs, aoAbrirTema, aoIrParaMeus
     ufs.length > 0 ? `${rotuloEstados} ${ufs.length === 1 ? 'selecionado' : 'selecionados'}: ${nomes}` : 'Meus dados';
 
   return (
-    <div className="barra-topo sticky top-0 z-20 border-b border-linha bg-fundo-3">
+    <div className="barra-topo area-verde sticky top-0 z-20 border-b-2 border-linha">
       <div className="mx-auto flex h-full max-w-5xl items-center gap-2 px-2 sm:px-4 @container">
         <nav aria-label="Temas" className="min-w-0 flex-1 @max-estreito:hidden">
           <ul ref={lista} className="barra-temas flex gap-2 overflow-x-auto">

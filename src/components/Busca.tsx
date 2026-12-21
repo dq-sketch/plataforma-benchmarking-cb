@@ -44,7 +44,7 @@ export default function Busca({ aoEscolher }: Props) {
       id={ID_BUSCA}
       role="search"
       aria-label="Busca interna"
-      className="area-clara alvo-ancora mt-8 rounded-chip border border-trilha p-4 sm:p-5"
+      className="area-clara alvo-ancora mt-8 rounded-chip border border-borda p-4 sm:p-5"
     >
       <label htmlFor={idCampo} className="block text-lg font-bold">
         Buscar nos resultados

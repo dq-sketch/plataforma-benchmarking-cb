@@ -23,7 +23,7 @@ export function CartaoFigura({ fig, titulo, conclusao, children, nota }: CartaoF
   const idTitulo = `${base}-titulo`;
   const temConclusao = conclusao !== null && conclusao !== undefined && conclusao !== false && conclusao !== '';
   return (
-    <article aria-labelledby={`${idFig} ${idTitulo}`} className="area-clara @container rounded-chip border border-trilha p-4 sm:p-5">
+    <article aria-labelledby={`${idFig} ${idTitulo}`} className="area-clara @container rounded-chip border border-borda p-4 sm:p-5">
       <p id={idFig} className="text-sm font-bold">
         {fig}
       </p>

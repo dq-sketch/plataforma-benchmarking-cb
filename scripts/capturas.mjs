@@ -215,7 +215,7 @@ try {
       if (cena.fechada) {
         // A página inicial só tem os títulos dos temas: nenhum capítulo nem figura pode estar desenhado.
         const aberto = await pagina.evaluate((temas) => ({
-          expandidos: temas.filter((id) => document.querySelector(`#${id} > h2 button`)?.getAttribute('aria-expanded') !== 'false').length,
+          expandidos: temas.filter((id) => document.querySelector(`#${id} h2 button`)?.getAttribute('aria-expanded') !== 'false').length,
           capitulos: document.querySelectorAll('main section section[id]').length,
           cartoes: document.querySelectorAll('main article').length,
         }), TEMAS);
@@ -345,7 +345,7 @@ try {
             existe: el !== null,
             topo: el?.getBoundingClientRect().top ?? null,
             barraFundo: barra.bottom,
-            abertos: temas.filter((t) => document.querySelector(`#${t} > h2 button`)?.getAttribute('aria-expanded') === 'true').length,
+            abertos: temas.filter((t) => document.querySelector(`#${t} h2 button`)?.getAttribute('aria-expanded') === 'true').length,
           };
         }, [alvo, TEMAS]);
         if (!pos.existe || pos.abertos !== 1 || pos.topo < pos.barraFundo - 1) {

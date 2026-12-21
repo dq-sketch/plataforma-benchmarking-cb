@@ -158,7 +158,7 @@ export default function ComeceVoce({ estado, despachar }: Props) {
   }
 
   return (
-    <section id="comece" aria-labelledby={`${prefixo}-titulo`} className="area-clara alvo-ancora mt-8 rounded-chip p-4 sm:p-6">
+    <section id="comece" aria-labelledby={`${prefixo}-titulo`} className="area-clara alvo-ancora mt-8 rounded-chip border border-borda border-t-8 border-t-fundo p-4 sm:p-6">
       <h2 ref={titulo} id={`${prefixo}-titulo`} tabIndex={-1} className="text-3xl leading-tight outline-none sm:text-4xl">
         Comece por você
       </h2>

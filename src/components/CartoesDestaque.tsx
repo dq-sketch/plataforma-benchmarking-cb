@@ -21,13 +21,13 @@ export default function CartoesDestaque() {
       </h2>
       <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {DESTAQUES.map((d) => (
-          <li key={d.id} className="area-clara rounded-chip border border-trilha p-4 sm:p-5">
+          <li key={d.id} className="area-verde rounded-chip border-b-4 border-linha p-4 sm:p-5">
             <p className="flex flex-wrap items-baseline gap-x-2">
               <span className="font-titulo text-5xl leading-none font-normal tracking-wide break-words">{d.valor}</span>
               {d.unidade && <span className="text-lg font-bold">{d.unidade}</span>}
             </p>
             <p className="mt-2 text-lg">{d.legenda}</p>
-            <p className="mt-3 border-t border-trilha pt-2 text-sm">{textoDaFonte(d)}</p>
+            <p className="mt-3 border-t border-linha pt-2 text-sm">{textoDaFonte(d)}</p>
           </li>
         ))}
       </ul>

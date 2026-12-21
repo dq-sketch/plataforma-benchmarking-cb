@@ -230,8 +230,9 @@
   /*
    * Botão "Voltar para o topo" (src/components/VoltarAoTopo.tsx): fixo no canto inferior direito, acima da área segura do aparelho
    * (`env(safe-area-inset-bottom)`), com alvo de 3 rem. Camada 30: acima do conteúdo e da barra do topo (20), abaixo do aviso de
-   * divergências (50), que o cobre; com o aviso aberto some de vez. O anel de foco é duplo (branco por fora, tinta por dentro) para
-   * aparecer tanto sobre o verde da página quanto sobre as áreas brancas dos gráficos.
+   * divergências (50), que o cobre; com o aviso aberto some de vez. Dourado com contorno tinta de 2px: o contorno (15,2:1 sobre a página
+   * clara) é o que o separa do fundo claro (o dourado sozinho dá 2,47:1); sobre o verde do rodapé o dourado já passa de 3:1. O anel de foco é
+   * duplo (branco por fora, tinta por dentro) para aparecer sobre a página clara, sobre o verde do rodapé e sobre as áreas brancas.
    */
   .botao-topo {
     position: fixed;

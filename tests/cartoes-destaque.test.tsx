@@ -54,7 +54,9 @@ describe('CartoesDestaque', () => {
       expect(screen.getAllByText(d.valor).some((el) => el.classList.contains('font-titulo'))).toBe(true);
     }
     expect(container.textContent).not.toMatch(/n\s*=|GCM|percentil/i);
-    expect(container.querySelector('.area-clara')).not.toBeNull();
+    // Cartões de destaque são estrutura: verdes (área verde, texto branco, anel de foco claro), nunca área clara.
+    expect(container.querySelector('.area-verde')).not.toBeNull();
+    expect(container.querySelector('.area-clara')).toBeNull();
   });
 });
 

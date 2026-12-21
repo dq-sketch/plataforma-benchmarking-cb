@@ -145,3 +145,12 @@ describe('nenhum erro conhecido na tela (4 seleções x números do produtor vaz
     for (const id of ['indices', 'custos']) expect(document.getElementById(id)!.textContent, id).not.toMatch(/\bidades?\b|\bmeses\b/i);
   });
 });
+
+describe('cor do marcador do produtor: o texto do cliente diz "losango dourado" (lista nomeada)', () => {
+  it('a abertura de Índices técnicos e a conclusão da Tabela 20 não dizem mais "losango preto"', () => {
+    expect(CORRECOES_TEXTO.some((c) => c.id === 'marcador-voce-losango-dourado' && c.motivo.length > 0)).toBe(true);
+    renderizarAppAberto();
+    expect(document.getElementById('indices')!.textContent).toContain('aparecem marcados com o losango dourado.');
+    expect(document.body.textContent).not.toContain('losango preto');
+  });
+});

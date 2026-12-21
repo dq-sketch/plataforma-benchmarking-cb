@@ -302,7 +302,7 @@ describe('Tabela 18 e Tabela 20: réguas de machos e fêmeas em blocos separados
 
   it('a conclusão da Tabela 20 cita os números do produtor também quando só as fêmeas foram preenchidas', () => {
     const t = textoCorrido(figura('Tabela 20').conclusao(ctxCom([], { 'femeas.gmd': '1,2' })));
-    expect(t).toContain('Os seus números estão marcados com o losango preto.');
+    expect(t).toContain('Os seus números estão marcados com o losango dourado.');
     expect(textoCorrido(figura('Tabela 20').conclusao(ctxCom([])))).toContain('Preencha "Seus índices" logo acima');
   });
 

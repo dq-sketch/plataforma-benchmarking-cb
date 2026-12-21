@@ -133,6 +133,13 @@ export const CORRECOES_TEXTO: readonly CorrecaoTexto[] = [
     para: 'Raio médio por faixa de capacidade estática. Sua faixa, se informada, aparece em vermelho.',
     motivo: 'A página não reproduz a "regra de bolso" (regressão do raio por porte) nem estima o raio esperado: a nota fala só das barras por faixa.',
   },
+  // ---- cor do marcador do produtor: no HTML do cliente era preto; agora o "Você" é um losango dourado com contorno preto ----
+  {
+    id: 'marcador-voce-losango-dourado',
+    de: 'losango preto',
+    para: 'losango dourado',
+    motivo: 'O "Você" é um losango dourado com contorno preto (decisão do cliente de 2026-12-21, paleta); o HTML dizia "losango preto" (abertura de Índices técnicos e Tabela 20).',
+  },
   // ---- pessoas: singular quando o produtor digita 1 (o HTML escreve sempre o plural) ----
   {
     id: 'um-colaborador-singular',

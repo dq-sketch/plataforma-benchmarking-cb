@@ -61,7 +61,7 @@ const TABELA_20 = definirFigura({
         gasta <strong>147 kg de MS por arroba</strong> e rende <strong>55,8%</strong>. A distância entre o melhor e o pior é
         grande: a eficiência biológica vai de 114 a 197 kg MS/@.
         {preencheu
-          ? ' Os seus números estão marcados com o losango preto.'
+          ? ' Os seus números estão marcados com o losango dourado.'
           : ' Preencha "Seus índices" logo acima para ver onde você está.'}
       </>
     );

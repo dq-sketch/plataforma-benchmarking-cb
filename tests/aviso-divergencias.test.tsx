@@ -508,3 +508,67 @@ describe('aviso consolidado: teclado depois de clicar em área não focável (fi
   });
 });
 
+describe('aviso consolidado: cadeia GMD → CA visível em texto (Ruling 15)', () => {
+  const NOTA_CADEIA = 'Este cálculo muda se você usar o valor calculado do GMD.';
+  const NOTA_GERAL = 'Ao utilizar todos, cada cálculo considera os valores calculados já aceitos acima.';
+
+  it('a nota aparece só no bloco do CA cujo GMD também está pendente, e a linha geral junto às ações gerais', async () => {
+    guardar(TRES);
+    render(<App />);
+    await userEvent.setup().click(conferir());
+    expect(texto(bloco('machos.ca'))).toContain(NOTA_CADEIA);
+    expect(texto(bloco('machos.gmd'))).not.toContain(NOTA_CADEIA);
+    expect(texto(bloco('femeas.gmd'))).not.toContain(NOTA_CADEIA);
+    // junto às ações gerais: no fim do corpo, logo acima do rodapé (que só tem os botões, para nunca sair da tela)
+    const nota = screen.getByText(NOTA_GERAL);
+    expect(document.querySelector('.aviso-corpo')!.contains(nota)).toBe(true);
+    expect(nota.closest('[role="dialog"]')!.querySelector('.aviso-corpo')!.lastElementChild).toBe(nota);
+  });
+
+  it('sem GMD pendente junto, nenhuma das duas notas aparece', async () => {
+    guardar(UMA);
+    render(<App />);
+    await userEvent.setup().click(conferir());
+    expect(document.body.textContent).not.toContain(NOTA_CADEIA);
+    expect(document.body.textContent).not.toContain(NOTA_GERAL);
+  });
+
+  it('decidir o GMD antes: a nota some e o bloco do CA mostra o cálculo sobre o GMD calculado', async () => {
+    guardar(TRES);
+    render(<App />);
+    const usuario = userEvent.setup();
+    await usuario.click(conferir());
+    expect(texto(bloco('machos.ca'))).toContain('Calculado pela plataforma ≈ 6,5 kg MS/kg PV');
+    await usuario.click(within(bloco('machos.gmd')).getByRole('button', { name: 'Usar o valor calculado' }));
+    expect(texto(bloco('machos.ca'))).not.toContain(NOTA_CADEIA);
+    expect(texto(bloco('machos.ca'))).toMatch(/Calculado pela plataforma ≈ 7,0 kg MS\/kg PV/);
+  });
+
+  it('"Utilizar todos os calculados" grava o CA sobre o GMD aceito (≈ 7,0, não 6,5) e o aviso não reabre', async () => {
+    guardar(TRES);
+    render(<App />);
+    const usuario = userEvent.setup();
+    await usuario.click(conferir());
+    await usuario.click(emDialogo().getByRole('button', { name: 'Utilizar todos os calculados' }));
+    const e = guardado();
+    expect(e.decisoes['machos.gmd'].calculado).toBeCloseTo(1.48, 2);
+    expect(e.decisoes['machos.ca'].calculado).toBeGreaterThan(6.95);
+    expect(e.decisoes['machos.ca'].calculado).toBeLessThan(7.1);
+    expect(divergenciasPendentes(e)).toEqual([]);
+    await usuario.click(conferir());
+    expect(dialogo()).toBeNull();
+  });
+
+  it('"Manter todos os informados" não é afetado: o CA fica com o cálculo sobre o GMD informado', async () => {
+    guardar(TRES);
+    render(<App />);
+    const usuario = userEvent.setup();
+    await usuario.click(conferir());
+    await usuario.click(emDialogo().getByRole('button', { name: 'Manter todos os informados' }));
+    const e = guardado();
+    expect(e.decisoes['machos.ca'].decisao).toBe('manter');
+    expect(e.decisoes['machos.ca'].calculado).toBeGreaterThan(6.4);
+    expect(e.decisoes['machos.ca'].calculado).toBeLessThan(6.6);
+    expect(divergenciasPendentes(e)).toEqual([]);
+  });
+});

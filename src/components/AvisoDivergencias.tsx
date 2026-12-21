@@ -43,6 +43,7 @@ function Linha({ rotulo, children }: { rotulo: string; children: string }) {
 
 function Bloco({
   d,
+  dependeDoGmdPendente,
   estado,
   despachar,
   conferencia,
@@ -50,6 +51,8 @@ function Bloco({
   aoRevisar,
 }: {
   d: Divergencia;
+  /** O GMD do mesmo sexo também está pendente: o cálculo deste bloco (CA) muda se o produtor usar o GMD calculado. */
+  dependeDoGmdPendente: boolean;
   estado: EstadoPagina;
   despachar: (a: Acao) => void;
   conferencia: Conferencia;
@@ -77,6 +80,11 @@ function Bloco({
           <Linha rotulo="Diferença">{`${textoDaDiferenca(d.diferenca)} (valor informado em relação ao calculado)`}</Linha>
         </tbody>
       </table>
+      {dependeDoGmdPendente && (
+        <p data-nota-cadeia="" className="mt-2 text-base">
+          Este cálculo muda se você usar o valor calculado do GMD.
+        </p>
+      )}
       <MemoriaCalculo chave={d.chave} estado={estado} despachar={despachar} conferencia={conferencia} />
       <div role="group" aria-labelledby={idTitulo} className="mt-3 flex flex-wrap gap-2">
         <button type="button" className={`${BOTAO_SECUNDARIO} flex-1 basis-36 text-center`} onClick={() => aoRevisar([d])}>
@@ -135,6 +143,8 @@ export default function AvisoDivergencias({ divergencias, estado, despachar, con
   // cálculo do CA, e a decisão sobre o CA só vale para o cálculo que o produtor viu).
   const vivos = divergencias.map((s) => conferencia.divergencias.find((d) => d.chave === s.chave) ?? s);
   const pendentes = vivos.filter((d) => d.gravidade === 'relevante' && decisaoVigente(estado, d.chave, d.assinatura) === null);
+
+  const temCadeia = vivos.some((d) => d.regra === 'R5' && pendentes.some((p) => p.chave === `${d.sexo}.gmd`));
 
   // Teclado no documento inteiro (não só dentro da janela): depois de um clique em texto ou no fundo da janela o foco fica no
   // <body>, fora da árvore do portal, e um ouvinte da janela não receberia a tecla. Esc fecha sem decidir; Tab e Shift+Tab
@@ -197,9 +207,16 @@ export default function AvisoDivergencias({ divergencias, estado, despachar, con
               <Bloco
                 key={d.chave}
                 d={d}
+                dependeDoGmdPendente={d.regra === 'R5' && pendentes.some((p) => p.chave === `${d.sexo}.gmd`)}
                 estado={estado} despachar={despachar} conferencia={conferencia} aoDecidir={aoDecidir} aoRevisar={aoRevisar} />
             ))}
           </ul>
+          {/* No fim do corpo, colado ao rodapé: no rodapé fixo a linha tomaria a janela inteira com letra 200%. */}
+          {temCadeia && (
+            <p data-nota-geral="" className="mt-4 text-base">
+              Ao utilizar todos, cada cálculo considera os valores calculados já aceitos acima.
+            </p>
+          )}
         </div>
         <div role="group" aria-label="Ações para todos os indicadores" className="aviso-rodape flex flex-wrap gap-2 border-t-2 border-trilha p-2 sm:p-4">
           <button type="button" className={botaoGeralSecundario} disabled={pendentes.length === 0} onClick={() => aoRevisar(pendentes)}>

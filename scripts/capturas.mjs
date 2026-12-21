@@ -47,7 +47,8 @@ const TODOS_OS_CAPITULOS = ['manejo', 'indices', 'custos', 'reposicao', 'venda',
 // `html { font-size: N% }` depois de abrir a página (tudo no projeto é em rem, então é o que o aparelho faria).
 // `armazenado` pré-enche o sessionStorage; `fechada` deixa os temas fechados (como a página nasce); `busca` digita a consulta no campo
 // de busca antes das conferências; `ir` (id de tema) clica no link da barra e confere que o título do tema não fica atrás dela;
-// `vista` grava também só o que cabe na tela naquele ponto.
+// `vista` grava também só o que cabe na tela naquele ponto; `voltarAoTopo` confere o botão "Voltar para o topo" (some no topo, aparece
+// depois de rolar, não cobre a barra, o rodapé nem "Ver meus índices técnicos", rola ao topo e leva o foco ao título).
 const CENAS = [
   // Página inicial como o visitante a encontra: cartões de destaque, busca, "Comece por você" e os cinco temas fechados.
   { nome: 'inicio-fechado', armazenado: null, fechada: true },
@@ -93,6 +94,20 @@ const CENAS = [
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
     capitulos: ['sanidade', 'infra', 'pessoas', 'iep'],
     periodo: true,
+  },
+  {
+    // Botão "Voltar para o topo": com a página cheia (GO e TO, dados digitados), a 360 e 1280 px, e com letra em 200% a 360 px.
+    nome: 'voltar-ao-topo',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
+    larguras: [360, 1280],
+    voltarAoTopo: true,
+  },
+  {
+    nome: 'voltar-ao-topo-fonte-200',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
+    larguras: [360],
+    fonte: 200,
+    voltarAoTopo: true,
   },
   {
     // Os últimos temas da barra (a lista rola por dentro): ao ir para eles, o botão atual tem de ficar inteiro à vista na lista.
@@ -428,9 +443,107 @@ try {
           console.log(`${cena.nome} (tema atual ${id}) ${largura}px: ${arq}`);
         }
       }
+      if (cena.voltarAoTopo) {
+        const rolarPara = async (y) => {
+          await pagina.evaluate((alvo) => window.scrollTo({ top: alvo, behavior: 'instant' }), y);
+          await pagina.waitForTimeout(250); // o evento de rolagem chega no próximo quadro
+        };
+        await rolarPara(0);
+        const noTopo = await pagina.locator('.botao-topo').count();
+        await rolarPara(300);
+        const pouco = await pagina.locator('.botao-topo').count();
+        if (noTopo !== 0 || pouco !== 0) {
+          estourou = true;
+          console.error(`ERRO: o botão "Voltar para o topo" devia estar ausente no topo e depois de rolar 300 px em ${cena.nome} ${largura}px (${noTopo}, ${pouco})`);
+        }
+        await rolarPara(2500);
+        await pagina.waitForSelector('.botao-topo');
+        const geometria = await pagina.evaluate(() => {
+          const b = document.querySelector('.botao-topo');
+          const r = b.getBoundingClientRect();
+          const barra = document.querySelector('.barra-topo').getBoundingClientRect();
+          const centro = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return {
+            largura: r.width, altura: r.height, direita: window.innerWidth - r.right, baixo: window.innerHeight - r.bottom,
+            sobreABarra: r.top < barra.bottom, naFrente: centro === b || b.contains(centro),
+            nome: b.getAttribute('aria-label'), texto: b.textContent.trim(),
+            larguraPagina: document.documentElement.scrollWidth,
+          };
+        });
+        if (geometria.largura < 48 || geometria.altura < 48 || geometria.direita < 8 || geometria.baixo < 8 || geometria.sobreABarra || !geometria.naFrente
+          || geometria.nome !== 'Voltar para o topo da página' || geometria.texto !== 'Topo' || geometria.larguraPagina > innerWidth) {
+          estourou = true;
+          console.error(`ERRO: o botão "Voltar para o topo" está mal posicionado ou mal nomeado em ${cena.nome} ${largura}px: ${JSON.stringify(geometria)}`);
+        }
+        const vistaBotao = resolve(PASTA, `${cena.nome}-botao-${largura}.png`);
+        await pagina.screenshot({ path: vistaBotao });
+        console.log(`${cena.nome} (botão à vista) ${largura}px: ${vistaBotao}`);
+        // Não cobre o conteúdo no fim da página (rodapé) nem os botões de ação do painel (rolados para a borda inferior da tela).
+        await pagina.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+        const cobre = await pagina.evaluate(() => {
+          const b = document.querySelector('.botao-topo').getBoundingClientRect();
+          const bate = (r) => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top;
+          return [...document.querySelectorAll('footer p')].filter((p) => bate(p.getBoundingClientRect())).map((p) => p.textContent.slice(0, 30));
+        });
+        if (cobre.length > 0) {
+          estourou = true;
+          console.error(`ERRO: o botão "Voltar para o topo" cobre o rodapé em ${cena.nome} ${largura}px: ${JSON.stringify(cobre)}`);
+        }
+        const fimDaPagina = resolve(PASTA, `${cena.nome}-fim-${largura}.png`);
+        await pagina.screenshot({ path: fimDaPagina });
+        console.log(`${cena.nome} (fim da página) ${largura}px: ${fimDaPagina}`);
+        // "Ver meus índices técnicos", rolado até ficar logo acima da borda inferior da tela (onde alguém o tocaria), não pode ficar
+        // coberto pelo botão do topo.
+        for (const nomeBotao of ['Ver meus índices técnicos']) {
+          const alvo = pagina.getByRole('link', { name: nomeBotao });
+          if ((await alvo.count()) === 0) continue;
+          await alvo.first().evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            window.scrollBy({ top: r.bottom - window.innerHeight + 90, behavior: 'instant' });
+          });
+          await pagina.waitForTimeout(200);
+          const sobreposto = await pagina.evaluate((nomeAlvo) => {
+            const b = document.querySelector('.botao-topo')?.getBoundingClientRect();
+            const el = [...document.querySelectorAll('a[href]')].find((x) => x.textContent.trim() === nomeAlvo);
+            if (!b || !el) return null;
+            const r = el.getBoundingClientRect();
+            const centro = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return {
+              cobreOCentro: centro !== el && !el.contains(centro),
+              areaCoberta: Math.max(0, Math.min(r.right, b.right) - Math.max(r.left, b.left)) * Math.max(0, Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top)),
+            };
+          }, nomeBotao);
+          const arquivoBotao = resolve(PASTA, `${cena.nome}-indices-${largura}.png`);
+          await pagina.screenshot({ path: arquivoBotao });
+          console.log(`${cena.nome} ("${nomeBotao}" perto da borda) ${largura}px: ${arquivoBotao} ${JSON.stringify(sobreposto)}`);
+          if (sobreposto?.cobreOCentro) {
+            estourou = true;
+            console.error(`ERRO: o botão "Voltar para o topo" cobre o centro de "${nomeBotao}" em ${cena.nome} ${largura}px`);
+          }
+        }
+        // Clicar: rola ao topo, o botão some e o foco vai ao título principal.
+        await rolarPara(2500);
+        await pagina.locator('.botao-topo').click();
+        let anterior = -1;
+        for (let i = 0; i < 60; i++) {
+          const y = await pagina.evaluate(() => window.scrollY);
+          if (y === 0 || y === anterior) break;
+          anterior = y;
+          await pagina.waitForTimeout(150);
+        }
+        await pagina.waitForTimeout(300);
+        const depois = await pagina.evaluate(() => ({
+          y: window.scrollY, botoes: document.querySelectorAll('.botao-topo').length,
+          foco: document.activeElement?.tagName, focoId: document.activeElement?.id,
+        }));
+        if (depois.y !== 0 || depois.botoes !== 0 || depois.foco !== 'H1' || depois.focoId !== 'inicio-da-pagina') {
+          estourou = true;
+          console.error(`ERRO: depois de clicar em "Voltar para o topo" a página não voltou ao topo com o foco no título em ${cena.nome} ${largura}px: ${JSON.stringify(depois)}`);
+        }
+      }
       if (cena.capitulos) {
         // A barra fixa cobriria o topo das fotos de seção: some só durante as fotos (não muda o layout).
-        await pagina.addStyleTag({ content: '.barra-topo { visibility: hidden !important; }' });
+        await pagina.addStyleTag({ content: '.barra-topo, .botao-topo { visibility: hidden !important; }' });
         for (const id of cena.capitulos) {
           const arquivoCap = resolve(PASTA, `${cena.nome}-${id}-${largura}.png`);
           await pagina.locator(`section#${id}`).screenshot({ path: arquivoCap });

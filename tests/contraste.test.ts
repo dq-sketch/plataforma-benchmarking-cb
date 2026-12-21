@@ -48,6 +48,13 @@ describe('razaoContraste (WCAG)', () => {
 
 describe('contraste das cores do tema (src/index.css)', () => {
   const textoSobreFundo: Array<[string, string, string]> = [
+    // Página clara (Tarefa 12): leitura longa em texto preto sobre o fundo claro da página; verde só na estrutura.
+    ['texto da página (preto) sobre o fundo claro da página', 'texto-pagina', 'pagina'],
+    ['texto preto sobre o fundo claro da página', 'texto-escuro', 'pagina'],
+    ['verde (links e botões principais) sobre o fundo claro da página', 'verde', 'pagina'],
+    ['texto de erro sobre o fundo claro da página', 'erro', 'pagina'],
+    ['rótulo do estado selecionado (coral) sobre o fundo claro da página', 'destaque-estado', 'pagina'],
+    ['texto de gráfico (tinta) sobre o fundo claro da página', 'tinta', 'pagina'],
     ['texto branco sobre fundo verde', 'texto', 'fundo'],
     ['texto branco sobre fundo verde 2', 'texto', 'fundo-2'],
     ['texto branco sobre fundo verde 3', 'texto', 'fundo-3'],
@@ -77,6 +84,21 @@ describe('contraste das cores do tema (src/index.css)', () => {
   });
 
   const graficos: Array<[string, string, string]> = [
+    // Página clara (Tarefa 12): bordas, anéis e apoios sobre o fundo claro e sobre o branco dos cartões.
+    ['borda dos cartões e da busca (--cor-borda) sobre o fundo claro da página', 'borda', 'pagina'],
+    ['borda dos cartões e da busca (--cor-borda) sobre o branco', 'borda', 'grafico'],
+    ['borda dos botões e das opções (fundo-2) sobre o fundo claro da página', 'fundo-2', 'pagina'],
+    ['borda de erro sobre o fundo claro da página', 'erro', 'pagina'],
+    ['contorno tinta do botão "Voltar para o topo" sobre o fundo claro da página', 'tinta', 'pagina'],
+    ['anel de foco tinta do botão "Voltar para o topo" sobre o fundo claro da página', 'tinta', 'pagina'],
+    ['anel de foco do fundo claro (foco-claro) sobre a página', 'foco-claro', 'pagina'],
+    ['anel de foco das áreas verdes (foco-verde) sobre fundo verde', 'foco-verde', 'fundo'],
+    ['anel de foco das áreas verdes (foco-verde) sobre fundo verde 2', 'foco-verde', 'fundo-2'],
+    ['anel de foco das áreas verdes (foco-verde) sobre fundo verde 3', 'foco-verde', 'fundo-3'],
+    ['ouro-escuro (filete e apoio) sobre o fundo claro da página', 'ouro-escuro', 'pagina'],
+    ['faixa dourada da barra de temas (linha) sobre fundo verde 3', 'linha', 'fundo-3'],
+    ['item ativo da barra (dourado) sobre o fundo verde 3 da barra', 'dourado', 'fundo-3'],
+    ['verde da cabeça dos temas (fundo) sobre o fundo claro da página', 'fundo', 'pagina'],
     ['dourado (gráfico) sobre fundo verde', 'dourado', 'fundo'],
     ['botão "Voltar para o topo" sobre o fundo verde da página', 'botao-topo', 'fundo'],
     ['botão "Voltar para o topo" sobre o fundo verde 3 (rodapé)', 'botao-topo', 'fundo-3'],
@@ -174,7 +196,31 @@ describe('contraste das cores do tema (src/index.css)', () => {
     expect(Math.abs(lum(cor('voce')) - lum(cor('destaque-estado')))).toBeGreaterThan(1.5);
   });
 
+  it('a página é clara e o verde só marca a estrutura: html usa --cor-pagina e --cor-texto-pagina; o foco padrão é o escuro e o das áreas verdes é o claro', () => {
+    const css = readFileSync('src/index.css', 'utf8');
+    const html = css.match(/\n\s*html\s*\{([^}]*font-family[^}]*)\}/)?.[1] ?? '';
+    expect(html).toMatch(/background-color:\s*var\(--cor-pagina\)/);
+    expect(html).toMatch(/color:\s*var\(--cor-texto-pagina\)/);
+    expect(css).toMatch(/:focus-visible\s*\{[^}]*outline:[^;]*var\(--cor-foco-claro\)/);
+    expect(css).toMatch(
+      /\.area-verde:focus-visible\s*,\s*\.area-verde\s+:focus-visible\s*\{[^}]*outline-color:\s*var\(--cor-foco-verde\)/,
+    );
+    // o fundo da página nunca é um dos verdes
+    for (const verde of ['fundo', 'fundo-2', 'fundo-3', 'verde']) {
+      expect(cor('pagina').toUpperCase()).not.toBe(cor(verde).toUpperCase());
+    }
+    // a página é realmente clara: mais perto do branco que de qualquer verde
+    expect(razaoContraste(cor('pagina'), '#FFFFFF')).toBeLessThan(1.2);
+  });
+
+  it('o ouro-escuro (#C1802A) tem uso: filetes e apoios sobre o fundo claro, nunca como texto', () => {
+    const css = readFileSync('src/index.css', 'utf8');
+    const fora = css.replace(/@theme[^{]*\{[\s\S]*?\n\}/g, '');
+    expect(fora).toMatch(/var\(--cor-ouro-escuro\)/);
+  });
+
   it('as cores do site estão exatamente como na decisão do cliente (verdes, dourados, branco, preto)', () => {
+    expect(cor('pagina').toUpperCase()).toBe('#F4F7F5');
     expect(cor('fundo').toUpperCase()).toBe('#1F4836');
     expect(cor('fundo-2').toUpperCase()).toBe('#284E3C');
     expect(cor('fundo-3').toUpperCase()).toBe('#183A2B');
@@ -188,7 +234,7 @@ describe('contraste das cores do tema (src/index.css)', () => {
 
   it('os apelidos do Tailwind existem para os tokens novos', () => {
     const css = readFileSync('src/index.css', 'utf8');
-    for (const nome of ['ouro', 'ouro-escuro', 'voce-fundo', 'voce']) {
+    for (const nome of ['ouro', 'ouro-escuro', 'voce-fundo', 'voce', 'pagina', 'texto-pagina', 'borda', 'foco-verde']) {
       expect(css).toContain(`--color-${nome}: var(--cor-${nome});`);
     }
   });

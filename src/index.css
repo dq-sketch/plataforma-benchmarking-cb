@@ -12,11 +12,19 @@
   /*
    * Paleta verde e dourado (decisão do cliente, 21/12/2026): verdes #284e3c e #1f4836, dourados #d39136 e #c1802a,
    * branco e preto. Regras de uso (os pares estão em tests/contraste.test.ts):
+   * - FUNDO DA PÁGINA CLARO (`--cor-pagina`, texto `--cor-texto-pagina`): a leitura longa, os cartões, os gráficos, as tabelas e os campos
+   *   ficam sobre claro, com texto preto. O verde marca só a ESTRUTURA: cabeçalho, barra fixa de temas, cabeça de cada tema, cartões de
+   *   destaque, rodapé e a faixa de título do aviso (`--cor-fundo*`, texto branco, anel de foco claro em `.area-verde`);
    * - texto pequeno sobre o verde é SEMPRE branco; o dourado (3,86:1 sobre #1f4836) só serve a gráficos, linhas, anel de foco e títulos grandes;
    * - o dourado #d39136 sobre branco dá só 2,67:1 e #c1802a só 3,29:1: em área clara o "Você" nunca vai só em dourado,
    *   leva sempre contorno preto-tinta, losango e rótulo em negrito (a cor nunca é o único sinal).
    */
-  /* fundos verdes do site */
+  /* fundo e texto da PÁGINA (claro, verde-acinzentado muito claro: 17,9:1 com o texto preto; 1,08:1 do branco dos cartões) */
+  --cor-pagina: #F4F7F5;
+  --cor-texto-pagina: var(--cor-texto-escuro);
+  /* borda fina de cartões e da busca: >= 3:1 sobre a página e sobre o branco (cartão branco não some no fundo claro) */
+  --cor-borda: #6F8A7B;
+  /* fundos verdes da ESTRUTURA (cabeçalho, barra, cabeça dos temas, cartões de destaque, rodapé) */
   --cor-fundo: #1F4836;
   --cor-fundo-2: #284E3C;
   --cor-fundo-3: #183A2B;
@@ -51,12 +59,17 @@
   --cor-sobre-serie-4: var(--cor-rotulo-escuro);
   --cor-trilha: #E6ECE8; /* fundo decorativo da escala atrás das barras (o valor sempre vem impresso em texto) */
   --cor-linha: var(--cor-dourado); /* linhas finas douradas */
-  --cor-foco-claro: var(--cor-texto-escuro); /* anel de foco em áreas claras (o dourado some no branco) */
-  --cor-botao-topo: var(--cor-dourado); /* botão "Voltar para o topo": dourado sobre o verde da página */
+  --cor-foco-claro: var(--cor-texto-escuro); /* anel de foco padrão: sobre a página clara e em áreas brancas (o dourado some no branco) */
+  --cor-foco-verde: var(--cor-texto); /* anel de foco nas áreas verdes (`.area-verde`): branco */
+  --cor-botao-topo: var(--cor-dourado); /* botão "Voltar para o topo": dourado com contorno tinta, sobre a página clara e sobre o verde do rodapé */
   --cor-sobre-botao-topo: var(--cor-texto-escuro); /* texto e seta do botão (preto sobre dourado >= 4,5:1) */
 }
 
 @theme inline {
+  --color-pagina: var(--cor-pagina);
+  --color-texto-pagina: var(--cor-texto-pagina);
+  --color-borda: var(--cor-borda);
+  --color-foco-verde: var(--cor-foco-verde);
   --color-fundo: var(--cor-fundo);
   --color-fundo-2: var(--cor-fundo-2);
   --color-fundo-3: var(--cor-fundo-3);
@@ -112,8 +125,8 @@
     }
   }
   html {
-    background-color: var(--cor-fundo);
-    color: var(--cor-texto);
+    background-color: var(--cor-pagina);
+    color: var(--cor-texto-pagina);
     font-family: var(--font-sans);
   }
   h1,
@@ -122,8 +135,9 @@
     font-weight: 400;
     letter-spacing: 0.02em;
   }
+  /* Foco padrão: escuro, para a página clara (o anel claro das áreas verdes está em `.area-verde`). */
   :focus-visible {
-    outline: 3px solid var(--cor-dourado);
+    outline: 3px solid var(--cor-foco-claro);
     outline-offset: 2px;
   }
 }
@@ -163,6 +177,18 @@
   .area-clara:focus-visible,
   .area-clara :focus-visible {
     outline-color: var(--cor-foco-claro);
+  }
+  /*
+   * Área verde (cabeçalho, barra de temas, cabeça dos temas, rodapé): fundo verde, texto branco e anel de foco claro
+   * (`--cor-foco-verde`, >= 3:1 sobre os três verdes). O verde é só estrutura: nunca envolve leitura longa.
+   */
+  .area-verde {
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto);
+  }
+  .area-verde:focus-visible,
+  .area-verde :focus-visible {
+    outline-color: var(--cor-foco-verde);
   }
 
   /*

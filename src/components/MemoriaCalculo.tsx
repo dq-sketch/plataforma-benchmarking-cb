@@ -80,7 +80,9 @@ export default function MemoriaCalculo({ chave, estado, despachar, conferencia, 
     if (texto !== '' && lerNumero(texto) !== null && (usado === null || lerNumero(texto) === usado)) {
       valor = comUnidade(texto, c.unidade);
     } else if (usado !== null) {
-      valor = `${comUnidade(formatarNumero(usado, c.casas + 1), c.unidade)} (${ROTULO_ACEITO})`;
+      // As casas que a incerteza sustenta (nunca mais precisão que os dados), não casas+1.
+      const casas = Object.hasOwn(conf.aceitos, k) ? conf.aceitos[k].divergencia.casasExibicao : c.casas;
+      valor = `${comUnidade(formatarNumero(usado, casas), c.unidade)} (${ROTULO_ACEITO})`;
     } else if (proprio !== null) {
       valor = `${comUnidade(formatarNumero(proprio.valor, proprio.casasExibicao), c.unidade)} (calculado pela plataforma)`;
     } else {

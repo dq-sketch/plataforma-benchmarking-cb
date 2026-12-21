@@ -44,8 +44,10 @@ export default function MetodologiaCalculos() {
           <div data-metodologia-calculos="" className="mt-2 max-w-3xl rounded-chip border-2 border-trilha p-4 text-base wrap-anywhere">
             <p className="font-bold">O que a plataforma calcula</p>
             <p className="mt-1">
-              Só com a caixa marcada, só em campo vazio e só quando todos os números da fórmula foram digitados. A arroba usada é
-              de {ARROBA_KG} kg de carcaça. O que você digitou nunca é trocado.
+              Só com a caixa marcada, só em campo vazio e só quando todos os números da fórmula existem: os que você digitou e,
+              se faltar algum, os que a própria plataforma já calculou (um cálculo pode usar outro, como a conversão alimentar a
+              partir do ganho médio diário calculado). A arroba usada é de {ARROBA_KG} kg de carcaça. O que você digitou nunca
+              é apagado; só é substituído no benchmarking se você escolher usar o valor calculado.
             </p>
             <ul className="mt-2 list-disc pl-5">
               {REGRAS.map((r) => (
@@ -84,8 +86,8 @@ export default function MetodologiaCalculos() {
               <li>Diferença acima de {LIMIAR_EM_PERCENTUAL}%: entra no aviso único, para você decidir o que fazer.</li>
             </ul>
             <p className="mt-2">
-              O limite de {LIMIAR_EM_PERCENTUAL}% é o que se considera variação normal de pesagem, de jejum e de período de apuração.
-              Você sempre pode ver, em “Ver como foi calculado” sob o campo, a fórmula e os números usados.
+              O limite de {LIMIAR_EM_PERCENTUAL}% é o adotado pela plataforma para avisar; diferenças menores costumam vir de
+              pesagem, período de apuração e arredondamentos. Você sempre pode ver, em “Ver como foi calculado” sob o campo, a fórmula e os números usados.
             </p>
           </div>
         )}

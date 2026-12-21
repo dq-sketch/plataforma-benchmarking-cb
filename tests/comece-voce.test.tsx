@@ -520,7 +520,7 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
     expect(caixa()).not.toBeChecked();
     expect(caixa().closest('label')).toHaveClass('min-h-12');
     expect(caixa()).toHaveAccessibleDescription(
-      'Só calcula quando há dados suficientes e uma fórmula segura. O que você digitar nunca é trocado. O resultado é tão exato quanto os números digitados. O resultado mostra só as casas que os números digitados sustentam e, quando fica menos exato que o relatório, vem marcado como aproximado.',
+      'Só calcula quando há dados suficientes e uma fórmula segura. O que você digitar nunca é apagado; só é substituído no benchmarking se você escolher usar o valor calculado. O resultado é tão exato quanto os números digitados. O resultado mostra só as casas que os números digitados sustentam e, quando fica menos exato que o relatório, vem marcado como aproximado.',
     );
     const machos = screen.getByRole('region', { name: 'Machos' });
     expect(caixa().compareDocumentPosition(machos) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

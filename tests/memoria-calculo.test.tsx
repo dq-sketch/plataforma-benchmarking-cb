@@ -171,6 +171,29 @@ describe('decisão do produtor na memória', () => {
   });
 });
 
+describe('MemoriaCalculo: dados usados nunca têm mais casas do que a incerteza sustenta', () => {
+  it('GMD aceito com 1 casa sustentada aparece como 5,3 nos dados do CA (não 5,30)', async () => {
+    const base = montar(
+      ligar,
+      digitar('machos.peso_entrada', '380'),
+      digitar('machos.peso_saida', '540'),
+      digitar('machos.dias_cocho', '30'),
+      digitar('machos.gmd', '5,6'),
+      digitar('machos.cms', '10,4'),
+      digitar('machos.ca', '7,2'),
+    );
+    const div = resolverConferencia(base).divergencias.find((d) => d.chave === 'machos.gmd')!;
+    expect(div.casasExibicao).toBe(1);
+    const e = reduzir(base, decidir(base, 'machos.gmd', 'usar_calculado'));
+    render(<Painel inicial={e} />);
+    const botaoCa = botoesMemoria().find((b) => /Conversão alimentar/.test(b.textContent ?? ''))!;
+    await userEvent.setup().click(botaoCa);
+    const t = texto(document.getElementById(botaoCa.getAttribute('aria-controls')!)!);
+    expect(t).toContain('Ganho médio diário (GMD): 5,3 kg/cab./dia (calculado, aceito por você)');
+    expect(t).not.toContain('5,30');
+  });
+});
+
 describe('MemoriaCalculo: acessibilidade e estilo', () => {
   it('botão com aria-expanded e aria-controls apontando para a região; alvo de toque de 48 px', async () => {
     render(<Painel inicial={gmdCom('1,60')} />);
@@ -213,6 +236,14 @@ describe('MetodologiaCalculos: "Como a plataforma calcula"', () => {
     const t = texto(raiz);
     expect(raiz.querySelectorAll('ul')[0].querySelectorAll('li')).toHaveLength(10);
     expect(t).toContain('A arroba usada é de 15 kg de carcaça');
+    // Cadeias: um cálculo pode usar outro já calculado; o digitado nunca é apagado, só substituído se o produtor escolher.
+    expect(t).toContain('os que a própria plataforma já calculou');
+    expect(t).toContain('nunca é apagado; só é substituído no benchmarking se você escolher usar o valor calculado');
+    expect(t).not.toContain('todos os números da fórmula foram digitados');
+    // O 2% é um parâmetro da plataforma, não um fato sobre pesagem.
+    expect(t).toContain('adotado pela plataforma para avisar');
+    expect(t).toContain('costumam vir de pesagem, período de apuração e arredondamentos');
+    expect(t).not.toContain('variação normal');
     expect(t).toContain('× 15 kg por arroba');
     for (const nao of ['Ganho de carcaça (GMC) a partir dos pesos', 'Rendimento de carcaça', 'Custos (nutricional, operacional e diária)', 'Custo por @ produzida']) {
       expect(t).toContain(nao);

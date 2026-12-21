@@ -51,10 +51,10 @@ export const DESCRICAO_REGRA: Readonly<Record<RegraId, string>> = {
   R10: 'eficiência biológica (EB) × ganho de carcaça (GMC), dividido por 15 kg por arroba',
 };
 
-type Variavel = 'pe' | 'ps' | 'd' | 'cms' | 'gmd' | 'gmc' | 'ca' | 'eb';
+export type Variavel = 'pe' | 'ps' | 'd' | 'cms' | 'gmd' | 'gmc' | 'ca' | 'eb';
 
 /** Id do campo (`src/data/campos.ts`) de cada variável. */
-const ID_DO_CAMPO: Readonly<Record<Variavel, string>> = {
+export const ID_DO_CAMPO: Readonly<Record<Variavel, string>> = {
   pe: 'peso_entrada',
   ps: 'peso_saida',
   d: 'dias_cocho',
@@ -66,7 +66,7 @@ const ID_DO_CAMPO: Readonly<Record<Variavel, string>> = {
 };
 
 /** Um número com a meia-largura da sua incerteza absoluta. */
-interface Par {
+export interface Par {
   v: number;
   i: number;
 }
@@ -84,7 +84,7 @@ const quociente = (a: Par, b: Par): Par => {
   return { v, i: v * (a.i / a.v + b.i / b.v) };
 };
 
-interface Regra {
+export interface Regra {
   id: RegraId;
   saida: Variavel;
   entradas: readonly Variavel[];
@@ -96,7 +96,7 @@ const ARROBA = constante(ARROBA_KG);
 
 // Ordem de aplicação (determinística): R1 … R10. Uma regra só preenche campo ainda vazio, então R7 só entra se R1 não
 // pôde calcular o GMD, e R10 só se R6 não pôde calcular o CMS.
-const REGRAS: readonly Regra[] = [
+export const REGRAS: readonly Regra[] = [
   { id: 'R1', saida: 'gmd', entradas: ['pe', 'ps', 'd'], calcular: (v) => (v.ps.v > v.pe.v ? quociente(diferenca(v.ps, v.pe), v.d) : null) },
   { id: 'R2', saida: 'd', entradas: ['pe', 'ps', 'gmd'], calcular: (v) => (v.ps.v > v.pe.v ? quociente(diferenca(v.ps, v.pe), v.gmd) : null) },
   { id: 'R3', saida: 'ps', entradas: ['pe', 'gmd', 'd'], calcular: (v) => soma(v.pe, produto(v.gmd, v.d)) },
@@ -141,6 +141,11 @@ export function arredondarCalculado(valor: number, casas: number): number | null
 const MAX_PASSADAS = 3;
 const SEXOS = ['machos', 'femeas'] as const;
 const FOLGA_RELATIVA = 1e-9;
+
+/** A incerteza passa de meia unidade da última casa que o relatório usa para o indicador (com folga de ponto flutuante). */
+export function ehAproximado(incerteza: number, casasDoIndicador: number): boolean {
+  return incerteza > 0.5 * 10 ** -casasDoIndicador * (1 + FOLGA_RELATIVA);
+}
 
 /** Entrada de `calcularDerivados`: o texto digitado (lê as casas), um número (usa as casas do próprio número) ou vazio. */
 export type EntradaDerivada = string | number | null | undefined;
@@ -196,7 +201,7 @@ export function calcularDerivados(
           regra: regra.id,
           usou: regra.entradas.map(chave),
           incerteza: par.i,
-          aproximado: par.i > 0.5 * 10 ** -casasIndicador * (1 + FOLGA_RELATIVA),
+          aproximado: ehAproximado(par.i, casasIndicador),
           casasExibicao: casasDeExibicao(par.v, par.i, casasIndicador),
         };
         mudou = true;

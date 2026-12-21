@@ -4,7 +4,7 @@ import { fracaoCss, prepararBarras, rotuloAcessivel, type ItemBarra } from '../.
 import { fundoDaSerie, NotaAmostraReduzida } from './Legenda';
 import { GRAFICO_COM_LARGURA, LINHA_ROTULADA, ROTULO_DA_LINHA } from './linhas';
 
-export interface BarrasProps {
+interface BarrasProps {
   itens: ItemBarra[];
   /** Siglas dos estados selecionados (sem asterisco). */
   ufsDestaque: string[];

@@ -69,10 +69,6 @@ export function valorNumerico(e: EstadoPagina, chave: string): number | null {
   return r.estado === 'ok' ? r.valor : null;
 }
 
-export function numeroPreenchidos(e: EstadoPagina): number {
-  return CAMPOS.filter((c) => valorNumerico(e, c.chave) !== null).length;
-}
-
 export function salvarEstado(storage: Pick<Storage, 'setItem'>, e: EstadoPagina): void {
   try {
     storage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify(e));

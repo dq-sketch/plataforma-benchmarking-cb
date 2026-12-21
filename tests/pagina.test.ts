@@ -3,7 +3,6 @@ import {
   CHAVE_ARMAZENAMENTO,
   ESTADO_INICIAL,
   carregarEstado,
-  numeroPreenchidos,
   reduzir,
   salvarEstado,
   valorNumerico,
@@ -38,7 +37,6 @@ function armazenamento(inicial: string | null = null) {
 describe('estado inicial', () => {
   it('começa vazio', () => {
     expect(ESTADO_INICIAL).toEqual({ ufs: [], depreciacao: null, valores: {} });
-    expect(numeroPreenchidos(ESTADO_INICIAL)).toBe(0);
   });
 });
 
@@ -131,17 +129,6 @@ describe('valores digitados', () => {
       expect(valorNumerico(e, chave)).toBeNull();
     }
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
-  });
-
-  it('numeroPreenchidos conta só os válidos', () => {
-    const e = aplicar(
-      ESTADO_INICIAL,
-      valor('machos.gmd', '1,8'),
-      valor('machos.eb', 'abc'),
-      valor('custos.diaria', '14,44'),
-      valor('extras.giros', '2'),
-    );
-    expect(numeroPreenchidos(e)).toBe(3);
   });
 });
 

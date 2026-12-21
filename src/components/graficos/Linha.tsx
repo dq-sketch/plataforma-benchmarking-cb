@@ -20,7 +20,7 @@ export interface SerieLinha {
   abaixo?: boolean | boolean[];
 }
 
-export interface LinhaProps {
+interface LinhaProps {
   eixoX: string[];
   series: SerieLinha[];
   /** Faixa do eixo vertical; se algum valor passar dela, a escala se estica para ele caber. */

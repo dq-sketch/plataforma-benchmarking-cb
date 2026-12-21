@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { base2026 } from '../src/data/base';
 import { indicadorPorId } from '../src/data/indicadores';
-import { indicadoresComDadoEstadual, montarBarras } from '../src/lib/estados';
+import { montarBarras } from '../src/lib/estados';
 
 const eb = indicadorPorId('eb');
 const pesoEntrada = indicadorPorId('peso_entrada');
@@ -10,29 +10,6 @@ const gmd = indicadorPorId('gmd');
 const diaria = indicadorPorId('diaria');
 
 const chaves = (barras: { chave: string }[]) => barras.map((b) => b.chave);
-
-describe('indicadoresComDadoEstadual', () => {
-  it('machos: tem eficiência biológica, mas não conversão alimentar nem custos', () => {
-    const ids = indicadoresComDadoEstadual(base2026, 'machos');
-    expect(ids).toContain('eb');
-    expect(ids).not.toContain('ca');
-    expect(ids).not.toContain('custo_arroba');
-  });
-
-  it('machos e fêmeas: oito indicadores na ordem da lista de indicadores', () => {
-    const esperado = ['peso_entrada', 'peso_saida', 'dias_cocho', 'cms', 'gmd', 'gmc', 'rc', 'eb'];
-    expect(indicadoresComDadoEstadual(base2026, 'machos')).toEqual(esperado);
-    expect(indicadoresComDadoEstadual(base2026, 'femeas')).toEqual(esperado);
-  });
-
-  it('custos: nutricional, operacional e diária', () => {
-    expect(indicadoresComDadoEstadual(base2026, 'custos')).toEqual([
-      'custo_nutricional',
-      'custo_operacional',
-      'diaria',
-    ]);
-  });
-});
 
 describe('montarBarras: machos, eficiência biológica (menor é melhor)', () => {
   it('ordena do menor para o maior valor, informa estado sem dado e a média geral', () => {

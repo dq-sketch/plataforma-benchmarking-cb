@@ -5,7 +5,7 @@ import { valorProdutorValido } from '../../lib/graficos';
 import { LARGURA_CARACTERE, montarRegua } from '../../lib/regua';
 import { useLargura } from './useLargura';
 
-export interface ReguaProps {
+interface ReguaProps {
   nome: string;
   unidade: string;
   casas: number;

@@ -3,7 +3,7 @@ import { casasParaExibir, comUnidade, formatarNumero } from '../../lib/formato';
 import { valorProdutorValido } from '../../lib/graficos';
 import { geometriaFaixas, type LinhaFaixa } from '../../lib/regua';
 
-export interface FaixasProps {
+interface FaixasProps {
   linhas: LinhaFaixa[];
   unidade: string;
   casas: number;

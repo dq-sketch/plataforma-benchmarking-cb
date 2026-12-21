@@ -1,6 +1,6 @@
-import { INDICADORES, UFS } from '../data/indicadores';
+import { UFS } from '../data/indicadores';
 import { mediaGeralEstados, mediasEstaduais } from '../data/base';
-import type { BaseReferencia, Grupo, Indicador, IndicadorId } from '../data/tipos';
+import type { BaseReferencia, Grupo, Indicador } from '../data/tipos';
 
 export interface BarraEstado {
   chave: string;
@@ -9,11 +9,6 @@ export interface BarraEstado {
   tipo: 'estado' | 'voce';
   amostraReduzida: boolean;
   destacada: boolean;
-}
-
-/** Indicadores (na ordem de `INDICADORES`) com valor em ao menos um estado da tabela estadual do grupo. */
-export function indicadoresComDadoEstadual(base: BaseReferencia, grupo: Grupo): IndicadorId[] {
-  return INDICADORES.filter((i) => mediasEstaduais(base, grupo, i.id).length > 0).map((i) => i.id);
 }
 
 /**

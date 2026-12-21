@@ -3,7 +3,7 @@ import { arcosRosca, RAIO_ROSCA, rotuloAcessivel, type ParteRosca } from '../../
 import { fundoDaSerie } from './Legenda';
 import { tracoDaSerie } from './Marcador';
 
-export interface RoscaProps {
+interface RoscaProps {
   partes: ParteRosca[];
 }
 

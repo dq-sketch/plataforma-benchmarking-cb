@@ -4,7 +4,7 @@ import { ehDestaque, fracaoCss, maximoGrupos, rotuloAcessivel, type ItemGrupo } 
 import { fundoDaSerie, Legenda, NotaAmostraReduzida } from './Legenda';
 import { GRAFICO_COM_LARGURA, LINHA_ROTULADA, ROTULO_DA_LINHA } from './linhas';
 
-export interface GruposProps {
+interface GruposProps {
   itens: ItemGrupo[];
   /** Nome de cada série (uma barra por série em cada item). */
   series: string[];

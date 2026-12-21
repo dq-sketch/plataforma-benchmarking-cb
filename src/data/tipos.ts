@@ -1,6 +1,5 @@
 export type Direcao = 'maior' | 'menor' | 'neutro';
 export type Grupo = 'machos' | 'femeas' | 'custos';
-export type Categoria = 'machos' | 'femeas';
 
 export type IndicadorId =
   | 'peso_entrada'

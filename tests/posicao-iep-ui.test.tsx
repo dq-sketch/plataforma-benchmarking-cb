@@ -59,7 +59,7 @@ describe('PosicaoIEP: o bloco da Tabela 24', () => {
     );
     const gmc = indicador(container, 'gmc');
     expect(texto(gmc.querySelector('.frase-voce')!)).toMatch(/^Você: 1,15 kg\/cab\.\/dia · 5% acima da média · /);
-    expect(texto(gmc.querySelector('[data-ordem-iep]')!)).toBe('Igual à média do grupo de eficiência alta (1,2)');
+    expect(texto(gmc.querySelector('[data-ordem-iep]')!)).toBe('Mesmo valor da média publicada do grupo de eficiência alta (1,2)');
     expect(texto(gmc)).toContain('digitado por você');
     expect(gmc.querySelector('[data-marcador="voce"]')).not.toBeNull();
     expect(gmc.querySelector('[data-marcador="voce"]')!.getAttribute('aria-label')).toBe('Você: 1,15 kg/cab./dia');
@@ -81,7 +81,7 @@ describe('PosicaoIEP: o bloco da Tabela 24', () => {
   it('coerência na mesma tela: valor igual à média da amostra diz "Igual à média" na frase e a ordem do IEP é só sobre os grupos, com a mesma tolerância', () => {
     const { container } = render(<PosicaoIEP ctx={ctxCom([], { 'machos.gmc': '1,1', 'machos.eb': '147,3', 'custos.custo_arroba': '211,65' })} />);
     for (const id of ['gmc', 'eb', 'custo_arroba']) expect(texto(indicador(container, id).querySelector('.frase-voce')!)).toContain('Igual à média');
-    expect(texto(indicador(container, 'gmc').querySelector('[data-ordem-iep]')!)).toBe('Igual à média do grupo de eficiência média (1,1)');
+    expect(texto(indicador(container, 'gmc').querySelector('[data-ordem-iep]')!)).toBe('Mesmo valor da média publicada do grupo de eficiência média (1,1)');
     expect(texto(indicador(container, 'eb').querySelector('[data-ordem-iep]')!)).toBe(
       'Entre a média do grupo de eficiência média (143,0) e a do grupo de eficiência baixa (156,5)',
     );
@@ -90,10 +90,10 @@ describe('PosicaoIEP: o bloco da Tabela 24', () => {
     );
   });
 
-  it('GMC de 0,95 a 1,24: a ordem é sempre "Igual à média do grupo …", nunca "Entre"; 0,94 e 1,25 saem da faixa dos grupos', () => {
+  it('GMC de 0,95 a 1,24: a ordem é sempre "Mesmo valor da média publicada do grupo …", nunca "Entre"; 0,94 e 1,25 saem da faixa dos grupos', () => {
     for (const v of ['0,95', '1,05', '1,15', '1,24']) {
       const { container } = render(<PosicaoIEP ctx={ctxCom([], { 'machos.gmc': v })} />);
-      expect(texto(indicador(container, 'gmc').querySelector('[data-ordem-iep]')!), v).toMatch(/^Igual à média do grupo de eficiência (baixa|média|alta) \(1,[012]\)$/);
+      expect(texto(indicador(container, 'gmc').querySelector('[data-ordem-iep]')!), v).toMatch(/^Mesmo valor da média publicada do grupo de eficiência (baixa|média|alta) \(1,[012]\)$/);
       cleanup();
     }
     let r = render(<PosicaoIEP ctx={ctxCom([], { 'machos.gmc': '0,94' })} />);

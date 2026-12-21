@@ -26,7 +26,7 @@ describe('src/data/iep.ts: médias dos grupos da Tabela 24 conferidas contra o r
 
 describe('posicionarNosGruposIep: a ordem factual, sem dizer em que grupo o produtor está', () => {
   it('GMC 1,15 é igual à média do grupo alto (1,2): a tolerância é a semiaberta de comparacao.ts, [ref − 0,05, ref + 0,05)', () => {
-    expect(posicionarNosGruposIep(1.15, 'gmc').ordem).toBe('Igual à média do grupo de eficiência alta (1,2)');
+    expect(posicionarNosGruposIep(1.15, 'gmc').ordem).toBe('Mesmo valor da média publicada do grupo de eficiência alta (1,2)');
   });
 
   it('GMC 0,9 é "Abaixo de todas as médias de grupo" e GMC 1,3, "Acima de todas as médias de grupo"', () => {
@@ -35,7 +35,7 @@ describe('posicionarNosGruposIep: a ordem factual, sem dizer em que grupo o prod
   });
 
   it('EB 143,0 é igual à média do grupo médio; EB 140 fica entre alta (136,2) e média (143,0), na ordem dos números', () => {
-    expect(posicionarNosGruposIep(143.0, 'eb').ordem).toBe('Igual à média do grupo de eficiência média (143,0)');
+    expect(posicionarNosGruposIep(143.0, 'eb').ordem).toBe('Mesmo valor da média publicada do grupo de eficiência média (143,0)');
     expect(posicionarNosGruposIep(140, 'eb').ordem).toBe(
       'Entre a média do grupo de eficiência alta (136,2) e a do grupo de eficiência média (143,0)',
     );
@@ -52,24 +52,24 @@ describe('posicionarNosGruposIep: a ordem factual, sem dizer em que grupo o prod
   });
 
   it('"igual" usa a tolerância de meia unidade da última casa do indicador (1 casa em GMC e EB, 2 no custo)', () => {
-    expect(posicionarNosGruposIep(143.04, 'eb').ordem).toBe('Igual à média do grupo de eficiência média (143,0)');
-    expect(posicionarNosGruposIep(142.96, 'eb').ordem).toBe('Igual à média do grupo de eficiência média (143,0)');
+    expect(posicionarNosGruposIep(143.04, 'eb').ordem).toBe('Mesmo valor da média publicada do grupo de eficiência média (143,0)');
+    expect(posicionarNosGruposIep(142.96, 'eb').ordem).toBe('Mesmo valor da média publicada do grupo de eficiência média (143,0)');
     expect(posicionarNosGruposIep(143.06, 'eb').ordem).toMatch(/^Entre /);
-    expect(posicionarNosGruposIep(1.12, 'gmc').ordem).toBe('Igual à média do grupo de eficiência média (1,1)');
-    expect(posicionarNosGruposIep(203.68, 'custo_arroba').ordem).toBe('Igual à média do grupo de eficiência média (203,68)');
-    expect(posicionarNosGruposIep(203.684, 'custo_arroba').ordem).toBe('Igual à média do grupo de eficiência média (203,68)');
+    expect(posicionarNosGruposIep(1.12, 'gmc').ordem).toBe('Mesmo valor da média publicada do grupo de eficiência média (1,1)');
+    expect(posicionarNosGruposIep(203.68, 'custo_arroba').ordem).toBe('Mesmo valor da média publicada do grupo de eficiência média (203,68)');
+    expect(posicionarNosGruposIep(203.684, 'custo_arroba').ordem).toBe('Mesmo valor da média publicada do grupo de eficiência média (203,68)');
     expect(posicionarNosGruposIep(203.69, 'custo_arroba').ordem).toMatch(/^Entre /);
   });
 
   it('GMC: os intervalos [ref − 0,05, ref + 0,05) são contíguos, então nunca sai "Entre"; as bordas caem no grupo de cima', () => {
     const igual = (v: number) => posicionarNosGruposIep(v, 'gmc').ordem;
-    expect(igual(0.95)).toBe('Igual à média do grupo de eficiência baixa (1,0)');
-    expect(igual(1.0)).toBe('Igual à média do grupo de eficiência baixa (1,0)');
-    expect(igual(1.05)).toBe('Igual à média do grupo de eficiência média (1,1)');
-    expect(igual(1.1)).toBe('Igual à média do grupo de eficiência média (1,1)');
-    expect(igual(1.15)).toBe('Igual à média do grupo de eficiência alta (1,2)');
-    expect(igual(1.2)).toBe('Igual à média do grupo de eficiência alta (1,2)');
-    expect(igual(1.249)).toBe('Igual à média do grupo de eficiência alta (1,2)');
+    expect(igual(0.95)).toBe('Mesmo valor da média publicada do grupo de eficiência baixa (1,0)');
+    expect(igual(1.0)).toBe('Mesmo valor da média publicada do grupo de eficiência baixa (1,0)');
+    expect(igual(1.05)).toBe('Mesmo valor da média publicada do grupo de eficiência média (1,1)');
+    expect(igual(1.1)).toBe('Mesmo valor da média publicada do grupo de eficiência média (1,1)');
+    expect(igual(1.15)).toBe('Mesmo valor da média publicada do grupo de eficiência alta (1,2)');
+    expect(igual(1.2)).toBe('Mesmo valor da média publicada do grupo de eficiência alta (1,2)');
+    expect(igual(1.249)).toBe('Mesmo valor da média publicada do grupo de eficiência alta (1,2)');
     expect(igual(1.25)).toBe('Acima de todas as médias de grupo');
     expect(igual(0.949)).toBe('Abaixo de todas as médias de grupo');
     for (let v = 0.5; v < 2; v += 0.01) expect(igual(Math.round(v * 1000) / 1000), String(v)).not.toMatch(/^Entre /);
@@ -91,7 +91,7 @@ describe('posicionarNosGruposIep: a ordem factual, sem dizer em que grupo o prod
         const ordem = posicionarNosGruposIep(v, ind).ordem;
         for (const g of GRUPOS_IEP) {
           const campo = ind === 'custo_arroba' ? g.custo : ind === 'gmc' ? g.gmc : g.eb;
-          const igualAoGrupo = ordem.startsWith(`Igual à média do grupo de ${g.nome} `);
+          const igualAoGrupo = ordem.startsWith(`Mesmo valor da média publicada do grupo de ${g.nome} `);
           expect(igualAoGrupo, `${ind} ${v} ${g.nome}`).toBe(relacionar(v, campo, indicador.casas) === 'igual');
         }
         // Se o valor é igual à média da amostra pela regra da página, o texto diz "Igual à média" e a ordem fala só de grupos
@@ -117,7 +117,7 @@ describe('posicionarNosGruposIep: a ordem factual, sem dizer em que grupo o prod
       for (let v = 0.5; v < 300; v += ind === 'gmc' ? 0.05 : 1.37) {
         const { ordem } = posicionarNosGruposIep(v, ind);
         expect(ordem, `${ind} ${v}`).not.toMatch(proibido);
-        expect(ordem).toMatch(/^(Abaixo de todas as médias de grupo|Acima de todas as médias de grupo|Entre a média do grupo de .+ e a do grupo de .+|Igual à média do grupo de .+)$/);
+        expect(ordem).toMatch(/^(Abaixo de todas as médias de grupo|Acima de todas as médias de grupo|Entre a média do grupo de .+ e a do grupo de .+|Mesmo valor da média publicada do grupo de .+)$/);
       }
     }
   });

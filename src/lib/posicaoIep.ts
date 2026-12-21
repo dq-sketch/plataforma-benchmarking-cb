@@ -50,7 +50,7 @@ export function posicionarNosGruposIep(valor: number, indicador: IndicadorIep): 
   const relacao = (g: (typeof crescente)[number]) => relacionar(valor, g[campo], casas);
 
   const igual = crescente.find((g) => relacao(g) === 'igual');
-  if (igual) return { ordem: `Igual à média do grupo de ${igual.nome} (${n(igual[campo])})`, marcas };
+  if (igual) return { ordem: `Mesmo valor da média publicada do grupo de ${igual.nome} (${n(igual[campo])})`, marcas };
   if (relacao(crescente[0]) === 'abaixo') return { ordem: 'Abaixo de todas as médias de grupo', marcas };
   if (relacao(crescente[crescente.length - 1]) === 'acima') return { ordem: 'Acima de todas as médias de grupo', marcas };
   const i = crescente.findIndex((g, k) => relacao(g) === 'acima' && relacao(crescente[k + 1]) === 'abaixo');

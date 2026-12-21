@@ -104,7 +104,7 @@ Tudo isto só existe com a caixa **"Quero que a plataforma calcule automaticamen
 
 ## Posição no IEP
 
-A Tabela 24 traz o bloco "Onde o seu valor fica em relação ao IEP" (`lib/posicaoIep.ts`, `PosicaoIEP.tsx`): GMC e eficiência biológica **dos machos** e o custo por @ (base única, para todos os animais), com a régua da amostra e as **médias** dos três grupos de eficiência. A posição é só em relação a essas médias, com a mesma tolerância semiaberta `[ref − 0,5u, ref + 0,5u)` do resto da página (por isso, no GMC, com 1 casa, os intervalos dos três grupos são contíguos e a frase nunca sai "Entre": todo valor cai em "Igual à média do grupo …"; EB e custo por @ podem sair "Entre"). **A ferramenta não diz em qual grupo o produtor está**: o relatório não publica os valores de corte dos grupos.
+A Tabela 24 traz o bloco "Onde o seu valor fica em relação ao IEP" (`lib/posicaoIep.ts`, `PosicaoIEP.tsx`): GMC e eficiência biológica **dos machos** e o custo por @ (base única, para todos os animais), com a régua da amostra e as **médias** dos três grupos de eficiência. A posição é só em relação a essas médias, com a mesma tolerância semiaberta `[ref − 0,5u, ref + 0,5u)` do resto da página (por isso, no GMC, com 1 casa, os intervalos dos três grupos são contíguos e a frase nunca sai "Entre": todo valor cai em "Mesmo valor da média publicada do grupo …"; EB e custo por @ podem sair "Entre"). **A ferramenta não diz em qual grupo o produtor está**: o relatório não publica os valores de corte dos grupos.
 
 ## Privacidade
 

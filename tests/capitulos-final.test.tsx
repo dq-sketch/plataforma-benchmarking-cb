@@ -382,7 +382,7 @@ describe('IEP: tabelas como publicadas; na Tabela 24 o produtor aparece entre as
       expect(nosso.startsWith(html.slice(0, html.indexOf('Seu IEP estimado')))).toBe(true);
       expect(nosso).toContain('Você: 1,1 kg/cab./dia');
       expect(nosso).toContain('Você: 147,3 kg MS/@');
-      expect(nosso).toContain('Igual à média do grupo de eficiência média (1,1)');
+      expect(nosso).toContain('Mesmo valor da média publicada do grupo de eficiência média (1,1)');
       expect(nosso).toContain('Entre a média do grupo de eficiência média (143,0) e a do grupo de eficiência baixa (156,5)');
       expect(nosso.replaceAll(NOTA, '')).not.toMatch(PROIBIDO);
     });

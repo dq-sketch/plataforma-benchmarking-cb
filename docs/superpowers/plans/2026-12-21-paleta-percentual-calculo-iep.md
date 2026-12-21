@@ -1,5 +1,7 @@
 # Paleta nova, comparação percentual, cálculo opcional e posição no IEP — Implementation Plan
 
+> **Estado: tarefas 1–12 entregues (a 13, documentação e capturas, também); ver `docs/superpowers/ledger/2026-12-21-paleta-percentual-calculo-iep-ledger.md`.**
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Aplicar a paleta verde/dourado com o "Você" em destaque dourado; trocar o selo Favorável/Desfavorável pela diferença percentual explícita contra a média; oferecer, de forma opcional, o cálculo automático dos indicadores zootécnicos que têm fórmula segura; e mostrar a posição do produtor no IEP (custo por @, eficiência biológica e GMC) sem inventar cortes.

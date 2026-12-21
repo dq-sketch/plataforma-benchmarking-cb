@@ -44,7 +44,7 @@ export function Regua({ nome, unidade, casas, estatistica, voce, destaqueFora = 
   return (
     <div role="group" aria-label={nome} className="area-clara py-2.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="font-semibold">{nome}</span>
+        <span className="font-bold">{nome}</span>
         {media !== null && (
           <span className="text-sm whitespace-nowrap @max-estreito:whitespace-normal">
             média <b className="text-xl tabular-nums">{formatarNumero(media, casas)}</b>

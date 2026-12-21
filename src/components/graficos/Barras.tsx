@@ -98,7 +98,7 @@ export function Barras({
                   style={{ '--frac': fracaoCss(l.valor, max) } as CSSProperties}
                   className={`barra-preenchimento block h-full min-w-0.5 flex-none rounded-r-sm ${fundo}`}
                 />
-                <b aria-hidden="true" className="ml-1.5 text-base font-semibold whitespace-nowrap tabular-nums">
+                <b aria-hidden="true" className="ml-1.5 text-base font-bold whitespace-nowrap tabular-nums">
                   {valorImpresso}
                 </b>
                 {media && (

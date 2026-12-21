@@ -50,7 +50,7 @@ export function Rosca({ partes }: RoscaProps) {
           <li key={`${i}-${a.rotulo}`} className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-tight">
             <span data-amostra className={`mt-0.5 inline-block size-3.5 rounded-sm ${fundoDaSerie(a.classe)}`} />
             <span className="break-words whitespace-pre-line">{a.rotulo}</span>
-            <b className="col-start-2 text-2xl font-semibold tabular-nums">{pct(a.percentual)}</b>
+            <b className="col-start-2 text-2xl font-bold tabular-nums">{pct(a.percentual)}</b>
           </li>
         ))}
       </ul>

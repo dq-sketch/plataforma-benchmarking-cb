@@ -77,7 +77,7 @@ export function Grupos({
                         style={{ '--frac': fracaoCss(v, max) } as CSSProperties}
                         className={`barra-preenchimento block h-full min-w-0.5 flex-none rounded-r-sm ${fundoDaSerie(classes?.[s] ?? s)}`}
                       />
-                      <b aria-hidden="true" className="ml-1.5 text-sm font-semibold whitespace-nowrap tabular-nums">
+                      <b aria-hidden="true" className="ml-1.5 text-sm font-bold whitespace-nowrap tabular-nums">
                         {texto(v)}
                       </b>
                     </div>

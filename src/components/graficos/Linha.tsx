@@ -104,7 +104,7 @@ export function Linha({ eixoX, series, min, max, casas, unidade = '', descricao,
                       x={escala.x(i)}
                       y={posicaoRotuloPonto(escala.y(v), rotuloAbaixo(s, i), altura)}
                       textAnchor="middle"
-                      className="ponto-rotulo fill-tinta text-sm font-semibold tabular-nums"
+                      className="ponto-rotulo fill-tinta text-sm font-bold tabular-nums"
                     >
                       {`${formatarNumero(v, casas)}${unidade}`}
                     </text>

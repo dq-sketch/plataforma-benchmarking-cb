@@ -76,7 +76,7 @@ export function Faixas({ linhas, unidade, casas, voce, max }: FaixasProps) {
                   <i aria-hidden="true" data-voce-faixa="" className="faixa-voce" style={{ '--pos': posicao(geo.voce) } as CSSProperties} />
                 )}
               </span>
-              <span aria-hidden="true" className="text-right text-base font-semibold whitespace-nowrap tabular-nums @max-estreito:col-start-2 @max-estreito:row-start-1">
+              <span aria-hidden="true" className="text-right text-base font-bold whitespace-nowrap tabular-nums @max-estreito:col-start-2 @max-estreito:row-start-1">
                 {n(l.media)}
               </span>
             </div>

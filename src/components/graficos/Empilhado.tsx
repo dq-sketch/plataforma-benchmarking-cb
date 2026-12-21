@@ -128,7 +128,7 @@ export function Empilhado({
                   })}
                 </div>
                 {abs !== undefined && (
-                  <b data-total="" aria-hidden="true" className="ml-1.5 text-base font-semibold whitespace-nowrap tabular-nums">
+                  <b data-total="" aria-hidden="true" className="ml-1.5 text-base font-bold whitespace-nowrap tabular-nums">
                     {`${prefixo}${formatarNumero(total, casas)}`}
                   </b>
                 )}

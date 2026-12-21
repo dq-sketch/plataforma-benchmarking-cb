@@ -55,7 +55,7 @@ export interface Divergencia {
   /** Fórmula em português (`FORMULAS`). */
   formula: string;
   entradas: { chave: string; nome: string; valor: number; unidade: string }[];
-  /** Texto digitado do alvo e das entradas; se mudar, a decisão do produtor deixa de valer (Ruling 10). */
+  /** Texto digitado e valor em uso do alvo e das entradas; se mudar, a decisão do produtor deixa de valer (Rulings 10 e 13). */
   assinatura: string;
 }
 
@@ -78,9 +78,24 @@ export const ALVOS_CONFERIDOS: readonly { regra: RegraConferida; alvo: Variavel;
 const SEXOS = ['machos', 'femeas'] as const;
 const FOLGA_RELATIVA = 1e-9;
 
-/** Texto digitado das chaves, em ordem fixa; chave ausente e chave vazia dão o mesmo texto (vazio ≠ "0"). */
-export function assinaturaDe(valores: Readonly<Record<string, string>>, chaves: string[]): string {
-  return chaves.map((k) => `${k}=${(valores[k] ?? '').trim()}`).join('|');
+/**
+ * Texto digitado das chaves, em ordem fixa; chave ausente e chave vazia dão o mesmo texto (vazio ≠ "0"). Com `efetivos`
+ * (Ruling 13), cada chave leva também o valor numérico em uso: aceitar o GMD calculado não muda o texto do GMD, mas muda
+ * o GMD contra o qual o CA é conferido, e uma decisão antiga sobre o CA não pode continuar vigente.
+ */
+export function assinaturaDe(
+  valores: Readonly<Record<string, string>>,
+  chaves: string[],
+  efetivos?: Readonly<Record<string, number | null>>,
+): string {
+  return chaves
+    .map((k) => {
+      const texto = `${k}=${(valores[k] ?? '').trim()}`;
+      if (!efetivos) return texto;
+      const v = efetivos[k];
+      return `${texto}@${typeof v === 'number' && Number.isFinite(v) ? v : ''}`;
+    })
+    .join('|');
 }
 
 /** Valor numérico em uso de uma chave com texto digitado legível; `null` se faltar, for inválido ou ≤ 0. */
@@ -147,7 +162,7 @@ export function conferirConsistencia(
           const c = campoPorChave(chaveDe(e))!;
           return { chave: c.chave, nome: c.nome, valor: pares[e]!.v, unidade: c.unidade };
         }),
-        assinatura: assinaturaDe(valores, [chaveDe(alvo), ...entradas.map(chaveDe)]),
+        assinatura: assinaturaDe(valores, [chaveDe(alvo), ...entradas.map(chaveDe)], efetivos),
       });
     }
   }

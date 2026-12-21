@@ -282,3 +282,17 @@ describe('assinatura', () => {
     expect(conferir({ ...t, 'machos.cms': '10,4', 'femeas.gmd': '1' })[0].assinatura).toBe(base);
   });
 });
+
+describe('assinatura com o valor efetivo (Ruling 13)', () => {
+  const valores = { 'machos.cms': '10,4', 'machos.gmd': '1,60', 'machos.ca': '7,2' };
+  const ef = (gmd: number) => ({ 'machos.cms': 10.4, 'machos.gmd': gmd, 'machos.ca': 7.2 });
+  it('mesmo texto, outro valor efetivo de uma entrada: outra assinatura', () => {
+    const a = conferirConsistencia(valores, ef(1.6)).find((d) => d.chave === 'machos.ca')!;
+    const b = conferirConsistencia(valores, ef(1.48)).find((d) => d.chave === 'machos.ca')!;
+    expect(a.assinatura).not.toBe(b.assinatura);
+  });
+  it('assinaturaDe sem efetivos continua igual (compatível)', () => {
+    expect(assinaturaDe(valores, ['machos.gmd'])).toBe('machos.gmd=1,60');
+    expect(assinaturaDe(valores, ['machos.gmd'], { 'machos.gmd': 1.6 })).not.toBe('machos.gmd=1,60');
+  });
+});

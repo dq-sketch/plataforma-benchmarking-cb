@@ -526,6 +526,14 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
     expect(machos.contains(caixa())).toBe(false);
   });
 
+  it('em letra grande o rótulo da caixa não passa da tela: o texto desce de linha e, em último caso, quebra a palavra', async () => {
+    render(<Painel />);
+    await abrirOpcional();
+    const rotulo = caixa().closest('label')!;
+    expect(rotulo).toHaveClass('flex-wrap');
+    expect(rotulo.querySelector('span')).toHaveClass('min-w-0', 'wrap-anywhere');
+  });
+
   it('desmarcada, nada é calculado nem mostrado, mesmo com PE, PS e dias digitados', async () => {
     render(<Painel inicial={comPesos} />);
     expect(document.body.textContent).not.toMatch(/Calculado pela plataforma/);

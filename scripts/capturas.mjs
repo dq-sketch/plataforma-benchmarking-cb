@@ -229,7 +229,7 @@ try {
       }));
       const pequenos = await pagina.evaluate((minimo) => {
         const alvos = document.querySelectorAll(
-          'button, a[href], select, input:not([type="radio"]), label:has(input[type="radio"])',
+          'button, a[href], select, input:not([type="radio"]):not([type="checkbox"]), label:has(input[type="radio"]), label:has(input[type="checkbox"])',
         );
         const lista = [];
         for (const el of alvos) {

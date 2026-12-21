@@ -75,6 +75,7 @@ function ocupacao(pos: number, texto: string, larguraCaractere: number): { alinh
  * 14% da largura da mediana (cobre média = mediana e média < mediana); o "você" desce se colidir com
  * qualquer rótulo já colocado. Em caso de choque (ex.: produtor muito além do máximo, que espreme a amostra
  * num canto), cada rótulo desce para a primeira linha livre; com 5 rótulos nunca passa da 5.
+ * `voceCalculado` põe "(calculado)" no rótulo do produtor (número vindo do cálculo opcional).
  * `larguraCaractere` (% da régua por caractere) cresce quando a letra do aparelho está maior que a régua comporta.
  */
 export function montarRegua(
@@ -83,6 +84,7 @@ export function montarRegua(
   voce: number | null,
   destaqueFora = true,
   larguraCaractere = LARGURA_CARACTERE,
+  voceCalculado = false,
 ): GeometriaRegua {
   const v = valorProdutorValido(voce) ? voce : null;
   const { min, mediana, media, max } = est;
@@ -105,7 +107,7 @@ export function montarRegua(
   if (v !== null) {
     candidatos.push({
       chave: 'voce',
-      texto: `você ${formatarNumero(v, casasParaExibir(v, casas))}`,
+      texto: `você${voceCalculado ? ' (calculado)' : ''} ${formatarNumero(v, casasParaExibir(v, casas))}`,
       marco: pos(v),
       contorno: false,
     });

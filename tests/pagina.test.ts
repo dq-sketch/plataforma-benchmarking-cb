@@ -5,6 +5,7 @@ import {
   carregarEstado,
   reduzir,
   salvarEstado,
+  derivadosDoEstado,
   valorNumerico,
   type Acao,
   type EstadoPagina,
@@ -36,7 +37,7 @@ function armazenamento(inicial: string | null = null) {
 
 describe('estado inicial', () => {
   it('começa vazio', () => {
-    expect(ESTADO_INICIAL).toEqual({ ufs: [], depreciacao: null, valores: {} });
+    expect(ESTADO_INICIAL).toEqual({ ufs: [], depreciacao: null, valores: {}, calcularAuto: false });
   });
 });
 
@@ -146,7 +147,7 @@ describe('depreciação e limpar', () => {
     expect(limpo).not.toBe(ESTADO_INICIAL);
     limpo.ufs.push('GO');
     limpo.valores['machos.gmd'] = '2';
-    expect(ESTADO_INICIAL).toEqual({ ufs: [], depreciacao: null, valores: {} });
+    expect(ESTADO_INICIAL).toEqual({ ufs: [], depreciacao: null, valores: {}, calcularAuto: false });
   });
 });
 
@@ -166,7 +167,7 @@ describe('o reducer não muta a entrada', () => {
         { tipo: 'limpar' },
       ),
     ).not.toThrow();
-    expect(base).toEqual({ ufs: ['GO'], depreciacao: null, valores: { 'machos.gmd': '1,8' } });
+    expect(base).toEqual({ ufs: ['GO'], depreciacao: null, valores: { 'machos.gmd': '1,8' }, calcularAuto: false });
   });
 });
 
@@ -257,5 +258,130 @@ describe('persistência', () => {
       },
     };
     expect(() => salvarEstado(s, ESTADO_INICIAL)).not.toThrow();
+  });
+});
+
+describe('cálculo automático opcional (calcularAuto)', () => {
+  it('começa desligado', () => {
+    expect(ESTADO_INICIAL.calcularAuto).toBe(false);
+  });
+
+  it('a ação liga e desliga, sem mexer no resto', () => {
+    const e = aplicar(ESTADO_INICIAL, valor('machos.gmd', '1,8'), { tipo: 'alternarUf', uf: 'GO' });
+    const ligado = aplicar(e, { tipo: 'definirCalculoAuto', ligado: true });
+    expect(ligado.calcularAuto).toBe(true);
+    expect(ligado.valores).toEqual({ 'machos.gmd': '1,8' });
+    expect(ligado.ufs).toEqual(['GO']);
+    expect(aplicar(ligado, { tipo: 'definirCalculoAuto', ligado: false }).calcularAuto).toBe(false);
+  });
+
+  it('limpar desliga a caixa', () => {
+    const e = aplicar(ESTADO_INICIAL, { tipo: 'definirCalculoAuto', ligado: true }, valor('machos.cms', '10,4'));
+    expect(aplicar(e, { tipo: 'limpar' }).calcularAuto).toBe(false);
+  });
+
+  it('ida e volta guarda a caixa; só o booleano é persistido', () => {
+    const e = aplicar(
+      ESTADO_INICIAL,
+      { tipo: 'definirCalculoAuto', ligado: true },
+      valor('machos.peso_entrada', '380'),
+      valor('machos.peso_saida', '551,2'),
+      valor('machos.dias_cocho', '107,9'),
+    );
+    const s = armazenamento();
+    salvarEstado(s, e);
+    const bruto = JSON.parse(s.getItem(CHAVE_ARMAZENAMENTO)!) as { calcularAuto: boolean; valores: Record<string, string> };
+    expect(bruto.calcularAuto).toBe(true);
+    // o GMD calculado (1,59) NÃO é gravado como texto de campo
+    expect(Object.keys(bruto.valores).sort()).toEqual(['machos.dias_cocho', 'machos.peso_entrada', 'machos.peso_saida']);
+    const lido = carregarEstado(s);
+    expect(lido).toEqual(e);
+    expect(Object.hasOwn(lido.valores, 'machos.gmd')).toBe(false);
+  });
+
+  it('estado antigo sem o campo carrega, desligado', () => {
+    const e = carregarEstado(armazenamento('{"ufs":["GO"],"depreciacao":"sim","valores":{"machos.gmd":"1,8"}}'));
+    expect(e.calcularAuto).toBe(false);
+    expect(e.valores).toEqual({ 'machos.gmd': '1,8' });
+  });
+
+  it('só o true literal vale ao carregar', () => {
+    for (const lixo of ['"true"', '1', '"sim"', 'null', '[]', '{}', '0', 'false']) {
+      const e = carregarEstado(armazenamento(`{"ufs":[],"valores":{},"calcularAuto":${lixo}}`));
+      expect(e.calcularAuto).toBe(false);
+    }
+    expect(carregarEstado(armazenamento('{"ufs":[],"valores":{},"calcularAuto":true}')).calcularAuto).toBe(true);
+  });
+
+  it('o reducer aceita estado congelado', () => {
+    const base = congelar(aplicar(ESTADO_INICIAL, valor('machos.gmd', '1,8')));
+    expect(() => aplicar(base, { tipo: 'definirCalculoAuto', ligado: true }, { tipo: 'limpar' })).not.toThrow();
+  });
+});
+
+describe('derivadosDoEstado', () => {
+  const pesos = [
+    valor('machos.peso_entrada', '380'),
+    valor('machos.peso_saida', '551,2'),
+    valor('machos.dias_cocho', '107,9'),
+  ];
+
+  it('desligado: nada é calculado', () => {
+    expect(derivadosDoEstado(aplicar(ESTADO_INICIAL, ...pesos))).toEqual({});
+  });
+
+  it('ligado: calcula o GMD com PE, PS e dias digitados', () => {
+    const e = aplicar(ESTADO_INICIAL, { tipo: 'definirCalculoAuto', ligado: true }, ...pesos);
+    expect(derivadosDoEstado(e)['machos.gmd'].valor).toBe(1.6); // 1,5866 com a casa do indicador
+  });
+
+  it('só números válidos alimentam: texto inválido ou zero não conta', () => {
+    const e = aplicar(
+      ESTADO_INICIAL,
+      { tipo: 'definirCalculoAuto', ligado: true },
+      valor('machos.peso_entrada', '380'),
+      valor('machos.peso_saida', 'abc'),
+      valor('machos.dias_cocho', '107,9'),
+    );
+    expect(derivadosDoEstado(e)).toEqual({});
+  });
+
+  it('campo com texto inválido (mesmo "0") não recebe valor calculado e não alimenta cadeia', () => {
+    const e = aplicar(
+      ESTADO_INICIAL,
+      { tipo: 'definirCalculoAuto', ligado: true },
+      ...pesos,
+      valor('machos.gmd', '0'),
+      valor('machos.cms', '10,4'),
+    );
+    const r = derivadosDoEstado(e);
+    expect(Object.hasOwn(r, 'machos.gmd')).toBe(false);
+    expect(Object.hasOwn(r, 'machos.ca')).toBe(false);
+  });
+
+  it('o calculado sai com as casas do indicador e não aparece se arredondar para zero', () => {
+    const e = aplicar(
+      ESTADO_INICIAL,
+      { tipo: 'definirCalculoAuto', ligado: true },
+      valor('machos.cms', '10,4'),
+      valor('machos.gmc', '1,06'),
+      valor('machos.gmd', '1,6'),
+    );
+    const r = derivadosDoEstado(e);
+    expect(r['machos.eb'].valor).toBe(147.2); // 147,17 → 1 casa
+    expect(r['machos.ca'].valor).toBe(6.5);
+    const pequeno = aplicar(
+      ESTADO_INICIAL,
+      { tipo: 'definirCalculoAuto', ligado: true },
+      valor('machos.cms', '0,01'),
+      valor('machos.gmd', '2'),
+    );
+    expect(Object.hasOwn(derivadosDoEstado(pequeno), 'machos.ca')).toBe(false); // 0,005 → 0,0
+  });
+
+  it('digitado prevalece e apagar o que alimentava faz o calculado sumir', () => {
+    const base = aplicar(ESTADO_INICIAL, { tipo: 'definirCalculoAuto', ligado: true }, ...pesos);
+    expect(Object.hasOwn(derivadosDoEstado(aplicar(base, valor('machos.gmd', '1,7'))), 'machos.gmd')).toBe(false);
+    expect(derivadosDoEstado(aplicar(base, valor('machos.peso_entrada', '')))).toEqual({});
   });
 });

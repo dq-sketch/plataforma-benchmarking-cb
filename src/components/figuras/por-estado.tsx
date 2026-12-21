@@ -122,11 +122,13 @@ function BarrasPorEstado({
   aoEscolher: (id: IndicadorId) => void;
 }) {
   const indicador = indicadorPorId(m.id);
-  const voce = ctx.valor(`${grupo}.${m.id}`);
+  const chaveVoce = `${grupo}.${m.id}`;
+  const voce = ctx.valor(chaveVoce);
+  const calculado = ctx.origem(chaveVoce) === 'calculado';
   const { barras, mediaGeral, ufsSemDado } = montarBarras(base2026, grupo, indicador, voce, null);
   const itens: ItemBarra[] = barras.map((b) =>
     b.tipo === 'voce'
-      ? { rotulo: 'Você', valor: b.valor, voce: true, valorTexto: textoDoVoce(b.valor, m) }
+      ? { rotulo: calculado ? 'Você (calculado)' : 'Você', valor: b.valor, voce: true, valorTexto: textoDoVoce(b.valor, m) }
       : { rotulo: `${b.rotulo}${b.amostraReduzida ? '*' : ''}`, valor: b.valor, uf: b.rotulo },
   );
   // Como no HTML: o eixo vai do maior valor (com o do produtor) + 4%; a média geral não entra na conta.
@@ -148,7 +150,7 @@ function BarrasPorEstado({
           unidade={m.unidade === '%' ? '%' : ''}
           casas={m.casas}
           media={mediaGeral === null ? undefined : { valor: mediaGeral, rotulo: `Média geral (${m.unidade})` }}
-          larguraRotulo="3.4em"
+          larguraRotulo={calculado ? '7em' : '3.4em'}
           max={max}
           semNota
         />

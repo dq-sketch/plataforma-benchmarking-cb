@@ -324,7 +324,7 @@ describe('ComeceVoce', () => {
     expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);
     const fechado = ver.mock.calls.at(-1)![0] as EstadoPagina;
-    expect(fechado).toEqual({ ufs: ['GO'], depreciacao: 'sim', valores: { 'machos.gmd': '1,6' } });
+    expect(fechado).toEqual({ ufs: ['GO'], depreciacao: 'sim', valores: { 'machos.gmd': '1,6' }, calcularAuto: false });
     await user.click(botaoOpcional()); // abre de novo
     expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/)).toHaveValue('1,6');
     expect(screen.getByRole('radio', { name: 'Sim' })).toBeChecked();
@@ -406,6 +406,7 @@ describe('ComeceVoce', () => {
     const preenchido: EstadoPagina = {
       ufs: ['GO'],
       depreciacao: 'sim',
+      calcularAuto: false,
       valores: { 'machos.gmd': '1,6', 'extras.raio': '300' },
     };
 
@@ -495,5 +496,124 @@ describe('ComeceVoce', () => {
   it('nenhum texto do painel acusa erro ou pede para "conferir"', () => {
     render(<Painel />);
     expect(document.body.textContent).not.toMatch(/confira|erro de digita|Etapa|Continuar/i);
+  });
+});
+
+describe('cálculo automático opcional (caixa de seleção e valor calculado sob o campo)', () => {
+  const ROTULO_CAIXA =
+    'Quero que a plataforma calcule automaticamente os indicadores que forem possíveis com os dados informados.';
+  const caixa = () => screen.getByRole('checkbox', { name: ROTULO_CAIXA });
+  const gmdMachos = () => screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/);
+  const gmdFemeas = () => screen.getByLabelText(/Ganho médio diário \(GMD\).*fêmeas/);
+  const CALCULADO_GMD =
+    'Calculado pela plataforma: 1,6 kg/cab./dia (peso de saída − peso de entrada, dividido pelos dias de cocho)';
+  const comPesos: EstadoPagina = {
+    ...ESTADO_INICIAL,
+    valores: { 'machos.peso_entrada': '380', 'machos.peso_saida': '551,2', 'machos.dias_cocho': '107,9' },
+  };
+
+  it('há uma só caixa, desmarcada por padrão, com o rótulo e a ajuda exatos, acima de Machos e Fêmeas', async () => {
+    render(<Painel />);
+    await abrirOpcional();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(caixa()).not.toBeChecked();
+    expect(caixa().closest('label')).toHaveClass('min-h-12');
+    expect(caixa()).toHaveAccessibleDescription(
+      'Só calcula quando há dados suficientes e uma fórmula segura. O que você digitar nunca é trocado. O resultado é tão exato quanto os números digitados.',
+    );
+    const machos = screen.getByRole('region', { name: 'Machos' });
+    expect(caixa().compareDocumentPosition(machos) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(machos.contains(caixa())).toBe(false);
+  });
+
+  it('desmarcada, nada é calculado nem mostrado, mesmo com PE, PS e dias digitados', async () => {
+    render(<Painel inicial={comPesos} />);
+    expect(document.body.textContent).not.toMatch(/Calculado pela plataforma/);
+    expect(document.body.textContent).not.toMatch(/Digitado por você/);
+    expect(gmdMachos()).toHaveValue('');
+  });
+
+  it('marcada, mostra o GMD calculado sob o campo dos machos, em texto, sem pôr nada dentro do campo', async () => {
+    const ver = vi.fn();
+    render(<Painel inicial={comPesos} ver={ver} />);
+    await userEvent.setup().click(caixa());
+    expect(caixa()).toBeChecked();
+    expect(screen.getByText(CALCULADO_GMD)).toBeInTheDocument();
+    expect(gmdMachos()).toHaveValue(''); // o texto do campo nunca recebe o calculado
+    expect(gmdMachos()).toHaveAccessibleDescription(expect.stringContaining(CALCULADO_GMD));
+    const estado = ver.mock.calls.at(-1)![0] as EstadoPagina;
+    expect(estado.calcularAuto).toBe(true);
+    expect(estado.valores).toEqual(comPesos.valores);
+    // a conta é só dos machos: as fêmeas continuam sem nada
+    expect(gmdFemeas()).toHaveAccessibleDescription(expect.not.stringContaining('Calculado pela plataforma'));
+    expect(screen.getAllByText(/Calculado pela plataforma/)).toHaveLength(1);
+  });
+
+  it('o que foi digitado prevalece: digitar o GMD tira o calculado, e só os campos digitados dizem "Digitado por você"', async () => {
+    render(<Painel inicial={{ ...comPesos, calcularAuto: true }} />);
+    const user = userEvent.setup();
+    expect(screen.getByText(CALCULADO_GMD)).toBeInTheDocument();
+    await user.type(gmdMachos(), '1,7');
+    expect(screen.queryByText(CALCULADO_GMD)).toBeNull();
+    expect(gmdMachos()).toHaveValue('1,7');
+    expect(gmdMachos()).toHaveAccessibleDescription(expect.stringContaining('Digitado por você'));
+    const aviso = screen.getAllByText('Digitado por você')[0];
+    expect(aviso).toHaveClass('sr-only'); // só para leitores de tela
+  });
+
+  it('apagar o peso de entrada faz o calculado sumir (sem mensagem de falta)', async () => {
+    render(<Painel inicial={{ ...comPesos, calcularAuto: true }} />);
+    const user = userEvent.setup();
+    expect(screen.getByText(CALCULADO_GMD)).toBeInTheDocument();
+    await user.clear(screen.getAllByLabelText(/Peso de entrada.*machos/)[0]);
+    expect(screen.queryByText(/Calculado pela plataforma/)).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/dados insuficientes|falta|informe/i);
+  });
+
+  it('o calculado usa as casas do indicador (EB com 1 casa) e a descrição da regra', async () => {
+    render(
+      <Painel
+        inicial={{ ...ESTADO_INICIAL, calcularAuto: true, valores: { 'machos.cms': '10,4', 'machos.gmc': '1,06' } }}
+      />,
+    );
+    expect(
+      screen.getByText(
+        'Calculado pela plataforma: 147,2 kg MS/@ (consumo de matéria seca (CMS) × 15 kg por arroba, dividido pelo ganho de carcaça (GMC))',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('campo de custos, rendimento de carcaça e fêmeas sem dados nunca mostram valor calculado', async () => {
+    render(
+      <Painel
+        inicial={{
+          ...ESTADO_INICIAL,
+          calcularAuto: true,
+          valores: { ...comPesos.valores, 'machos.cms': '10,4', 'machos.gmc': '1,06', 'custos.custo_nutricional': '150' },
+        }}
+      />,
+    );
+    const rc = screen.getByLabelText(/Rendimento de carcaça.*machos/);
+    expect(rc).toHaveAccessibleDescription(expect.not.stringContaining('Calculado'));
+    expect(screen.getByLabelText(/Custo por @ produzida/)).toHaveAccessibleDescription(expect.not.stringContaining('Calculado'));
+  });
+
+  it('"Limpar meus dados" desmarca a caixa', async () => {
+    const ver = vi.fn();
+    render(<Painel inicial={{ ...comPesos, calcularAuto: true }} ver={ver} />);
+    const user = userEvent.setup();
+    expect(caixa()).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Limpar meus dados' }));
+    await user.click(screen.getByRole('button', { name: 'Sim, apagar' }));
+    expect((ver.mock.calls.at(-1)![0] as EstadoPagina).calcularAuto).toBe(false);
+    expect(caixa()).not.toBeChecked();
+    expect(screen.queryByText(/Calculado pela plataforma/)).toBeNull();
+  });
+
+  it('a parte opcional já abre aberta se a caixa estava marcada', () => {
+    render(<Painel inicial={{ ...ESTADO_INICIAL, calcularAuto: true }} />);
+    expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'true');
+    expect(caixa()).toBeChecked();
   });
 });

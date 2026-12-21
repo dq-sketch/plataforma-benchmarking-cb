@@ -84,8 +84,8 @@ const valido = (n: number | null | undefined): n is number => typeof n === 'numb
  *
  * - `valores`: números válidos digitados, por chave `grupo.id` (`machos.gmd`, `femeas.eb`...); `null`, ausente, não
  *   finito ou ≤ 0 contam como vazio.
- * - `reservadas`: chaves cujo campo tem texto digitado (mesmo inválido): nunca recebem valor calculado, e o texto
- *   inválido também não alimenta fórmula.
+ * - `reservadas`: chaves cujo campo tem texto digitado (mesmo inválido, que chega aqui como `null`): nunca recebem valor
+ *   calculado, e o texto inválido também não alimenta fórmula (continua vazio para as outras regras).
  * - Nunca devolve chave que já tenha valor digitado nem chave reservada; descarta resultado ≤ 0 ou não finito;
  *   repete até estabilizar (no máximo 3 passadas); nunca calcula rendimento de carcaça nem custos.
  */
@@ -99,7 +99,7 @@ export function calcularDerivados(
     const atual: Partial<Record<Variavel, number>> = {};
     for (const v of Object.keys(ID_DO_CAMPO) as Variavel[]) {
       const digitado = valores[chave(v)];
-      if (valido(digitado) && !reservadas.has(chave(v))) atual[v] = digitado;
+      if (valido(digitado)) atual[v] = digitado;
     }
     for (let passada = 0; passada < MAX_PASSADAS; passada++) {
       let mudou = false;

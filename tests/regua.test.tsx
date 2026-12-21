@@ -173,3 +173,27 @@ describe('Faixas', () => {
     expect(container.firstChild).toBeNull();
   });
 });
+
+describe('origem do "Você" calculado (régua e faixas)', () => {
+  it('Regua calculada: marca e rótulo dizem "calculado" em texto', () => {
+    const { container } = render(
+      <Regua nome="GMD machos" unidade="kg/cab./dia" casas={1} estatistica={estGmd} voce={1.9} origem="calculado" />,
+    );
+    expect(marcador(container as HTMLElement, 'voce')?.getAttribute('aria-label')).toBe('Você (calculado): 1,9 kg/cab./dia');
+    expect(screen.getByText('você (calculado) 1,9')).toBeInTheDocument();
+  });
+
+  it('Regua digitada (ou sem origem) continua como era', () => {
+    const { container } = render(
+      <Regua nome="GMD machos" unidade="kg/cab./dia" casas={1} estatistica={estGmd} voce={1.9} origem="digitado" />,
+    );
+    expect(marcador(container as HTMLElement, 'voce')?.getAttribute('aria-label')).toBe('Você: 1,9 kg/cab./dia');
+    expect(screen.getByText('você 1,9')).toBeInTheDocument();
+  });
+
+  it('Faixas calculada: a legenda diz "Você (calculado): …"', () => {
+    const linhas = [{ rotulo: 'GO', min: 0.5, media: 0.8, max: 1.2, destaque: false }];
+    render(<Faixas linhas={linhas} unidade="%" casas={2} voce={0.65} origem="calculado" />);
+    expect(screen.getByText(/Você \(calculado\): 0,65%/)).toBeInTheDocument();
+  });
+});

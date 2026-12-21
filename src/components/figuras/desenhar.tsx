@@ -24,6 +24,11 @@ import { Rosca } from '../graficos/Rosca';
 /** Rótulo da barra do produtor: o do HTML do cliente (a coluna dos rótulos é estreita em quase todas as figuras). */
 export const ROTULO_VOCE = 'Você';
 
+/** Rótulo da barra do produtor: "Você (calculado)" quando o número veio do cálculo opcional (texto, não só cor). */
+export function rotuloDoVoce(ctx: ContextoFigura, chave: string | undefined): string {
+  return chave && ctx.origem(chave) === 'calculado' ? `${ROTULO_VOCE} (calculado)` : ROTULO_VOCE;
+}
+
 export interface OpcoesDesenho {
   /** A nota da figura já explica o asterisco (`notaExplicaAsterisco`): o gráfico não repete a legenda padrão. */
   semNota?: boolean;
@@ -141,7 +146,7 @@ function barras(args: unknown[], ctx: ContextoFigura, op: OpcoesDesenho): ReactN
       max={max}
       ordenar={o.sort}
       valorProdutor={valorProdutor}
-      rotuloProdutor={ROTULO_VOCE}
+      rotuloProdutor={rotuloDoVoce(ctx, o.meKey)}
       semNota={op.semNota}
     />
   );
@@ -237,6 +242,7 @@ function reguas(args: unknown[], ctx: ContextoFigura): ReactNode {
         casas={r.d}
         estatistica={estatistica}
         voce={r.k ? ctx.valor(r.k) : null}
+        origem={r.k ? ctx.origem(r.k) : null}
       />
     );
   });
@@ -252,7 +258,7 @@ function faixas(args: unknown[], ctx: ContextoFigura): ReactNode {
     max: r.max,
     destaque: ehDestaque(r.uf, ctx.ufs),
   }));
-  return <Faixas linhas={linhas} unidade={o.u} casas={o.d} voce={o.k ? ctx.valor(o.k) : null} max={o.max} />;
+  return <Faixas linhas={linhas} unidade={o.u} casas={o.d} voce={o.k ? ctx.valor(o.k) : null} max={o.max} origem={o.k ? ctx.origem(o.k) : null} />;
 }
 
 /** Desenha uma chamada de motor do HTML do cliente (`figuras.json`) com o componente de gráfico equivalente. */

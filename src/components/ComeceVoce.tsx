@@ -1,7 +1,8 @@
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CAMPOS, type GrupoCampo } from '../data/campos';
-import type { Acao, Depreciacao, EstadoPagina } from '../state/pagina';
+import { derivadosDoEstado, type Acao, type Depreciacao, type EstadoPagina } from '../state/pagina';
 import BotoesEstados from './BotoesEstados';
+import CaixaMarcar from './CaixaMarcar';
 import CampoNumero from './CampoNumero';
 import { BOTAO_PRINCIPAL } from './estilos';
 import LimparDados from './LimparDados';
@@ -22,7 +23,7 @@ const DEPRECIACOES: { valor: Depreciacao; rotulo: string }[] = [
 
 /** Há algo do produtor já guardado (número digitado ou depreciação respondida)? Então a parte opcional já abre aberta. */
 function temDadosProprios(e: EstadoPagina): boolean {
-  return e.depreciacao !== null || Object.values(e.valores).some((texto) => texto !== '');
+  return e.depreciacao !== null || e.calcularAuto || Object.values(e.valores).some((texto) => texto !== '');
 }
 
 const GRADE = 'mt-4 grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3';
@@ -36,6 +37,8 @@ export default function ComeceVoce({ estado, despachar }: Props) {
   const prefixo = useId();
   const [aberto, setAberto] = useState(() => temDadosProprios(estado));
   const titulo = useRef<HTMLHeadingElement>(null);
+  // Só com a caixa marcada; nunca vira texto de campo (os campos recebem o calculado só para mostrar sob eles).
+  const calculados = useMemo(() => derivadosDoEstado(estado), [estado]);
 
   function grupo(g: GrupoCampo, nome: string, ajuda: string, extra?: ReactNode) {
     const idNome = `${prefixo}-${g}`;
@@ -52,6 +55,8 @@ export default function ComeceVoce({ estado, despachar }: Props) {
               campo={c}
               valor={Object.hasOwn(estado.valores, c.chave) ? estado.valores[c.chave] : ''}
               aoMudar={(texto) => despachar({ tipo: 'definirValor', chave: c.chave, texto })}
+              calculado={Object.hasOwn(calculados, c.chave) ? calculados[c.chave] : undefined}
+              distinguirOrigem={estado.calcularAuto}
             />
           ))}
         </div>
@@ -96,6 +101,14 @@ export default function ComeceVoce({ estado, despachar }: Props) {
         <div id={`${prefixo}-meus-indices`} hidden={!aberto}>
           {aberto && (
             <>
+              <div className="mt-8 border-t-2 border-trilha pt-6">
+                <CaixaMarcar
+                  rotulo="Quero que a plataforma calcule automaticamente os indicadores que forem possíveis com os dados informados."
+                  ajuda="Só calcula quando há dados suficientes e uma fórmula segura. O que você digitar nunca é trocado. O resultado é tão exato quanto os números digitados."
+                  marcado={estado.calcularAuto}
+                  aoMudar={(ligado) => despachar({ tipo: 'definirCalculoAuto', ligado })}
+                />
+              </div>
               {grupo('machos', 'Machos', 'Indicadores do lote de machos.')}
               {grupo(
                 'femeas',

@@ -1,5 +1,7 @@
 import { useId, useState } from 'react';
 import type { CampoDef } from '../data/campos';
+import { DESCRICAO_REGRA, type Calculado, type RegraId } from '../lib/derivados';
+import { comUnidade, formatarNumero } from '../lib/formato';
 import { formatarEco } from '../lib/numero';
 import { entradaEmAndamento, validarEntrada } from '../lib/validacao';
 import { BORDA_CAMPO, BORDA_ERRO, CAMPO_CLARO } from './estilos';
@@ -9,6 +11,10 @@ type Props = {
   /** Texto como digitado (vazio = nada digitado). */
   valor: string;
   aoMudar: (texto: string) => void;
+  /** Valor que a plataforma calculou para este campo vazio (só com a caixa de cálculo automático marcada). */
+  calculado?: Calculado;
+  /** A caixa de cálculo automático está marcada: o campo digitado diz "Digitado por você" (só para leitor de tela). */
+  distinguirOrigem?: boolean;
 };
 
 // Um só ponto e exatamente três dígitos depois ("1.250", sem zero à esquerda): lido como decimal (1,25),
@@ -19,11 +25,13 @@ const PONTO_E_TRES_DIGITOS = /^[1-9]\d{0,2}\.\d{3}$/;
 const GRUPO_FALADO: Partial<Record<CampoDef['grupo'], string>> = { machos: 'machos', femeas: 'fêmeas' };
 
 /** Campo numérico do produtor: rótulo, unidade, ajuda, eco "Entendi: …" e a dica do 1.250. Nunca avisa de faixa. */
-export default function CampoNumero({ campo, valor, aoMudar }: Props) {
+export default function CampoNumero({ campo, valor, aoMudar, calculado, distinguirOrigem = false }: Props) {
   const id = useId();
   const idAjuda = `${id}-ajuda`;
   const idEco = `${id}-eco`;
   const idMensagem = `${id}-mensagem`;
+  const idCalculado = `${id}-calculado`;
+  const idOrigem = `${id}-origem`;
   const [emFoco, setEmFoco] = useState(false);
   const resultado = validarEntrada(valor, campo.id);
   // Com o campo em foco, "1,", "0" ou "-" ainda podem virar número: o aviso espera o produtor sair do campo
@@ -35,8 +43,20 @@ export default function CampoNumero({ campo, valor, aoMudar }: Props) {
     : '';
   const eco = resultado.estado === 'ok' ? `Entendi: ${formatarEco(resultado.valor)}${dica}` : null;
   const grupo = GRUPO_FALADO[campo.grupo];
+  // O calculado só vale para campo vazio: o que foi digitado (mesmo inválido) nunca é trocado nem coberto.
+  const textoCalculado =
+    calculado && valor === ''
+      ? `Calculado pela plataforma: ${comUnidade(formatarNumero(calculado.valor, campo.casas), campo.unidade)} (${DESCRICAO_REGRA[calculado.regra as RegraId]})`
+      : null;
+  const digitadoPorVoce = distinguirOrigem && resultado.estado === 'ok' && GRUPO_FALADO[campo.grupo] !== undefined;
 
-  const descricao = [campo.ajuda ? idAjuda : null, eco ? idEco : null, invalido ? idMensagem : null]
+  const descricao = [
+    campo.ajuda ? idAjuda : null,
+    eco ? idEco : null,
+    digitadoPorVoce ? idOrigem : null,
+    textoCalculado ? idCalculado : null,
+    invalido ? idMensagem : null,
+  ]
     .filter(Boolean)
     .join(' ');
 
@@ -73,6 +93,16 @@ export default function CampoNumero({ campo, valor, aoMudar }: Props) {
           {eco && (
             <p id={idEco} className="mt-1 text-sm">
               {eco}
+            </p>
+          )}
+          {digitadoPorVoce && (
+            <p id={idOrigem} className="sr-only">
+              Digitado por você
+            </p>
+          )}
+          {textoCalculado && (
+            <p id={idCalculado} className="mt-1 border-l-4 border-dashed border-ouro-escuro pl-2 text-sm font-medium">
+              {textoCalculado}
             </p>
           )}
           {invalido && resultado.estado === 'invalido' && (

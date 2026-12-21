@@ -168,3 +168,25 @@ describe('FraseVoce', () => {
     }
   });
 });
+
+describe('FraseVoce: origem do número', () => {
+  it('calculado: "Você (calculado):" em texto, o resto da frase é o mesmo', () => {
+    const { container } = render(<FraseVoce indicador={gmd} valor={1.7} estatistica={estGmd} origem="calculado" />);
+    expect(texto(container)).toBe(
+      `Você (calculado): 1,7 kg/cab./dia · 6% acima da média · Acima da mediana — ${APOIO_MAIOR}`,
+    );
+  });
+
+  it('digitado ou sem origem: nada muda', () => {
+    for (const origem of ['digitado', null, undefined] as const) {
+      const { container, unmount } = render(<FraseVoce indicador={gmd} valor={1.7} estatistica={estGmd} origem={origem} />);
+      expect(texto(container)).toBe(`Você: 1,7 kg/cab./dia · 6% acima da média · Acima da mediana — ${APOIO_MAIOR}`);
+      unmount();
+    }
+  });
+
+  it('sem valor válido não mostra nada, mesmo marcado como calculado', () => {
+    const { container } = render(<FraseVoce indicador={gmd} valor={null} estatistica={estGmd} origem="calculado" />);
+    expect(container).toBeEmptyDOMElement();
+  });
+});

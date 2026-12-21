@@ -1,5 +1,6 @@
 import { CAMPOS, campoPorChave } from '../data/campos';
 import { UFS } from '../data/indicadores';
+import { calcularDerivados, type Calculado } from '../lib/derivados';
 import { validarEntrada } from '../lib/validacao';
 
 export const CHAVE_ARMAZENAMENTO = 'confina-benchmarking-2026-pagina';
@@ -12,19 +13,25 @@ export interface EstadoPagina {
   depreciacao: Depreciacao | null;
   // Texto exatamente como digitado, por chave "grupo.id". Campo vazio = chave ausente (nunca '' nem 0).
   valores: Record<string, string>;
+  /**
+   * Caixa "calcular automaticamente os indicadores possíveis" (desmarcada por padrão). É só o interruptor: o que se
+   * calcula nunca vira texto de campo nem é guardado; sai sempre de `derivadosDoEstado`.
+   */
+  calcularAuto: boolean;
 }
 
 export type Acao =
   | { tipo: 'alternarUf'; uf: string }
   | { tipo: 'definirValor'; chave: string; texto: string }
   | { tipo: 'definirDepreciacao'; valor: Depreciacao | null }
+  | { tipo: 'definirCalculoAuto'; ligado: boolean }
   | { tipo: 'limpar' };
 
 const DEPRECIACOES: Depreciacao[] = ['sim', 'nao', 'nao_sei'];
 
 // Sempre um objeto novo: nenhum resultado compartilha referências mutáveis com outro.
 function estadoInicial(): EstadoPagina {
-  return { ufs: [], depreciacao: null, valores: {} };
+  return { ufs: [], depreciacao: null, valores: {}, calcularAuto: false };
 }
 
 export const ESTADO_INICIAL: EstadoPagina = estadoInicial();
@@ -51,6 +58,8 @@ export function reduzir(e: EstadoPagina, a: Acao): EstadoPagina {
     }
     case 'definirDepreciacao':
       return { ...e, depreciacao: a.valor };
+    case 'definirCalculoAuto':
+      return { ...e, calcularAuto: a.ligado };
     case 'limpar':
       return estadoInicial();
   }
@@ -67,6 +76,27 @@ export function valorNumerico(e: EstadoPagina, chave: string): number | null {
   if (typeof texto !== 'string') return null;
   const r = validarEntrada(texto, campo.id);
   return r.estado === 'ok' ? r.valor : null;
+}
+
+/**
+ * O que a plataforma calcula a partir dos números válidos digitados (`calcularDerivados`), por chave `grupo.id`, só com a
+ * caixa marcada. Nunca inclui campo em que o produtor digitou algo (nem texto inválido) e nunca é gravado como texto.
+ * As contas internas usam os números sem arredondar; o valor devolvido já vem com as casas do indicador (1 nos técnicos),
+ * que é também o que aparece na tela e o que entra na comparação com a amostra. Se arredondar para zero, não aparece.
+ */
+export function derivadosDoEstado(e: EstadoPagina): Record<string, Calculado> {
+  if (!e.calcularAuto) return {};
+  const numeros: Record<string, number | null> = {};
+  for (const chave of Object.keys(e.valores)) numeros[chave] = valorNumerico(e, chave);
+  const brutos = calcularDerivados(numeros, new Set(Object.keys(e.valores)));
+  const resultado: Record<string, Calculado> = {};
+  for (const [chave, c] of Object.entries(brutos)) {
+    const campo = campoPorChave(chave);
+    if (!campo) continue;
+    const valor = Number(c.valor.toFixed(campo.casas));
+    if (valor > 0) resultado[chave] = { ...c, valor };
+  }
+  return resultado;
 }
 
 export function salvarEstado(storage: Pick<Storage, 'setItem'>, e: EstadoPagina): void {
@@ -94,7 +124,8 @@ function sanear(bruto: unknown): EstadoPagina {
     if (typeof texto === 'string' && texto !== '') valores[campo.chave] = texto;
   }
   const depreciacao = DEPRECIACOES.find((d) => d === bruto.depreciacao) ?? null;
-  return { ufs: ufsEmOrdem(new Set(bruto.ufs as unknown[] as string[])), depreciacao, valores };
+  const calcularAuto = bruto.calcularAuto === true;
+  return { ufs: ufsEmOrdem(new Set(bruto.ufs as unknown[] as string[])), depreciacao, valores, calcularAuto };
 }
 
 export function carregarEstado(storage: Pick<Storage, 'getItem'>): EstadoPagina {

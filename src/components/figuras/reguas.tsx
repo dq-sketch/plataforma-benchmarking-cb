@@ -100,8 +100,14 @@ export function BlocoReguas({ titulo, itens, ctx, rodape }: BlocoProps) {
               casas={item.referencia.casas}
               estatistica={item.estatistica}
               voce={ctx.valor(item.campo)}
+              origem={ctx.origem(item.campo)}
             />
-            <FraseVoce indicador={item.referencia} valor={ctx.valor(item.campo)} estatistica={item.estatistica} />
+            <FraseVoce
+              indicador={item.referencia}
+              valor={ctx.valor(item.campo)}
+              estatistica={item.estatistica}
+              origem={ctx.origem(item.campo)}
+            />
             {item.nota && (
               <p className="mt-1 text-sm" data-nota-indicador={item.id}>
                 {item.nota}

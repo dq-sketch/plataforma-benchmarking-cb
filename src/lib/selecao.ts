@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DadosBrutos } from '../data/relatorio/tipos';
-import { valorNumerico, type Depreciacao, type EstadoPagina } from '../state/pagina';
+import { derivadosDoEstado, valorNumerico, type Depreciacao, type EstadoPagina } from '../state/pagina';
 import { ufDoRotulo } from './graficos';
 
 /** Tudo que uma figura precisa saber da página: estados em destaque, números do produtor e as tabelas `D.*` do HTML. */
@@ -9,6 +9,11 @@ export interface ContextoFigura {
   ufs: string[];
   /** Número do produtor para uma chave do HTML (`giros`, `raio`, `eb`...): só se válido, senão `null` (nunca zero). */
   valor: (chave: string) => number | null;
+  /**
+   * De onde veio o número de `valor(chave)`: digitado pelo produtor, calculado pela plataforma (só com a caixa de cálculo
+   * automático marcada e o campo vazio) ou `null` (sem valor). Serve só para marcar "(calculado)" em texto.
+   */
+  origem: (chave: string) => 'digitado' | 'calculado' | null;
   /** Resposta do produtor sobre incluir depreciação no custo operacional (`null` = não respondeu). */
   depreciacao: Depreciacao | null;
   D: DadosBrutos['D'];
@@ -53,11 +58,27 @@ export const CHAVE_DO_HTML: Readonly<Record<string, string>> = {
   mort: 'extras.mortalidade',
 };
 
-/** Contexto das figuras a partir do estado da página: `valor` só devolve número que o produtor digitou e é válido. */
+/**
+ * Contexto das figuras a partir do estado da página: `valor` devolve o número que o produtor digitou, se válido; sem ele,
+ * e só com a caixa de cálculo automático marcada, o que a plataforma consegue calcular com os outros números digitados
+ * (`derivadosDoEstado`). É o único caminho pelo qual as figuras leem números do produtor. O texto dos campos nunca recebe
+ * o calculado.
+ */
 export function criarContexto(estado: EstadoPagina, D: DadosBrutos['D']): ContextoFigura {
+  const derivados = derivadosDoEstado(estado);
+  const chaveDoCampo = (chave: string) => (Object.hasOwn(CHAVE_DO_HTML, chave) ? CHAVE_DO_HTML[chave] : chave);
+  const calculado = (campo: string) => (Object.hasOwn(derivados, campo) ? derivados[campo].valor : null);
   return {
     ufs: [...estado.ufs],
-    valor: (chave) => valorNumerico(estado, Object.hasOwn(CHAVE_DO_HTML, chave) ? CHAVE_DO_HTML[chave] : chave),
+    valor: (chave) => {
+      const campo = chaveDoCampo(chave);
+      return valorNumerico(estado, campo) ?? calculado(campo);
+    },
+    origem: (chave) => {
+      const campo = chaveDoCampo(chave);
+      if (valorNumerico(estado, campo) !== null) return 'digitado';
+      return calculado(campo) !== null ? 'calculado' : null;
+    },
     depreciacao: estado.depreciacao,
     D,
   };

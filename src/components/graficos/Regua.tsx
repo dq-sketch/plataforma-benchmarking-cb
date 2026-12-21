@@ -14,6 +14,8 @@ interface ReguaProps {
   voce: number | null;
   /** Contorno no "mín."/"máx." do lado em que o produtor saiu da amostra (padrão: sim). Nunca é uma mensagem. */
   destaqueFora?: boolean;
+  /** `calculado`: o "Você" veio do cálculo opcional e leva "(calculado)" em texto (rótulo e nome acessível). */
+  origem?: 'digitado' | 'calculado' | null;
 }
 
 /** Largura da régua (px) para a qual `LARGURA_CARACTERE` foi calibrada: tela de 360 px, letra normal. */
@@ -27,7 +29,7 @@ const posicao = (n: number) => ({ '--pos': emPercentual(n) }) as CSSProperties;
  * fora da amostra; fora, só o "mín."/"máx." do lado dele ganha contorno. Sem julgamento nem aviso: a frase de
  * comparação é o componente `FraseVoce`.
  */
-export function Regua({ nome, unidade, casas, estatistica, voce, destaqueFora = true }: ReguaProps) {
+export function Regua({ nome, unidade, casas, estatistica, voce, destaqueFora = true, origem }: ReguaProps) {
   const { min, max, mediana, media } = estatistica;
   const meu = valorProdutorValido(voce) ? voce : null;
   // O texto dos rótulos cresce com a letra do aparelho (150%, 200%) e a régua não: a largura estimada de cada caractere
@@ -35,7 +37,8 @@ export function Regua({ nome, unidade, casas, estatistica, voce, destaqueFora = 
   const [trilha, larguraDaTrilha] = useLargura<HTMLDivElement>(LARGURA_DA_TRILHA_CALIBRADA);
   const letra = parseFloat(globalThis.getComputedStyle?.(document.documentElement).fontSize ?? '') / 16 || 1;
   const larguraCaractere = LARGURA_CARACTERE * Math.max(1, (letra * LARGURA_DA_TRILHA_CALIBRADA) / larguraDaTrilha);
-  const geo = montarRegua(estatistica, casas, meu, destaqueFora, larguraCaractere);
+  const calculado = origem === 'calculado';
+  const geo = montarRegua(estatistica, casas, meu, destaqueFora, larguraCaractere, calculado);
   if (geo.rotulos.length === 0) return null;
 
   const n = (x: number) => comUnidade(formatarNumero(x, casas), unidade);
@@ -84,7 +87,7 @@ export function Regua({ nome, unidade, casas, estatistica, voce, destaqueFora = 
           <i
             data-marcador="voce"
             role="img"
-            aria-label={`Você: ${comUnidade(formatarNumero(meu, casasParaExibir(meu, casas)), unidade)}`}
+            aria-label={`${calculado ? 'Você (calculado)' : 'Você'}: ${comUnidade(formatarNumero(meu, casasParaExibir(meu, casas)), unidade)}`}
             style={posicao(geo.pos(meu))}
             className="regua-voce"
           />

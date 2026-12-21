@@ -11,6 +11,8 @@ interface FaixasProps {
   voce?: number | null;
   /** Fixa o fim da escala (como o HTML do cliente faz em alguns gráficos); o eixo ainda cresce se algo passar dele. */
   max?: number;
+  /** `calculado`: o "Você" veio do cálculo opcional e leva "(calculado)" em texto. */
+  origem?: 'digitado' | 'calculado' | null;
 }
 
 const posicao = (n: number) => n.toFixed(3);
@@ -20,7 +22,7 @@ const posicao = (n: number) => n.toFixed(3);
  * HTML do cliente). O eixo vai de 0 até o maior valor × 1,03 e se estica até o produtor, sem aviso. Linha de estado
  * selecionado: faixa na cor de destaque, fundo suave, rótulo em negrito e "selecionado" no nome acessível.
  */
-export function Faixas({ linhas, unidade, casas, voce, max }: FaixasProps) {
+export function Faixas({ linhas, unidade, casas, voce, max, origem }: FaixasProps) {
   if (linhas.length === 0) return null;
   const geo = geometriaFaixas(linhas, voce ?? null, max);
   const meu = valorProdutorValido(voce) ? voce : null;
@@ -41,7 +43,7 @@ export function Faixas({ linhas, unidade, casas, voce, max }: FaixasProps) {
         {meuTexto !== null && (
           <span className="inline-flex items-center gap-1.5 font-bold">
             <i aria-hidden="true" className="legenda-faixa-voce" />
-            Você: {meuTexto}
+            {origem === 'calculado' ? 'Você (calculado)' : 'Você'}: {meuTexto}
           </span>
         )}
       </p>
@@ -63,7 +65,7 @@ export function Faixas({ linhas, unidade, casas, voce, max }: FaixasProps) {
               <span
                 data-faixa-linha=""
                 role="img"
-                aria-label={meuTexto === null ? nome : `${nome}; você ${meuTexto}`}
+                aria-label={meuTexto === null ? nome : `${nome}; você${origem === 'calculado' ? ' (calculado)' : ''} ${meuTexto}`}
                 className="faixa-trilha @max-estreito:col-span-2 @max-estreito:row-start-2"
               >
                 <i

@@ -66,6 +66,14 @@ const CENAS = [
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
     capitulos: ['gestao', 'nutricao'],
   },
+  {
+    // Os quatro últimos capítulos com GO e TO, capacidade 8.000 e 12 colaboradores (667 cabeças por colaborador) digitados.
+    // `periodo`: depois da foto do capítulo de infraestrutura, clica em "Seca" e fotografa o cartão do espaço por animal.
+    nome: 'final',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
+    capitulos: ['sanidade', 'infra', 'pessoas', 'iep'],
+    periodo: true,
+  },
 ];
 
 if (!existsSync(resolve('dist', 'index.html'))) {
@@ -171,7 +179,8 @@ try {
       }
       const arquivo = resolve(PASTA, `${cena.nome}-${largura}.png`);
       await pagina.screenshot({ path: arquivo, fullPage: true });
-      console.log(`${cena.nome} ${largura}px: ${arquivo}`);
+      const alturaDaPagina = await pagina.evaluate(() => document.documentElement.scrollHeight);
+      console.log(`${cena.nome} ${largura}px: ${arquivo} (página inteira: ${alturaDaPagina}px de altura)`);
       if (scrollWidth > innerWidth) {
         estourou = true;
         console.error(`ERRO: rolagem horizontal em ${cena.nome} ${largura}px (scrollWidth ${scrollWidth} > ${innerWidth})`);
@@ -247,6 +256,13 @@ try {
             await cartao.screenshot({ path: arquivoEstado });
             console.log(`${cena.nome} (por estado: ${grupo}, ${indicador}) ${largura}px: ${arquivoEstado}`);
           }
+        }
+        if (cena.periodo) {
+          const cartaoLotacao = pagina.locator('section#infra article', { hasText: 'Espaço por animal nas águas e na seca' });
+          await cartaoLotacao.getByRole('button', { name: 'Seca', exact: true }).click();
+          const arquivoSeca = resolve(PASTA, `${cena.nome}-infra-seca-${largura}.png`);
+          await cartaoLotacao.screenshot({ path: arquivoSeca });
+          console.log(`${cena.nome} (espaço por animal na seca) ${largura}px: ${arquivoSeca}`);
         }
         const larguraFinal = await pagina.evaluate(() => document.documentElement.scrollWidth);
         if (larguraFinal > innerWidth) {

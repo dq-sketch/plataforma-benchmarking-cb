@@ -1,4 +1,4 @@
-# CONTEXT — estado exato do desenvolvimento (pausa em 2026-12-21)
+# CONTEXT — estado exato do desenvolvimento (atualizado em 2026-12-21, após a rodada final B3/B5/B6)
 
 > Escrito para quem continuar o projeto em outra conta/sessão. Leia junto com `CLAUDE.md` (regras de trabalho) e `docs/superpowers/ledger/` (histórico completo de decisões, achados e relatórios).
 
@@ -7,7 +7,7 @@ Ferramenta **estática e independente** (React + TypeScript + Vite + Tailwind v4
 
 ## 2. Onde está o código
 - Repositório local: `/home/user/plataforma-benchmarking-cb` (remoto `dq-sketch/plataforma-benchmarking-cb`). Branch: **`claude/ferramenta-benchmarking`**.
-- **Nada foi enviado ao GitHub (sem push).** 57 commits locais. Último commit: `bdf23c2` ("wip: capturas verificam que o tema atual da barra fica à vista…"). Árvore de trabalho limpa na pausa. Se a sessão/container for perdido, o código se perde: **o próximo passo de segurança é pedir autorização ao cliente para `git push -u origin claude/ferramenta-benchmarking`** (sem abrir PR sem pedido).
+- **Atenção:** o remoto já tem as branches `claude/ferramenta-benchmarking` e `claude/hopeful-ride-egvgq1` no commit `db0e01b`; a rodada B3/B5/B6 existe só localmente (sem push). Último commit antes da rodada: `bdf23c2` ("wip: capturas verificam que o tema atual da barra fica à vista…"). Árvore de trabalho limpa na pausa. Se a sessão/container for perdido, o código se perde: **o próximo passo de segurança é pedir autorização ao cliente para `git push -u origin claude/ferramenta-benchmarking`** (sem abrir PR sem pedido).
 - Não confundir com `/home/user/confina-brasil` (diretório de trabalho principal da sessão): é a **outra plataforma, interna**. Não tocar nele, nem no CLAUDE.md dele.
 
 ## 3. Estado da verificação na pausa (HEAD bdf23c2)
@@ -31,33 +31,24 @@ R2. Revisão 2 do cliente: **sem idades**, **casas decimais como no relatório**
 13. `GUIA-TI.md`, `README.md`, rodapé com aviso de integridade dos dados, `verificar-dist` endurecido.
 - **Revisão final de duas lentes** (A: números/metodologia; B: código/robustez/entrega): 0 achados Críticos; veredito "Pronto com correções". Detalhes e achados no ledger.
 
-## 5. O que está EM ANDAMENTO (interrompido pela pausa)
-**Tarefa exata do subagente interrompido** (`a26a09bf7190ad1f7`, resumo: "Rodada única de correções finais"): aplicar numa só rodada TODOS os achados da revisão final (lente A: itens A1–A6; lente B: itens B1–B6). Ele recebeu ordem de parar com segurança, rodou typecheck/testes, fez commit local `wip` e **não deixou nenhum item pela metade**. O mesmo agente pode não existir mais em outra conta: use o relatório `docs/superpowers/ledger/2026-12-21-rodada-correcoes-finais-relatorio.md` (seção "Estado na interrupção") e a lista abaixo.
-
-### Itens já CONCLUÍDOS da rodada (commits)
+## 5. Rodada de correções finais — CONCLUÍDA (2026-12-21)
+Todos os itens A1–A6 e B1–B6 foram feitos e revisados. Os itens B3, B5 e B6(a–h) foram executados nesta sessão, na branch `claude/hopeful-ride-egvgq1` (idêntica a `claude/ferramenta-benchmarking` antes da rodada; esta última não foi alterada), pelo plano `docs/superpowers/plans/2026-12-21-rodada-correcoes-finais.md`:
 | Item | Commit |
 |---|---|
-| A1 "28,1% mais barato" → "o grupo de baixa eficiência paga 28,1% a mais"; A2 Tabela 24 com custos de 2 casas (234,86 / 203,68 / 183,39), dieta 12,81 e 12,61 nas Tabelas 26/27 | `2d87245` |
-| A3 aviso "dado ainda não conferido" no cartão da mortalidade (Tabela 38) + rodapé/README/GUIA-TI citam a exceção | `6f1ffd0` |
-| A4 Tabela 20 "O macho médio…" + "por dia"; A6 Figura 59 "seis edições… entre 55,0% e 55,7%" | `38ff815` |
-| A5 nota de interpretação do indicador sob a régua (dias de cocho, eficiência biológica, diária; não há nota para custo nutricional) | `05ec9ed` |
-| B1 `Capitulo` em `memo` + cache de `Intl.NumberFormat` (digitação a 4× CPU: ~275 ms → ~37 ms por tecla) | `0c749b9` |
-| B2 página sem rolagem horizontal com letra do sistema em 150% e 200% a 360 px; B4 centralização do tema ativo na barra | `e69bbc8` |
-| B4 cena de captura `barra-temas` | `bdf23c2` |
-
-### Itens da rodada NÃO INICIADOS (ainda a fazer)
-- **B3** `public/LICENCAS-FONTES.txt` com as licenças OFL de Anton e Barlow (copiar `node_modules/@fontsource/anton/LICENSE` e `.../barlow/LICENSE`); atualizar README/GUIA-TI §2 e §6 (contagem de arquivos e tamanhos); `verificar-dist` deve continuar passando.
-- **B5** `scripts/verificar-dist.mjs`: regex `(?:https?|wss?|ftp)://`; restringir `www.w3.org` aos 4 caminhos XML (`/2000/svg`, `/1999/xlink`, `/1998/Math/MathML`, `/XML/1998/namespace`); testes novos; `build.modulePreload.polyfill = false` em `vite.config.ts`.
-- **B6** (a) Esc cancela "Limpar meus dados"; (b) `<noscript>` no `index.html` ("Esta ferramenta precisa do JavaScript ativado no navegador."); (c) `it.skipIf(!existsSync(dist))` em `tests/verificar-dist.test.ts`; (d) campo `engines` no `package.json` (coerente com Vite/jsdom) e ajuste do texto do GUIA-TI; (e) remover código morto (tipo `Categoria`, `desenharChamada`, `conclusaoPorEstado`, `*Props` exportados sem uso, `numeroPreenchidos` e `indicadoresComDadoEstadual` se só usados em testes, `eslint-disable` em `scripts/jsdom.d.ts`); (f) helper único da regra de crescimento do eixo `Math.max(o.max, v*1.04)` usando `FOLGA_EIXO` de `src/lib/graficos.ts` (em `barras-proprias.tsx`, `desenhar.tsx`, `por-estado.tsx` e testes); (g) banners "SUBSTITUÍDO" no topo de `docs/superpowers/plans/2026-12-15-ferramenta-benchmarking.md` e `docs/superpowers/specs/2026-12-15-ferramenta-benchmarking-design.md`; (h) `font-semibold` (8 usos) vs. fontes empacotadas 400/500/700: trocar por `font-bold` ou documentar.
-- **Verificação final completa** depois da rodada: `npm test`, `npm run typecheck`, `npm run conferir-dados`, `npm run extrair-html -- --conferir`, `npm run build && npm run verificar-dist && node scripts/capturas.mjs`; olhar capturas 360/1280 e cenas fonte-150/200; atualizar README/GUIA-TI se contagens/comandos mudarem.
-
-### Arquivos modificados desde a revisão final (`628ca90..bdf23c2`)
-`GUIA-TI.md`, `README.md`, `scripts/capturas.mjs`, `src/components/{BarraTopo,Cabecalho,Capitulo,CartaoFigura,Rodape,Selo}.tsx`, `src/components/figuras/{iep,indices,reguas}.tsx`, `src/components/graficos/{Barras,Empilhado,Faixas,Grupos,Regua,Rosca}.tsx`, `src/components/graficos/linhas.ts` (novo), `src/data/relatorio/correcoes-texto.ts`, `src/index.css`, `src/lib/{formato,regua}.ts`, `tests/{app-pagina,barra-topo,capitulo-indices,capitulos-final,casas-relatorio,correcoes-texto,formato,regua,rodape}.test.*`. Nesta pausa foram acrescentados apenas documentos: `CLAUDE.md`, `CONTEXT.md` e `docs/superpowers/ledger/*`.
+| B3 licenças OFL das fontes (`public/LICENCAS-FONTES.txt`) + exceção estreita no `verificar-dist` | `495fac6` |
+| B5 `verificar-dist` rejeita ws/wss/ftp e só aceita 4 caminhos do w3.org; sem polyfill de modulepreload | `f8c32db` |
+| B6a Esc cancela "Limpar meus dados" | `b7d4685` |
+| B6b `<noscript>`, `skipIf` no teste do dist, `engines` | `38704ba`, `45c6742` |
+| B6c código morto removido | `b3fdfe0` |
+| B6d helper único da folga do eixo (`maximoDoEixo`, `comFolgaDoEixo`) | `6caa010` |
+| B6e banners "SUBSTITUÍDO" e `font-semibold` → `font-bold` | `b506bb7`, `f982ae5` |
+| Onda única da revisão final (só documentação) | `3e7788f` |
+Verificação no código (antes da onda de documentação): `npm test` 43 arquivos / 2908 testes; typecheck limpo; `conferir-dados` 0 divergências; `extrair-html --conferir` 0 diferenças; build + `verificar-dist` ok; `capturas.mjs` exit 0. Revisão do ramo `628ca90..f982ae5`: 0 Critical/Important, "Pronto com correções"; correções aplicadas e re-revisadas. Rulings e minors adiados: `docs/superpowers/ledger/2026-12-21-rodada-b3-b5-b6-ledger.md`.
 
 ## 6. PRÓXIMO PASSO (ordem)
-1. Ler `CLAUDE.md`, este arquivo e `docs/superpowers/ledger/2026-12-16-pagina-unica-ledger.md`. Conferir `git status`, `git log --oneline -8` (deve terminar em `bdf23c2` + o commit de documentos) e rodar `npm ci`, `npm test`, `npm run typecheck`.
-2. **Terminar a rodada de correções**: itens B3, B5, B6(a–h) acima, em commits pequenos (cada um com testes verdes), mais a verificação final completa. Pode ser feito por um implementador novo (sonnet) com o texto dos itens deste arquivo.
-3. **Re-revisão com escopo** só da rodada final (`628ca90..HEAD`), por um revisor independente. Pedir que ele confira em especial: Figura 59 ("entre 55,0% e 55,7%" vs relatório "55,0%–55,8%" — pode ser que o 55,8% inclua 2026; se o texto ficar diferente do relatório, corrigir), as casas do IEP, a nota da mortalidade, o rodapé (texto idêntico ao do GUIA-TI §9 e README), e que `font-semibold`/memo não regrediram.
+1. Ler `CLAUDE.md`, este arquivo e os ledgers. `git status`, `npm ci`, `npm test`, `npm run typecheck`.
+2. (feito) Rodada de correções B3/B5/B6 e re-revisão: ver §5.
+3. (feito) Revisão do ramo inteiro.
 4. **Publicar a prévia final privada** (artefato do cliente, só dele): slug `de8cae38-19db-415d-bcbf-ab1e384f38d6` (URL `https://claude.ai/artifact/UUvK7uyqULrztk78g9AQt5`). A versão publicada hoje é `1797452522-ce2e` (estado de `c707610`: **desatualizada** — capítulos Sanidade/Infra/Pessoas/IEP e todas as correções recentes ainda não aparecem). Como publicar: `npm run build`; copiar `dist/` para uma pasta temporária; inserir `<meta name="claude:search" content="…">` logo após `<title>` do `index.html`; `publish_files` com `mode: replace` listando `index.html` e cada arquivo de `assets/` (`base_version` = versão vigente, de `get_artifact`).
 5. **Perguntar ao cliente** (não bloqueia o código, bloqueia a publicação oficial): as decisões abertas do §7 e a autorização para `git push` da branch.
 6. Depois da validação: `superpowers:finishing-a-development-branch` (push só com autorização; PR só se pedirem). Ao encerrar, o resumo final deve listar "Rulings I made" e "Deferred minors" (estão no ledger).

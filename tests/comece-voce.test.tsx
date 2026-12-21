@@ -249,13 +249,14 @@ describe('ComeceVoce', () => {
     expect(titulosDaPagina()).toEqual(['H2 Comece por você', 'H3 1. Estados', `H3 ${TITULO_OPCIONAL}`]);
   });
 
-  it('o texto deixa claro que preencher é opcional, que campo vazio não entra e que nada sai do aparelho', () => {
+  it('o texto deixa claro que preencher é opcional, que campo vazio não entra e que os números ficam só no aparelho', () => {
     render(<Painel />);
     const painel = document.querySelector('section') as HTMLElement;
     expect(painel.textContent).toMatch(/opcional/i);
     expect(painel.textContent).toMatch(/Não é preciso preencher nada/);
     expect(painel.textContent).toMatch(/Campo vazio não entra na comparação/);
-    expect(painel.textContent).toMatch(/Nada sai do seu aparelho/);
+    expect(painel.textContent).toMatch(/Seus números ficam só no seu aparelho\. Eles não são enviados à Scot nem a ninguém, e a Scot não tem como consultá-los\. A ferramenta não pede nome, e-mail nem login\. Ao fechar esta aba, eles somem\./);
+    expect(painel.textContent).not.toMatch(/Nada sai do seu aparelho/);
     expect(botaoOpcional().getAttribute('aria-controls')).toBeTruthy();
   });
 

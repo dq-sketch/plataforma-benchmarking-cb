@@ -4,6 +4,7 @@ import type { Divergencia } from '../lib/consistencia';
 import { criarDecisao, divergenciasPendentes, resolverConferencia, type Decisao, type TipoDecisao } from '../lib/decisoes';
 import { derivadosDoEstado, reduzir, type Acao, type Depreciacao, type EstadoPagina } from '../state/pagina';
 import AvisoDivergencias from './AvisoDivergencias';
+import AvisoPrivacidade from './AvisoPrivacidade';
 import BotoesEstados from './BotoesEstados';
 import CaixaMarcar from './CaixaMarcar';
 import CampoNumero from './CampoNumero';
@@ -162,8 +163,9 @@ export default function ComeceVoce({ estado, despachar }: Props) {
         Comece por você
       </h2>
       <p className="mt-2 max-w-3xl">
-        Escolha os estados que quer comparar e, se quiser, digite os seus números. Nada sai do seu aparelho.
+        Escolha os estados que quer comparar e, se quiser, digite os seus números.
       </p>
+      <AvisoPrivacidade />
 
       <div role="group" aria-labelledby={`${prefixo}-estados`} className="mt-6">
         <h3 id={`${prefixo}-estados`} className="text-2xl leading-tight font-bold">
@@ -187,7 +189,7 @@ export default function ComeceVoce({ estado, despachar }: Props) {
         </h3>
         <p className="mt-1 max-w-3xl">
           Não é preciso preencher nada para ver os resultados. Se quiser, digite os seus números: eles aparecem marcados como
-          &quot;Você&quot; nos gráficos. Campo vazio não entra na comparação, e nada sai do seu aparelho.
+          &quot;Você&quot; nos gráficos. Campo vazio não entra na comparação.
         </p>
         <div id={`${prefixo}-meus-indices`} hidden={!aberto}>
           {aberto && (
@@ -246,6 +248,7 @@ export default function ComeceVoce({ estado, despachar }: Props) {
                     titulo.current?.focus();
                   }}
                 />
+                <AvisoPrivacidade curto />
                 {/* Região viva sempre presente: a faixa de "revisar" e a nota "nada relevante" aparecem dentro dela. */}
                 <div role="status" className="basis-full text-base font-bold empty:hidden">
                   {aRevisar.size > 0 ? (

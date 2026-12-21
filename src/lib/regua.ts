@@ -9,21 +9,36 @@ import { valorProdutorValido } from './graficos';
  * simplesmente estica até ele.
  */
 
-export type ChaveRotulo = 'min' | 'mediana' | 'max' | 'media' | 'voce';
+export type ChaveRotulo = 'min' | 'mediana' | 'max' | 'media' | 'voce' | `grupo-${string}`;
+
+/** Marca a mais na régua (as médias dos grupos do IEP): `chave` começa por "grupo-"; o texto vira "<rótulo> <valor>". */
+export interface MarcaExtra {
+  chave: `grupo-${string}`;
+  /** Texto curto do rótulo visível ("grupo média"). */
+  rotulo: string;
+  /** Nome completo, para o leitor de tela ("Média do grupo de eficiência média"). */
+  descricao: string;
+  valor: number;
+}
 
 export interface RotuloRegua {
   chave: ChaveRotulo;
   texto: string;
   /** Posição do texto, em % da largura (6 a 94: nenhum rótulo passa das bordas). */
   pos: number;
-  /** 1 = logo abaixo da régua; 2 a 5 = linhas seguintes, só quando os textos se encostariam (no máximo uma por rótulo). */
-  linha: 1 | 2 | 3 | 4 | 5;
+  /** 1 = logo abaixo da régua; 2 em diante = linhas seguintes, só quando os textos se encostariam (no máximo uma por rótulo; 5 linhas sem marcas extras). */
+  linha: number;
   /** Como o texto se prende a `pos`: começa nela, fica centrado nela ou termina nela. */
   alinhar: 'inicio' | 'centro' | 'fim';
   /** Posição real do marcador (0 a 100), que não é limitada como `pos`. */
   marco: number;
   /** Contorno (bandeira) no "mín."/"máx." do lado em que o produtor saiu da amostra. */
   contorno: boolean;
+  /**
+   * O texto, na letra do aparelho, é mais largo que a régua: ele quebra em duas linhas, começa na borda esquerda, ocupa
+   * `linha` e `linha + 1` sozinho e nunca passa da régua (sem rolagem horizontal).
+   */
+  quebra: boolean;
 }
 
 export interface GeometriaRegua {
@@ -44,6 +59,9 @@ const POS_MAX = 94;
 export const LARGURA_CARACTERE = 2;
 /** Respiro mínimo entre dois rótulos da mesma linha. */
 const RESPIRO = 1;
+/** A partir desta largura estimada (% da régua) o rótulo não cabe numa linha e quebra em duas. */
+const LARGURA_PARA_QUEBRAR = 94;
+/** Última linha de rótulos sem marcas extras (são no máximo cinco rótulos); com marcas extras, uma linha por rótulo, no pior caso. */
 const ULTIMA_LINHA = 5;
 
 const limitar = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -77,6 +95,8 @@ function ocupacao(pos: number, texto: string, larguraCaractere: number): { alinh
  * num canto), cada rótulo desce para a primeira linha livre; com 5 rótulos nunca passa da 5.
  * `voceCalculado` põe "(calculado)" no rótulo do produtor (número vindo do cálculo opcional).
  * `larguraCaractere` (% da régua por caractere) cresce quando a letra do aparelho está maior que a régua comporta.
+ * `extras` acrescenta marcas (as médias dos grupos do IEP) entre a média e o "você" na ordem de prioridade; elas não
+ * mudam o eixo (ficam dentro de [mín, máx]) e, com elas, o número de linhas pode passar de 5.
  */
 export function montarRegua(
   est: Estatistica,
@@ -85,6 +105,7 @@ export function montarRegua(
   destaqueFora = true,
   larguraCaractere = LARGURA_CARACTERE,
   voceCalculado = false,
+  extras: readonly MarcaExtra[] = [],
 ): GeometriaRegua {
   const v = valorProdutorValido(voce) ? voce : null;
   const { min, mediana, media, max } = est;
@@ -113,8 +134,13 @@ export function montarRegua(
     });
   }
 
-  // Ordem de prioridade para ocupar a linha 1: extremos, mediana, média e, por último, o produtor.
-  const prioridade: ChaveRotulo[] = ['min', 'max', 'mediana', 'media', 'voce'];
+  for (const x of extras.filter((e) => finito(e.valor))) {
+    candidatos.push({ chave: x.chave, texto: `${x.rotulo} ${n(x.valor)}`, marco: pos(x.valor), contorno: false });
+  }
+
+  // Ordem de prioridade para ocupar a linha 1: extremos, mediana, média, marcas extras e, por último, o produtor.
+  const prioridade: ChaveRotulo[] = ['min', 'max', 'mediana', 'media', ...extras.map((e) => e.chave), 'voce'];
+  const ultimaLinha = Math.max(ULTIMA_LINHA, candidatos.length);
   const marcoDaMediana = candidatos.find((c) => c.chave === 'mediana')?.marco;
   const colocados: RotuloRegua[] = [];
   const faixas = new Map<RotuloRegua, [number, number]>();
@@ -126,12 +152,14 @@ export function montarRegua(
     const { alinhar, de, ate } = ocupacao(posTexto, c.texto, larguraCaractere);
     const pertoDaMediana =
       chave === 'media' && marcoDaMediana !== undefined && Math.abs(c.marco - marcoDaMediana) < DISTANCIA_MEDIA_MEDIANA;
-    let linha = pertoDaMediana ? 2 : 1;
+    const quebra = c.texto.length * larguraCaractere > LARGURA_PARA_QUEBRAR;
+    let linha = quebra ? Math.max(0, ...colocados.map((o) => o.linha + (o.quebra ? 1 : 0))) + 1 : pertoDaMediana ? 2 : 1;
     while (
-      linha < ULTIMA_LINHA &&
+      !quebra &&
+      linha < ultimaLinha &&
       colocados.some((o) => {
         const [od, oa] = faixas.get(o)!;
-        return o.linha === linha && de < oa + RESPIRO && od < ate + RESPIRO;
+        return (o.linha === linha || (o.quebra && o.linha + 1 === linha)) && de < oa + RESPIRO && od < ate + RESPIRO;
       })
     ) {
       linha += 1;
@@ -140,16 +168,17 @@ export function montarRegua(
       chave,
       texto: c.texto,
       pos: posTexto,
-      linha: linha as RotuloRegua['linha'],
+      linha,
       alinhar,
       marco: c.marco,
       contorno: c.contorno,
+      quebra,
     };
     colocados.push(rotulo);
-    faixas.set(rotulo, [de, ate]);
+    faixas.set(rotulo, quebra ? [0, 100] : [de, ate]);
   }
 
-  const ordemDeLeitura: ChaveRotulo[] = ['min', 'mediana', 'max', 'media', 'voce'];
+  const ordemDeLeitura: ChaveRotulo[] = ['min', 'mediana', 'max', 'media', ...extras.map((e) => e.chave), 'voce'];
   colocados.sort((a, b) => ordemDeLeitura.indexOf(a.chave) - ordemDeLeitura.indexOf(b.chave));
   return { eixoMin, eixoMax, pos, rotulos: colocados };
 }

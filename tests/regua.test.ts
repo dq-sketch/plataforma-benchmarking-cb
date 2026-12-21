@@ -263,3 +263,67 @@ describe('montarRegua: letra do aparelho maior (largura do caractere em % cresce
     expect(montarRegua(estPeso, 1, 400).rotulos).toEqual(montarRegua(estPeso, 1, 400, true, LARGURA_CARACTERE).rotulos);
   });
 });
+
+describe('montarRegua: marcas extras (médias dos grupos do IEP)', () => {
+  const estEbMachos = estatisticaDaAmostra(base2026, 'machos', 'eb')!;
+  const grupos = [
+    { chave: 'grupo-baixa', rotulo: 'grupo baixa', descricao: 'Média do grupo de eficiência baixa', valor: 156.5 },
+    { chave: 'grupo-media', rotulo: 'grupo média', descricao: 'Média do grupo de eficiência média', valor: 143.0 },
+    { chave: 'grupo-alta', rotulo: 'grupo alta', descricao: 'Média do grupo de eficiência alta', valor: 136.2 },
+  ] as const;
+
+  it('cada marca vira um rótulo "<rótulo> <valor>" na posição do valor, sem mudar o eixo', () => {
+    const sem = montarRegua(estEbMachos, 1, null);
+    const g = montarRegua(estEbMachos, 1, null, true, LARGURA_CARACTERE, false, grupos);
+    expect(g.eixoMin).toBe(sem.eixoMin);
+    expect(g.eixoMax).toBe(sem.eixoMax);
+    expect(g.rotulos.map((r) => r.texto)).toEqual(
+      expect.arrayContaining(['grupo baixa 156,5', 'grupo média 143,0', 'grupo alta 136,2']),
+    );
+    expect(rotulo(g, 'grupo-media')!.marco).toBeCloseTo(g.pos(143.0), 8);
+  });
+
+  it('com marcas extras os rótulos nunca se sobrepõem (cada um desce até uma linha livre) e o "você" vem por último', () => {
+    for (const voce of [null, 143.0, 120, 190, 150]) {
+      const g = montarRegua(estEbMachos, 1, voce, true, LARGURA_CARACTERE, false, grupos);
+      semSobreposicao(g);
+      expect(g.rotulos.length).toBe(voce === null ? 7 : 8);
+    }
+  });
+
+  it('sem marcas extras nada muda: no máximo 5 linhas, como antes', () => {
+    const g = montarRegua(estEbMachos, 1, 143, true, LARGURA_CARACTERE, false, []);
+    expect(Math.max(...g.rotulos.map((r) => r.linha))).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('montarRegua: rótulo mais largo que a régua (letra do aparelho muito grande) quebra em duas linhas, sem sair da régua', () => {
+  const largo = LARGURA_CARACTERE * 3.6; // 200% de letra numa tela de 360 px: a régua fica com ~164 px
+  const est = estatisticaDaAmostra(base2026, 'machos', 'eb')!;
+
+  it('"você (calculado) 143,0" passa de 94% da largura: quebra, vai para uma linha só dele e reserva a linha de baixo', () => {
+    const g = montarRegua(est, 1, 143, true, largo, true);
+    const voce = rotulo(g, 'voce')!;
+    expect(voce.quebra).toBe(true);
+    const outras = g.rotulos.filter((r) => r.chave !== 'voce');
+    expect(voce.linha).toBeGreaterThan(Math.max(...outras.map((r) => r.linha)));
+  });
+
+  it('nenhum rótulo largo divide linha com outro (nem com a segunda linha de um que quebra)', () => {
+    for (const v of [null, 120, 143, 190]) {
+      const g = montarRegua(est, 1, v, true, largo, true);
+      const ocupadas = new Map<number, string[]>();
+      for (const r of g.rotulos) {
+        for (const l of r.quebra ? [r.linha, r.linha + 1] : [r.linha]) ocupadas.set(l, [...(ocupadas.get(l) ?? []), r.chave]);
+      }
+      for (const [l, chaves] of ocupadas) {
+        if (chaves.some((c) => rotulo(g, c as RotuloRegua['chave'])!.quebra)) expect(chaves, `linha ${l}`).toHaveLength(1);
+      }
+    }
+  });
+
+  it('com letra normal nenhum rótulo quebra', () => {
+    const g = montarRegua(est, 1, 143, true, LARGURA_CARACTERE, true);
+    expect(g.rotulos.some((r) => r.quebra)).toBe(false);
+  });
+});

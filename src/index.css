@@ -283,6 +283,17 @@
     border: 0.1875rem solid var(--cor-tinta);
     background-color: var(--cor-grafico);
   }
+  /* Média de um grupo do IEP = quadrado (não confunde com o círculo da média, o traço da mediana nem o losango do "Você"). */
+  .regua-grupo {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--pos) * 1%);
+    width: 0.75rem;
+    height: 0.75rem;
+    transform: translate(-50%, -50%);
+    background-color: var(--cor-tinta);
+    box-shadow: 0 0 0 0.125rem var(--cor-grafico);
+  }
   .regua-voce {
     position: absolute;
     top: 50%;
@@ -312,6 +323,13 @@
   }
   .regua-rotulo[data-alinhar='fim'] {
     transform: translateX(-100%);
+  }
+  /* Rótulo mais largo que a régua (letra do aparelho muito grande): quebra em duas linhas, junto à borda esquerda. */
+  .regua-rotulo[data-quebra] {
+    left: 0;
+    max-width: 100%;
+    white-space: normal;
+    transform: none;
   }
   /* Rótulo do "Você": negrito, em etiqueta dourada com texto preto (7,25:1) e contorno preto-tinta. */
   .regua-rotulo[data-chave='voce'] {

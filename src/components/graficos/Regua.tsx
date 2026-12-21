@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import type { Estatistica } from '../../data/tipos';
 import { casasParaExibir, comUnidade, formatarNumero } from '../../lib/formato';
 import { valorProdutorValido } from '../../lib/graficos';
-import { LARGURA_CARACTERE, montarRegua } from '../../lib/regua';
+import { LARGURA_CARACTERE, montarRegua, type MarcaExtra } from '../../lib/regua';
 import { useLargura } from './useLargura';
 
 interface ReguaProps {
@@ -16,6 +16,10 @@ interface ReguaProps {
   destaqueFora?: boolean;
   /** `calculado`: o "Você" veio do cálculo opcional e leva "(calculado)" em texto (rótulo e nome acessível). */
   origem?: 'digitado' | 'calculado' | null;
+  /** Marcas a mais (as médias dos grupos do IEP): um quadrado na régua e um rótulo cada, sem mudar o eixo. */
+  marcasExtras?: readonly MarcaExtra[];
+  /** O nome do indicador vira um título (`h6`) em vez de texto em negrito. */
+  comoTitulo?: boolean;
 }
 
 /** Largura da régua (px) para a qual `LARGURA_CARACTERE` foi calibrada: tela de 360 px, letra normal. */
@@ -29,7 +33,7 @@ const posicao = (n: number) => ({ '--pos': emPercentual(n) }) as CSSProperties;
  * fora da amostra; fora, só o "mín."/"máx." do lado dele ganha contorno. Sem julgamento nem aviso: a frase de
  * comparação é o componente `FraseVoce`.
  */
-export function Regua({ nome, unidade, casas, estatistica, voce, destaqueFora = true, origem }: ReguaProps) {
+export function Regua({ nome, unidade, casas, estatistica, voce, destaqueFora = true, origem, marcasExtras = [], comoTitulo = false }: ReguaProps) {
   const { min, max, mediana, media } = estatistica;
   const meu = valorProdutorValido(voce) ? voce : null;
   // O texto dos rótulos cresce com a letra do aparelho (150%, 200%) e a régua não: a largura estimada de cada caractere
@@ -38,16 +42,17 @@ export function Regua({ nome, unidade, casas, estatistica, voce, destaqueFora = 
   const letra = parseFloat(globalThis.getComputedStyle?.(document.documentElement).fontSize ?? '') / 16 || 1;
   const larguraCaractere = LARGURA_CARACTERE * Math.max(1, (letra * LARGURA_DA_TRILHA_CALIBRADA) / larguraDaTrilha);
   const calculado = origem === 'calculado';
-  const geo = montarRegua(estatistica, casas, meu, destaqueFora, larguraCaractere, calculado);
+  const geo = montarRegua(estatistica, casas, meu, destaqueFora, larguraCaractere, calculado, marcasExtras);
   if (geo.rotulos.length === 0) return null;
 
   const n = (x: number) => comUnidade(formatarNumero(x, casas), unidade);
-  const linhas = Math.max(...geo.rotulos.map((r) => r.linha));
+  // Um rótulo que quebra (letra muito grande) ocupa a sua linha e a de baixo.
+  const linhas = Math.max(...geo.rotulos.map((r) => r.linha + (r.quebra ? 1 : 0)));
 
   return (
     <div role="group" aria-label={nome} className="area-clara py-2.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <span className="font-bold">{nome}</span>
+        {comoTitulo ? <h6 className="font-bold">{nome}</h6> : <span className="font-bold">{nome}</span>}
         {media !== null && (
           <span className="text-sm whitespace-nowrap @max-estreito:whitespace-normal">
             média <b className="text-xl tabular-nums">{formatarNumero(media, casas)}</b>
@@ -83,6 +88,16 @@ export function Regua({ nome, unidade, casas, estatistica, voce, destaqueFora = 
             className="regua-media"
           />
         )}
+        {marcasExtras.map((x) => (
+          <i
+            key={x.chave}
+            data-marcador={x.chave}
+            role="img"
+            aria-label={`${x.descricao}: ${n(x.valor)}`}
+            style={posicao(geo.pos(x.valor))}
+            className="regua-grupo"
+          />
+        ))}
         {meu !== null && (
           <i
             data-marcador="voce"
@@ -102,6 +117,7 @@ export function Regua({ nome, unidade, casas, estatistica, voce, destaqueFora = 
             data-linha={r.linha}
             data-alinhar={r.alinhar}
             data-contorno={r.contorno ? '' : undefined}
+            data-quebra={r.quebra ? '' : undefined}
             style={{ '--pos': emPercentual(r.pos), '--linha': r.linha } as CSSProperties}
             className="regua-rotulo"
           >

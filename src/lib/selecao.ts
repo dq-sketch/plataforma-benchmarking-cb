@@ -22,6 +22,8 @@ export interface FiguraDef {
   nota?: string;
   conclusao: (c: ContextoFigura) => ReactNode;
   grafico: (c: ContextoFigura) => ReactNode;
+  /** A figura monta o próprio gráfico (em vez do mapeador genérico de `desenhar.tsx`); `definirFigura` preenche. */
+  graficoProprio?: boolean;
 }
 
 /**

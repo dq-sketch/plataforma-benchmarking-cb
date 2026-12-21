@@ -31,6 +31,7 @@ export function definirFigura({ capitulo, fig, conclusao, grafico }: Definicao):
     titulo: bruta.titulo,
     nota: bruta.nota ?? undefined,
     conclusao,
+    graficoProprio: !!grafico,
     grafico: (ctx) => (grafico ? grafico(ctx, bruta) : desenharChamadas(bruta.chamadas, ctx, { semNota })),
   };
 }

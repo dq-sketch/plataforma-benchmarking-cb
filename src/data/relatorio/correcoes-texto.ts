@@ -113,6 +113,13 @@ export const CORRECOES_TEXTO: readonly CorrecaoTexto[] = [
     para: 'Machos e fêmeas confinados, cada grupo comparado só com o seu.',
     motivo: 'A figura traz machos e fêmeas em blocos separados.',
   },
+  // ---- reposição: a "regra de bolso" não entra (revisão 1) ----
+  {
+    id: 'nota-figura-40-sem-regra-de-bolso',
+    de: 'Regra de bolso calculada para esta página (regressão linear nos pontos médios 1; 3,5; 7,5 e 15 mil cabeças), não faz parte do relatório. O ganho por mil cabeças é maior nas faixas pequenas e menor nas grandes. Sua faixa aparece em vermelho.',
+    para: 'Raio médio por faixa de capacidade estática. Sua faixa, se informada, aparece em vermelho.',
+    motivo: 'A página não reproduz a "regra de bolso" (regressão do raio por porte) nem estima o raio esperado: a nota fala só das barras por faixa.',
+  },
 ];
 
 /** Aplica a lista, na ordem, a um texto do HTML. */

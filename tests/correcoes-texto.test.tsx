@@ -79,6 +79,7 @@ describe('lista única de correções de texto', () => {
       '.figuras[0].nota',
       '.figuras[1].nota',
       '.figuras[3].nota', // Tabela por estado: a nota do "(–)"
+      '.figuras[23].nota', // Figura 40: a nota da "regra de bolso" (exceção nomeada, Task 10)
     ]);
   });
 });
@@ -89,11 +90,11 @@ function textoDoApp(): string {
 
 describe('nenhum erro conhecido na tela (4 seleções x números do produtor vazios e preenchidos)', () => {
   for (const c of COMPLETOS) {
-    it(`${c.id}: capítulos de manejo, índices e custos inteiros`, () => {
+    it(`${c.id}: capítulos de manejo, índices, custos, reposição e venda inteiros`, () => {
       const e = estadoDoCenario(c);
       window.sessionStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify({ ...e, depreciacao: 'sim' }));
       render(<App />);
-      for (const id of ['manejo', 'indices', 'custos']) {
+      for (const id of ['manejo', 'indices', 'custos', 'reposicao', 'venda']) {
         const t = document.getElementById(id)!.textContent ?? '';
         expect(t.length, id).toBeGreaterThan(200);
         for (const [nome, re] of ERROS_CONHECIDOS) expect(t, `${id}: ${nome}`).not.toMatch(re);

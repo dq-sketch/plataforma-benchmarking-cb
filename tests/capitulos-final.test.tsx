@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import App from '../src/App';
 import { AVISO_FIGURA_QUEBRADA } from '../src/components/figuras/Renderizador';
 import { UFS } from '../src/data/indicadores';
 import { CAPITULOS as CAPITULOS_DA_PAGINA } from '../src/lib/capitulos';
@@ -13,7 +12,7 @@ import { razaoContraste } from '../src/lib/contraste';
 import { FORCA_COM_TEXTO_CLARO, forcaDaCelula, NOTA_IEP_DO_PRODUTOR } from '../src/components/figuras/iep';
 import { criarContexto } from '../src/lib/selecao';
 import { tabelaDoRelatorio } from './ajuda-relatorio';
-import { COMPLETOS, PARCIAIS, ctxCom, dados, dadosCorrigidos, doHtml, estadoDoCenario, textoCorrido, textosDe, textosDoElemento } from './ajuda-figuras';
+import { COMPLETOS, PARCIAIS, ctxCom, dados, dadosCorrigidos, doHtml, estadoDoCenario, renderizarAppAberto, textoCorrido, textosDe, textosDoElemento } from './ajuda-figuras';
 
 /** Capítulos desta tarefa (os quatro últimos do HTML do cliente) e as figuras de cada um, na ordem do HTML. */
 const ORDEM_SANIDADE = ['Figura 91', 'Figura 94', 'Figura 95', 'Figura 97', 'Figura 100', 'Figura 103'];
@@ -118,10 +117,10 @@ describe('Infraestrutura: peças `custom` recriadas em JSX', () => {
       const customs = bruta('infra', nome).chamadas.filter((c) => c.motor === 'custom').map((c) => textoDoCustom(c.args[0] as string));
       expect(customs, nome).toEqual(titulos);
       const { container } = render(<>{figura('infra', nome).grafico(ctxCom([]))}</>);
-      const titulosDesenhados = [...container.querySelectorAll('h4')].map((h) => h.textContent);
+      const titulosDesenhados = [...container.querySelectorAll('h5')].map((h) => h.textContent);
       expect(titulosDesenhados, nome).toEqual(titulos);
       // ordem: título, rosca, título, rosca
-      const filhos = [...container.firstElementChild!.children].map((bloco) => [bloco.querySelector('h4')?.textContent, bloco.querySelectorAll('[data-arco]').length]);
+      const filhos = [...container.firstElementChild!.children].map((bloco) => [bloco.querySelector('h5')?.textContent, bloco.querySelectorAll('[data-arco]').length]);
       expect(filhos.map(([t]) => t)).toEqual(titulos);
       expect(filhos.every(([, n]) => (n as number) >= 2)).toBe(true);
     }
@@ -374,7 +373,7 @@ describe('IEP: tabelas como publicadas, sem a posição do produtor nos grupos',
     it('os três grupos: GMC, EB e R$ por @ com 2 casas, exatamente como a Tabela 24 do relatório, com título "Eficiência baixa/média/alta"', () => {
       const { container } = render(<>{figura('iep', 'Tabela 24').grafico(ctxCom([]))}</>);
       const cards = [...container.querySelectorAll('[data-grupos-iep] > div')];
-      expect(cards.map((c) => c.querySelector('h4')?.textContent)).toEqual(['Eficiência baixa', 'Eficiência média', 'Eficiência alta']);
+      expect(cards.map((c) => c.querySelector('h5')?.textContent)).toEqual(['Eficiência baixa', 'Eficiência média', 'Eficiência alta']);
       expect(cards.map((c) => [...c.querySelectorAll('span')].map((s) => s.textContent))).toEqual([
         ['1,0', '156,5', '234,86'],
         ['1,1', '143,0', '203,68'],
@@ -409,7 +408,7 @@ describe('IEP: tabelas como publicadas, sem a posição do produtor nos grupos',
       expect(titulos).toEqual(['Por terço de eficiência biológica', 'Por terço de GMC']);
       const { container } = render(<>{figura('iep', 'Tabelas 26 e 27').grafico(ctxCom([]))}</>);
       const blocos = [...container.firstElementChild!.children];
-      expect(blocos.map((b) => b.querySelector('h4')?.textContent)).toEqual(titulos);
+      expect(blocos.map((b) => b.querySelector('h5')?.textContent)).toEqual(titulos);
       expect(blocos.map((b) => b.querySelectorAll('[data-rotulo]').length)).toEqual([3, 3]);
     });
     it('cada barra mostra o terço e a dieta (duas linhas do rótulo, com o custo diário do texto do relatório) e o custo por @ com 1 casa', () => {
@@ -513,14 +512,14 @@ describe('página inteira: nenhum cartão "Em preparação" nem "Não foi possí
   for (const c of COMPLETOS) {
     it(`${c.id}: 64 cartões, sem "Em preparação" nem aviso de gráfico quebrado`, () => {
       window.sessionStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify({ ...estadoDoCenario(c), depreciacao: 'sim' }));
-      render(<App />);
+      renderizarAppAberto();
       conferirPagina();
     });
   }
 
   it('todos os 17 estados selecionados e todos os números do produtor preenchidos', () => {
     window.sessionStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify({ ...ESTADO_INICIAL, ufs: UFS.map((u) => u.sigla), valores: TODOS_OS_NUMEROS, depreciacao: 'nao' }));
-    render(<App />);
+    renderizarAppAberto();
     conferirPagina();
     // os números entraram de verdade: "Você" aparece em figuras de vários capítulos e os 17 estados ficam em destaque
     for (const id of ['indices', 'custos', 'manejo', 'reposicao', 'nutricao', 'pessoas']) expect(document.getElementById(id)!.textContent, id).toMatch(/Você/);
@@ -533,7 +532,7 @@ describe('página inteira: nenhum cartão "Em preparação" nem "Não foi possí
       Object.fromEntries(Object.keys(TODOS_OS_NUMEROS).map((k) => [k, '0,001'])),
     ]) {
       window.sessionStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify({ ...ESTADO_INICIAL, ufs: ['GO'], valores }));
-      const { unmount } = render(<App />);
+      const { unmount } = renderizarAppAberto();
       conferirPagina();
       unmount();
     }

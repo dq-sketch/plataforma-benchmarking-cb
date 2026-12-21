@@ -5,6 +5,7 @@ import BarraTopo from '../src/components/BarraTopo';
 import { corrigirTexto } from '../src/data/relatorio/correcoes-texto';
 import figurasJson from '../src/data/relatorio/figuras.json';
 import { CAPITULOS } from '../src/lib/capitulos';
+import { TEMAS } from '../src/lib/temas';
 
 const IDS_DO_HTML = [
   'indices',
@@ -35,28 +36,36 @@ describe('CAPITULOS', () => {
 
 function montar(props: Partial<Parameters<typeof BarraTopo>[0]> = {}) {
   const aoIrParaMeusDados = vi.fn();
-  render(<BarraTopo capitulos={CAPITULOS} ativo={null} ufs={[]} aoIrParaMeusDados={aoIrParaMeusDados} {...props} />);
-  return { aoIrParaMeusDados, nav: screen.getByRole('navigation', { name: 'Temas' }) };
+  const aoAbrirTema = vi.fn();
+  render(<BarraTopo temas={TEMAS} ativo={null} ufs={[]} aoAbrirTema={aoAbrirTema} aoIrParaMeusDados={aoIrParaMeusDados} {...props} />);
+  return { aoIrParaMeusDados, aoAbrirTema, nav: screen.getByRole('navigation', { name: 'Temas' }) };
 }
 
 describe('BarraTopo', () => {
-  it('é a navegação "Temas" com os 11 capítulos, na ordem do HTML, como âncoras para a seção', () => {
+  it('é a navegação "Temas" com os 5 temas, na ordem, como âncoras para a seção do tema', () => {
     const { nav } = montar();
     const itens = within(nav).getAllByRole('link');
-    expect(itens).toHaveLength(11);
-    expect(itens.map((a) => a.textContent)).toEqual(CAPITULOS.map((c) => c.titulo));
-    expect(itens.map((a) => a.getAttribute('href'))).toEqual(IDS_DO_HTML.map((id) => `#${id}`));
+    expect(itens).toHaveLength(5);
+    expect(itens.map((a) => a.textContent)).toEqual(TEMAS.map((t) => t.titulo));
+    expect(itens.map((a) => a.getAttribute('href'))).toEqual(TEMAS.map((t) => `#${t.id}`));
   });
 
-  it('marca só o capítulo atual com aria-current="true"', () => {
-    const { nav } = montar({ ativo: 'custos' });
+  it('tocar num tema avisa qual é, para abri-lo (e a âncora leva até ele)', async () => {
+    const { nav, aoAbrirTema } = montar();
+    await userEvent.setup().click(within(nav).getByRole('link', { name: 'Reposição, venda e proteção de preços' }));
+    expect(aoAbrirTema).toHaveBeenCalledTimes(1);
+    expect(aoAbrirTema).toHaveBeenCalledWith('cadeia');
+  });
+
+  it('marca só o tema atual com aria-current="true"', () => {
+    const { nav } = montar({ ativo: 'desempenho' });
     const marcados = within(nav)
       .getAllByRole('link')
       .filter((a) => a.getAttribute('aria-current') === 'true');
-    expect(marcados.map((a) => a.textContent)).toEqual(['Custos']);
+    expect(marcados.map((a) => a.textContent)).toEqual(['Desempenho e custos']);
   });
 
-  it('sem capítulo atual (ainda no começo da página), nenhum é marcado', () => {
+  it('sem tema atual (ainda no começo da página), nenhum é marcado', () => {
     const { nav } = montar({ ativo: null });
     for (const a of within(nav).getAllByRole('link')) expect(a).not.toHaveAttribute('aria-current');
   });
@@ -106,7 +115,7 @@ describe('BarraTopo', () => {
   });
 });
 
-describe('BarraTopo: o capítulo atual é centrado só dentro da lista', () => {
+describe('BarraTopo: o tema atual é centrado só dentro da lista', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -128,7 +137,7 @@ describe('BarraTopo: o capítulo atual é centrado só dentro da lista', () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
     vi.spyOn(HTMLElement.prototype, 'scrollLeft', 'get').mockReturnValue(scrollLeftDaLista);
     HTMLUListElement.prototype.scrollTo = rolou as unknown as typeof HTMLUListElement.prototype.scrollTo;
-    montar({ ativo: 'infra' });
+    montar({ ativo: 'gestao-pessoas' });
     return { rolou, paginaRolou };
   }
 

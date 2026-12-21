@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { figurasDoCapitulo } from '../src/components/figuras/registro';
 import Capitulo from '../src/components/Capitulo';
 import { CAPITULOS } from '../src/lib/capitulos';
+import { TEMAS } from '../src/lib/temas';
+import { renderizarAppAberto } from './ajuda-figuras';
 import { criarContexto } from '../src/lib/selecao';
 import { DADOS } from '../src/components/figuras/definir';
 import { ESTADO_INICIAL } from '../src/state/pagina';
@@ -26,41 +28,61 @@ afterEach(() => {
 });
 
 describe('App (página única)', () => {
-  it('um só h1, o cabeçalho, a barra de temas, o painel "Comece por você" e os 11 capítulos com âncora e h2', () => {
+  it('um só h1, o cabeçalho, a barra de temas, o painel "Comece por você" e os 5 temas (h2, âncora)', () => {
     render(<App />);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Temas' })).toBeInTheDocument();
     expect(secao('comece')).toBeInTheDocument();
-    for (const c of CAPITULOS) {
-      const s = secao(c.id);
-      expect(s, c.id).toBeInTheDocument();
+    for (const t of TEMAS) {
+      const s = secao(t.id);
+      expect(s, t.id).toBeInTheDocument();
       expect(s.tagName).toBe('SECTION');
-      expect(within(s).getByRole('heading', { level: 2, name: c.titulo })).toBeInTheDocument();
-      expect(s).toHaveAccessibleName(c.titulo);
+      expect(within(s).getByRole('heading', { level: 2, name: new RegExp(t.titulo) })).toBeInTheDocument();
+      expect(s).toHaveAccessibleName(new RegExp(t.titulo));
     }
-    // cada capítulo vem depois do painel, na ordem da barra
-    const ordem = ['comece', ...CAPITULOS.map((c) => c.id)].map(secao);
+    // cada tema vem depois do painel, na ordem da barra
+    const ordem = ['comece', ...TEMAS.map((t) => t.id)].map(secao);
     for (let i = 0; i < ordem.length - 1; i++) {
       expect(ordem[i].compareDocumentPosition(ordem[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
   });
 
-  it('a hierarquia de títulos nunca pula nível', () => {
+  it('com os temas abertos, os 11 capítulos aparecem com âncora e h3, dentro do seu tema e na ordem dos temas', () => {
+    renderizarAppAberto();
+    for (const c of CAPITULOS) {
+      const s = secao(c.id);
+      expect(s, c.id).toBeInTheDocument();
+      expect(s.tagName).toBe('SECTION');
+      expect(within(s).getByRole('heading', { level: 3, name: c.titulo })).toBeInTheDocument();
+      expect(s).toHaveAccessibleName(c.titulo);
+      expect(s.closest('section[id]:not(#' + c.id + ')')?.id).toBe(TEMAS.find((t) => t.capitulos.includes(c.id))?.id);
+    }
+    const ordem = ['comece', ...TEMAS.flatMap((t) => [...t.capitulos])].map(secao); // a página segue a ordem dos temas, não a do HTML
+    for (let i = 0; i < ordem.length - 1; i++) {
+      expect(ordem[i].compareDocumentPosition(ordem[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
+  it('a hierarquia de títulos nunca pula nível (temas fechados e abertos)', () => {
     render(<App />);
+    const niveisFechados = screen.getAllByRole('heading').map((h) => Number(h.tagName.slice(1)));
+    for (let i = 1; i < niveisFechados.length; i++) expect(niveisFechados[i] - niveisFechados[i - 1]).toBeLessThanOrEqual(1);
+    cleanup();
+    renderizarAppAberto();
     const niveis = screen.getAllByRole('heading').map((h) => Number(h.tagName.slice(1)));
     expect(niveis[0]).toBe(1);
     for (let i = 1; i < niveis.length; i++) expect(niveis[i] - niveis[i - 1]).toBeLessThanOrEqual(1);
   });
 
   it('nenhum resto do assistente de etapas: sem "Etapa", "Passo", "Continuar" nem "Confira"', () => {
-    render(<App />);
+    renderizarAppAberto();
     expect(document.body.textContent).not.toMatch(/\bEtapa|\bPasso|Continuar|Confira/);
     expect(screen.queryByRole('tab')).toBeNull();
   });
 
   it('abre vazia e sem "Você" nas figuras: com nada digitado elas aparecem do mesmo jeito', () => {
-    render(<App />);
+    renderizarAppAberto();
     const manejo = secao('manejo');
     expect(within(manejo).getAllByRole('article').length).toBe(figurasDoCapitulo('manejo').length);
     expect(manejo.textContent).not.toMatch(/Você/);
@@ -68,7 +90,7 @@ describe('App (página única)', () => {
   });
 
   it('todos os 11 capítulos mostram os cartões do figuras.json; nenhum fica "Em preparação"', () => {
-    render(<App />);
+    renderizarAppAberto();
     expect(CAPITULOS).toHaveLength(11);
     for (const c of CAPITULOS) {
       const esperadas = figurasDoCapitulo(c.id).length;
@@ -79,7 +101,7 @@ describe('App (página única)', () => {
   });
 
   it('escolher estados atualiza o botão da barra e o destaque dos gráficos', async () => {
-    render(<App />);
+    renderizarAppAberto();
     const user = userEvent.setup();
     const antes = secao('manejo').textContent;
     await user.click(screen.getByRole('button', { name: 'Goiás (GO)' }));
@@ -92,7 +114,7 @@ describe('App (página única)', () => {
   });
 
   it('digitar um número grava no sessionStorage e faz o "Você" aparecer na figura que o usa', async () => {
-    render(<App />);
+    renderizarAppAberto();
     const user = userEvent.setup();
     await user.type(screen.getByRole('textbox', { name: /Giros por ano/ }), '3,2');
     expect(guardado().valores).toEqual({ 'extras.giros': '3,2' });
@@ -186,13 +208,13 @@ describe('App (página única)', () => {
     const cruzar = (id: string) =>
       act(() => chamada!([{ isIntersecting: true, target: secao(id) } as Partial<IntersectionObserverEntry>]));
 
-    it('usa IntersectionObserver com a faixa do meio da tela e observa o painel e os 11 capítulos', () => {
+    it('usa IntersectionObserver com a faixa do meio da tela e observa o painel e os 5 temas (que sempre existem)', () => {
       render(<App />);
       expect(opcoes?.rootMargin).toBe('-45% 0px -50% 0px');
-      expect(observados.map((o) => o.id)).toEqual(['comece', ...CAPITULOS.map((c) => c.id)]);
+      expect(observados.map((o) => o.id)).toEqual(['comece', ...TEMAS.map((t) => t.id)]);
     });
 
-    it('marca o capítulo que cruza a faixa e desmarca ao voltar ao painel', () => {
+    it('marca o tema que cruza a faixa e desmarca ao voltar ao painel', () => {
       render(<App />);
       const nav = screen.getByRole('navigation', { name: 'Temas' });
       const atual = () =>
@@ -201,30 +223,30 @@ describe('App (página única)', () => {
           .filter((a) => a.getAttribute('aria-current') === 'true')
           .map((a) => a.textContent);
       expect(atual()).toEqual([]);
-      cruzar('custos');
-      expect(atual()).toEqual(['Custos']);
-      cruzar('manejo');
-      expect(atual()).toEqual(['Manejo do lote']);
+      cruzar('desempenho');
+      expect(atual()).toEqual(['Desempenho e custos']);
+      cruzar('perfil');
+      expect(atual()).toEqual(['Perfil e operação']);
       cruzar('comece');
       expect(atual()).toEqual([]);
     });
   });
 
-  it('sem IntersectionObserver (jsdom) a página funciona e o capítulo atual vem da rolagem', () => {
+  it('sem IntersectionObserver (jsdom) a página funciona e o tema atual vem da rolagem', () => {
     expect('IntersectionObserver' in window).toBe(false);
     render(<App />);
     const nav = screen.getByRole('navigation', { name: 'Temas' });
-    expect(within(nav).getByRole('link', { name: 'Custos' })).not.toHaveAttribute('aria-current');
-    // Os capítulos "já passaram" do meio da tela até o de custos.
-    const ate = CAPITULOS.findIndex((c) => c.id === 'custos');
-    for (const [i, c] of CAPITULOS.entries()) {
+    expect(within(nav).getByRole('link', { name: 'Desempenho e custos' })).not.toHaveAttribute('aria-current');
+    // Os temas "já passaram" do meio da tela até o de desempenho e custos.
+    const ate = TEMAS.findIndex((t) => t.id === 'desempenho');
+    for (const [i, c] of TEMAS.entries()) {
       vi.spyOn(secao(c.id), 'getBoundingClientRect').mockReturnValue({ top: i <= ate ? -100 : 5000 } as DOMRect);
     }
     vi.spyOn(secao('comece'), 'getBoundingClientRect').mockReturnValue({ top: -2000 } as DOMRect);
     act(() => {
       window.dispatchEvent(new Event('scroll'));
     });
-    expect(within(nav).getByRole('link', { name: 'Custos' })).toHaveAttribute('aria-current', 'true');
+    expect(within(nav).getByRole('link', { name: 'Desempenho e custos' })).toHaveAttribute('aria-current', 'true');
   });
 });
 
@@ -257,7 +279,7 @@ describe('desempenho da digitação: capítulos em memo', () => {
 
   it('um ctx novo (valor adiado mudou) refaz o capítulo, e o texto acompanha o número digitado', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderizarAppAberto();
     const secaoIndices = () => document.getElementById('indices')!.textContent;
     const antes = secaoIndices();
     const campo = screen.getAllByRole('textbox')[0]; // primeiro campo: peso de entrada dos machos
@@ -278,9 +300,9 @@ describe('letra grande do sistema (150% e 200% em 360 px): estrutura que evita r
   });
 
   it('cada cartão de figura é um contêiner de largura (os gráficos empilham rótulo e barra quando ficam estreitos, em rem)', () => {
-    render(<App />);
+    renderizarAppAberto();
     const cartoes = document.querySelectorAll('main article');
     expect(cartoes.length).toBeGreaterThan(40);
-    for (const c of cartoes) expect(c.className, c.querySelector('h3')?.textContent ?? '').toContain('@container');
+    for (const c of cartoes) expect(c.className, c.querySelector('h4')?.textContent ?? '').toContain('@container');
   });
 });

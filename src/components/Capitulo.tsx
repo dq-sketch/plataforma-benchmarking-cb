@@ -11,7 +11,7 @@ type Props = {
 };
 
 /**
- * Um capítulo: título, abertura e os cartões de figura.
+ * Um capítulo (h3, dentro de um tema): título, abertura e os cartões de figura.
  * Vai em `memo`: enquanto o produtor digita, o `App` renderiza de novo a cada tecla (passada urgente), mas `capitulo` (constante
  * do módulo) e `ctx` (só muda quando o valor adiado muda) continuam os mesmos, então os capítulos não são refeitos nessa passada.
  */
@@ -19,14 +19,16 @@ function CapituloBase({ capitulo, ctx }: Props) {
   const idTitulo = useId();
   const figuras = figurasDoCapitulo(capitulo.id);
   return (
-    <section id={capitulo.id} aria-labelledby={idTitulo} className="alvo-ancora mt-14">
-      <h2 id={idTitulo} className="text-3xl leading-tight break-words sm:text-4xl">
+    <section id={capitulo.id} aria-labelledby={idTitulo} className="alvo-ancora mt-10">
+      <h3 id={idTitulo} className="font-titulo text-3xl leading-tight font-normal tracking-wide break-words sm:text-4xl">
         {capitulo.titulo}
-      </h2>
+      </h3>
       <p className="mt-2 max-w-3xl text-lg">{capitulo.abertura}</p>
       <div className="mt-6 flex flex-col gap-6">
-        {figuras.map((f) => (
-          <Renderizador key={f.fig} figura={f} ctx={ctx} />
+        {figuras.map((f, i) => (
+          <div key={f.fig} id={`fig-${capitulo.id}-${i + 1}`} className="alvo-ancora">
+            <Renderizador figura={f} ctx={ctx} />
+          </div>
         ))}
       </div>
     </section>

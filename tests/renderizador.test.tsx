@@ -12,14 +12,14 @@ const dados = figurasJson as unknown as DadosBrutos;
 const ctx: ContextoFigura = criarContexto(ESTADO_INICIAL, dados.D);
 
 describe('CartaoFigura', () => {
-  it('é um article nomeado pelo título (h3), com a conclusão, o gráfico, a nota e a fonte', () => {
+  it('é um article nomeado pelo título (h4), com a conclusão, o gráfico, a nota e a fonte', () => {
     render(
       <CartaoFigura fig="Figura 99" titulo="Um título" conclusao={<>Conclusão <strong>aqui</strong>.</>} nota="Múltipla resposta.">
         <div data-testid="grafico">gráfico</div>
       </CartaoFigura>,
     );
     const artigo = screen.getByRole('article', { name: /Um título/ });
-    expect(within(artigo).getByRole('heading', { level: 3, name: 'Um título' })).toBeInTheDocument();
+    expect(within(artigo).getByRole('heading', { level: 4, name: 'Um título' })).toBeInTheDocument();
     expect(artigo).toHaveAccessibleName(/Figura 99/);
     expect(artigo).toHaveTextContent('Conclusão aqui.');
     expect(within(artigo).getByTestId('grafico')).toBeInTheDocument();
@@ -40,7 +40,7 @@ describe('CartaoFigura', () => {
         <CartaoFigura fig="B" titulo="Dois" conclusao={null} />
       </>,
     );
-    const ids = [...container.querySelectorAll('h3')].map((h) => h.id);
+    const ids = [...container.querySelectorAll('h4')].map((h) => h.id);
     expect(new Set(ids).size).toBe(2);
     expect(screen.getByRole('article', { name: /Dois/ })).toBeInTheDocument();
   });

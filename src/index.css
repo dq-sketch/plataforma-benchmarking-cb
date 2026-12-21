@@ -131,6 +131,10 @@
     scrollbar-color: var(--cor-dourado) transparent;
     padding-bottom: 0.125rem;
   }
+  /* Botão que abre e fecha uma seção: o quadrado do sinal ("+" fechado, "−" aberto) acompanha o toque do ponteiro. */
+  .recolhivel:hover .recolhivel-sinal {
+    background-color: var(--cor-fundo-2);
+  }
   /* Seção que é destino de âncora: a barra fixa não cobre o título. */
   .alvo-ancora {
     scroll-margin-top: calc(var(--altura-barra) + 0.75rem);

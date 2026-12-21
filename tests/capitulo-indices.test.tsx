@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import App from '../src/App';
 import { Renderizador, AVISO_FIGURA_QUEBRADA } from '../src/components/figuras/Renderizador';
 import { figurasDoCapitulo } from '../src/components/figuras/registro';
 import { NOTA_MORTALIDADE_NAO_CONFERIDA } from '../src/components/figuras/indices';
@@ -27,6 +26,7 @@ import {
   normalizar,
   textoCorrido,
   textosDoElemento,
+  renderizarAppAberto,
 } from './ajuda-figuras';
 
 const indices = figurasDoCapitulo('indices');
@@ -612,7 +612,7 @@ describe('capítulo inteiro no Renderizador', () => {
 describe('na página inteira (App)', () => {
   it('digitar o GMD de machos 1,7 e escolher GO mostra "+6%" nos índices e o destaque na tabela por estado', async () => {
     window.sessionStorage.clear();
-    render(<App />);
+    renderizarAppAberto();
     const user = userEvent.setup();
     const secao = within(document.getElementById('indices') as HTMLElement);
     expect(secao.queryByText(/Você:/)).toBeNull();

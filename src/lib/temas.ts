@@ -35,7 +35,7 @@ const DEFINICAO: ReadonlyArray<Omit<TemaInfo, 'capitulos'> & { capitulos: readon
     capitulos: ['nutricao', 'sanidade', 'infra'],
   },
   {
-    id: 'gestao',
+    id: 'gestao-pessoas',
     titulo: 'Gestão, pessoas e perspectivas',
     descricao: 'Softwares, ferramentas e consultorias, a equipe por porte de confinamento e o que tira o sono do pecuarista.',
     capitulos: ['gestao', 'pessoas'],

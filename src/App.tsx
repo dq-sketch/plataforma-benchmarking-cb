@@ -1,13 +1,14 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useReducer } from 'react';
 import BarraTopo from './components/BarraTopo';
 import Cabecalho from './components/Cabecalho';
-import Capitulo from './components/Capitulo';
 import ComeceVoce from './components/ComeceVoce';
 import Rodape from './components/Rodape';
+import Tema from './components/Tema';
 import { DADOS } from './components/figuras/definir';
-import { CAPITULOS } from './lib/capitulos';
 import { criarContexto } from './lib/selecao';
+import { TEMAS } from './lib/temas';
 import { useCapituloAtivo } from './lib/useCapituloAtivo';
+import { useAbrirPeloEndereco, useTemasAbertos } from './lib/useTemasAbertos';
 import { ESTADO_INICIAL, carregarEstado, reduzir, salvarEstado } from './state/pagina';
 
 // Em modo privado ou com o armazenamento bloqueado, até ler `window.sessionStorage` pode lançar erro.
@@ -19,7 +20,10 @@ function armazenamento(): Storage | null {
   }
 }
 
-const IDS_CAPITULOS = CAPITULOS.map((c) => c.id);
+const IDS_TEMAS = TEMAS.map((t) => t.id);
+
+const BOTAO_DA_LISTA =
+  'inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-chip border border-linha px-4 text-base font-bold text-texto hover:bg-fundo-2';
 
 export default function App() {
   const [estado, despachar] = useReducer(reduzir, undefined, () => {
@@ -36,7 +40,9 @@ export default function App() {
   const estadoDasFiguras = useDeferredValue(estado);
   const ctx = useMemo(() => criarContexto(estadoDasFiguras, DADOS.D), [estadoDasFiguras]);
 
-  const ativo = useCapituloAtivo('comece', IDS_CAPITULOS);
+  const { abertos, alternar, abrir, abrirTodos, fecharTodos } = useTemasAbertos();
+  useAbrirPeloEndereco(abrir);
+  const ativo = useCapituloAtivo('comece', IDS_TEMAS);
 
   const irParaMeusDados = useCallback(() => {
     const painel = document.getElementById('comece');
@@ -48,7 +54,7 @@ export default function App() {
   return (
     <>
       <Cabecalho />
-      <BarraTopo capitulos={CAPITULOS} ativo={ativo} ufs={estado.ufs} aoIrParaMeusDados={irParaMeusDados} />
+      <BarraTopo temas={TEMAS} ativo={ativo} ufs={estado.ufs} aoAbrirTema={abrir} aoIrParaMeusDados={irParaMeusDados} />
       <main className="mx-auto max-w-5xl px-4 pt-6 pb-16">
         <h1 className="text-2xl leading-tight sm:text-4xl">
           Onde minha propriedade está posicionada em relação aos resultados do Confina Brasil?
@@ -58,8 +64,17 @@ export default function App() {
           propriedade se encaixa.
         </p>
         <ComeceVoce estado={estado} despachar={despachar} />
-        {CAPITULOS.map((c) => (
-          <Capitulo key={c.id} capitulo={c} ctx={ctx} />
+        <div className="mt-10 flex flex-wrap items-center gap-3">
+          <p className="mr-auto max-w-xl text-lg">Toque num tema para ver os gráficos.</p>
+          <button type="button" onClick={abrirTodos} className={BOTAO_DA_LISTA}>
+            Abrir todos
+          </button>
+          <button type="button" onClick={fecharTodos} className={BOTAO_DA_LISTA}>
+            Fechar todos
+          </button>
+        </div>
+        {TEMAS.map((t) => (
+          <Tema key={t.id} tema={t} aberto={abertos.has(t.id)} aoAlternar={() => alternar(t.id)} ctx={ctx} />
         ))}
       </main>
       <Rodape />

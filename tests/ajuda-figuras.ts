@@ -1,7 +1,8 @@
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import figurasJson from '../src/data/relatorio/figuras.json';
 import type { ChamadaMotor, DadosBrutos } from '../src/data/relatorio/tipos';
+import App from '../src/App';
 import { desenharChamadas } from '../src/components/figuras/desenhar';
 import { corrigirTexto } from '../src/data/relatorio/correcoes-texto';
 import { DADOS } from '../src/data/relatorio/dados';
@@ -23,6 +24,13 @@ export function contexto(ufs: string[], me: 'vazio' | 'preenchido'): ContextoFig
   const valores: Record<string, string> = {};
   if (me === 'preenchido') for (const [k, texto] of Object.entries(mePreenchido)) if (Object.hasOwn(CHAVE_DO_HTML, k)) valores[CHAVE_DO_HTML[k]] = texto;
   return criarContexto({ ...ESTADO_INICIAL, ufs, valores }, dados.D);
+}
+
+/** Desenha a página inteira e abre os 5 temas ("Abrir todos"), como os testes que precisam das figuras na tela. */
+export function renderizarAppAberto(): ReturnType<typeof render> {
+  const resultado = render(createElement(App));
+  fireEvent.click(screen.getByRole('button', { name: 'Abrir todos' }));
+  return resultado;
 }
 
 export const normalizar = (t: string) => t.replace(/\s+/g, ' ').trim();

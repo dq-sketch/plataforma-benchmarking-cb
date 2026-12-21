@@ -4,7 +4,7 @@ import { TEMAS, temaDoAlvo, temaDoCapitulo } from '../src/lib/temas';
 
 describe('temas', () => {
   it('são cinco, na ordem combinada', () => {
-    expect(TEMAS.map((t) => t.id)).toEqual(['perfil', 'desempenho', 'cadeia', 'manejo-nutricao', 'gestao']);
+    expect(TEMAS.map((t) => t.id)).toEqual(['perfil', 'desempenho', 'cadeia', 'manejo-nutricao', 'gestao-pessoas']);
   });
 
   it('cada capítulo aparece em exatamente um tema', () => {
@@ -36,6 +36,11 @@ describe('temas', () => {
     }
   });
 
+  it('nenhum id de tema repete o id de um capítulo (os dois viram `id` de seção na mesma página)', () => {
+    const capitulos = new Set(CAPITULOS.map((c) => c.id));
+    for (const t of TEMAS) expect(capitulos.has(t.id), t.id).toBe(false);
+  });
+
   it('temaDoCapitulo', () => {
     expect(temaDoCapitulo('infra')?.id).toBe('manejo-nutricao');
     expect(temaDoCapitulo('manejo')?.id).toBe('perfil');
@@ -47,7 +52,8 @@ describe('temas', () => {
     expect(temaDoAlvo('desempenho')?.id).toBe('desempenho');
     expect(temaDoAlvo('iep')?.id).toBe('desempenho');
     expect(temaDoAlvo('fig-iep-2')?.id).toBe('desempenho');
-    expect(temaDoAlvo('fig-pessoas-12')?.id).toBe('gestao');
+    expect(temaDoAlvo('fig-pessoas-12')?.id).toBe('gestao-pessoas');
+    expect(temaDoAlvo('gestao')?.id).toBe('gestao-pessoas'); // o capítulo "gestao" abre o tema "gestao-pessoas"
   });
 
   it('temaDoAlvo devolve null para alvos desconhecidos', () => {

@@ -2,14 +2,13 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import App from '../src/App';
 import { figurasDoCapitulo } from '../src/components/figuras/registro';
 import { Renderizador } from '../src/components/figuras/Renderizador';
 import { METRICAS_POR_ESTADO } from '../src/components/figuras/por-estado';
 import { CORRECOES_TEXTO, corrigirDados, corrigirTexto } from '../src/data/relatorio/correcoes-texto';
 import figurasJson from '../src/data/relatorio/figuras.json';
 import { CHAVE_ARMAZENAMENTO } from '../src/state/pagina';
-import { CENARIOS, COMPLETOS, ctxCom, estadoDoCenario } from './ajuda-figuras';
+import { CENARIOS, COMPLETOS, ctxCom, estadoDoCenario, renderizarAppAberto } from './ajuda-figuras';
 
 /** Erros de português do HTML do cliente que nunca podem aparecer (cada um tem a correção na lista). */
 const ERROS_CONHECIDOS: [string, RegExp][] = [
@@ -98,7 +97,7 @@ describe('nenhum erro conhecido na tela (4 seleções x números do produtor vaz
     it(`${c.id}: capítulos de manejo, índices, custos, reposição, venda, gestão, nutrição, sanidade, infraestrutura, pessoas e IEP inteiros`, () => {
       const e = estadoDoCenario(c);
       window.sessionStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify({ ...e, depreciacao: 'sim' }));
-      render(<App />);
+      renderizarAppAberto();
       for (const id of ['manejo', 'indices', 'custos', 'reposicao', 'venda', 'gestao', 'nutricao', 'sanidade', 'infra', 'pessoas', 'iep']) {
         const t = document.getElementById(id)!.textContent ?? '';
         expect(t.length, id).toBeGreaterThan(200);
@@ -139,7 +138,7 @@ describe('nenhum erro conhecido na tela (4 seleções x números do produtor vaz
 
   it('as aberturas e os títulos dos 11 capítulos e a barra de temas não trazem erro conhecido nem idade', () => {
     window.sessionStorage.clear();
-    render(<App />);
+    renderizarAppAberto();
     const topo = textoDoApp() + (document.querySelector('nav')?.textContent ?? '');
     for (const [nome, re] of ERROS_CONHECIDOS) expect(topo, nome).not.toMatch(re);
     expect(within(document.getElementById('indices')!).getByText(/O benchmarking de desempenho de machos e fêmeas confinados: peso, ganho,/)).toBeInTheDocument();

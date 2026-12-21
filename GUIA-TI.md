@@ -23,11 +23,12 @@ expansíveis**). Ao abrir, a pessoa vê:
 
 No topo, uma barra fixa tem um chip por tema (título curto; ele abre o tema), o botão "Buscar" e o botão "Meus dados" (que vira
 "N estados" quando há estados escolhidos). Em tela estreita ou com a letra do sistema grande, os chips somem e entra um só link
-"Temas", que leva à linha "Abrir todos / Fechar todos". Nada do que a pessoa digita sai do navegador.
+"Temas", que leva à linha "Abrir todos / Fechar todos". Os números que a pessoa digita ficam só no navegador dela (seção 8).
 
 - É um **site estático**: só arquivos (HTML, JavaScript, CSS, fontes e uma imagem). **Não há servidor, banco de dados, login nem API.**
 - É **100% independente** de qualquer outra plataforma da empresa: não usa chaves, dados nem back-end compartilhados.
-- Tudo o que o visitante digita **fica só no navegador dele** (veja a seção 8).
+- Os números que o visitante digita e os estados que ele escolhe **ficam só no navegador dele** (veja a seção 8, que também diz o que a
+  ferramenta **não** controla).
 
 ## 2. O que publicar
 
@@ -190,17 +191,76 @@ não verificado na Hostinger)**:
 
 ## 8. Privacidade
 
+### O que a página diz ao produtor
+
+No início do painel "Comece por você" (sempre à vista, sem abrir nada), a página mostra:
+
+> Seus números ficam só no seu aparelho. Eles não são enviados à Scot nem a ninguém, e a Scot não tem como consultá-los. A ferramenta não pede nome, e-mail nem login. Ao fechar esta aba, eles somem.
+
+Junto ao botão **Limpar meus dados** há uma versão curta da mesma ideia. O texto não usa as palavras "anônimo", "criptografado" ou
+"seguro" de propósito: não há envio nem processamento de dados que pudessem ser anonimizados, e a ferramenta não protege os dados
+com criptografia (ela simplesmente não os envia). O texto fica no arquivo `src/components/AvisoPrivacidade.tsx`; mantenha-o igual
+a este guia e ao `README.md`.
+
+### O que foi verificado no código (auditoria técnica) e como repetir
+
+- **Nenhuma chamada de rede feita pela ferramenta.** Não há `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`,
+  formulário, `iframe`, imagem ou script externos, nem `import()` por endereço, no código-fonte (`src/`, `index.html`) nem no
+  JavaScript gerado (`dist/assets/*.js`). As únicas ocorrências de `postMessage` e `navigator.` no JavaScript gerado são do próprio
+  React (canal interno da página para agendar desenho; leitura, sem envio, de `navigator.connection`).
+- **Nenhum rastreador.** Não há Google Analytics/Tag Manager, Meta Pixel, Hotjar, Matomo, Plausible, Sentry, Clarity nem biblioteca
+  parecida. As dependências em produção são só cinco, e nenhuma faz chamada de rede: `react`, `react-dom` e `scheduler` (desenho da
+  página) e as fontes `@fontsource/anton` e `@fontsource/barlow` (só arquivos de fonte copiados para `dist/`).
+- **Sem cookies, `localStorage`, `IndexedDB`, cache do navegador, `service worker` nem `window.name`.** O único armazenamento é a
+  `sessionStorage` (chave `confina-benchmarking-2026-pagina`), que existe só enquanto a aba está aberta e nunca é compartilhada com
+  outra aba. Todo acesso a ela fica dentro de `try/catch`.
+- **O que entra nessa chave:** os números digitados (como texto), os estados escolhidos, a resposta sobre depreciação, a caixa de
+  cálculo automático e as decisões sobre divergências (valor informado, valor calculado e a escolha). **Nunca** nome, e-mail,
+  telefone, documento, login, localização nem qualquer identificação: a ferramenta não tem campo para isso.
+- **Nada do que o produtor digita vai para o endereço da página.** Só se lê o `#` do endereço (links como `#sanidade`, com
+  identificadores fixos de tema, capítulo e figura); nunca se escreve dados nele (não há `pushState`, `replaceState` nem
+  `location.search`).
+- **Os campos de número têm `autocomplete="off"`** e não há `<form>`.
+
+Para repetir a conferência: `npm test` (o arquivo `tests/privacidade.test.ts` varre o código e **falha** se aparecer qualquer item
+acima, se `sessionStorage` sair de `src/App.tsx` e `src/state/pagina.ts` ou do `try/catch`, ou se o texto prometer o que a
+arquitetura não sustenta) e `npm run verificar-dist`. Atenção: o `verificar-dist` só barra **endereços externos** e caminhos
+absolutos no `index.html`; ele não pegaria, por exemplo, um `fetch` para o próprio servidor ou um cookie, e por isso existe a
+guarda do `npm test`. Na aba Rede (seção 6), todas as requisições devem ser do próprio domínio e nenhuma deve levar os números
+digitados.
+
+### O que **não** pode ser afirmado (fora do alcance da ferramenta)
+
+- **O site que hospeda a página** (WordPress/Hostinger, o Elementor e qualquer página que ligue ou incorpore a ferramenta) pode ter
+  seus **próprios registros de acesso** (endereço IP, horário, páginas abertas, tipo de navegador), cookies, plugins de estatística
+  e rastreadores. Esses registros **não** contêm os números digitados (eles nunca vão em requisição alguma), mas a ferramenta não os
+  controla nem pode garantir que não existam. O mesmo vale para qualquer CDN ou proxy colocado na frente do site.
+- **O aparelho e o navegador do produtor.** A `sessionStorage` é legível, no próprio aparelho, por quem usa aquele navegador (por
+  exemplo, pelas Ferramentas do Desenvolvedor) e por extensões do navegador. Recursos como "reabrir aba fechada", "restaurar a
+  sessão anterior" ou "duplicar aba" podem trazer os números de volta. Em computador compartilhado, o produtor deve usar **Limpar
+  meus dados** antes de sair.
+- **`iframe` no mesmo endereço do site.** Se a ferramenta for incorporada por `iframe` numa página do mesmo site, qualquer script
+  dessa página do WordPress (plugins, por exemplo) poderia, tecnicamente, ler a `sessionStorage` do `iframe`. Por isso a opção
+  recomendada é o **link/botão** para `/benchmarking/` (a pasta serve só os arquivos estáticos da ferramenta).
+- Por tudo isso, o texto mostrado ao produtor fala só dos **números** e da **ferramenta**: não promete que a visita seja invisível
+  para o site.
+
+### Orientação à TI
+
+**Não acrescente rastreadores, estatísticas de uso, pixels de anúncio, mapas de calor, chats ou fontes externas** (Google Analytics,
+Tag Manager, Meta Pixel, Hotjar e semelhantes) **dentro da ferramenta** (a pasta `dist/` / `benchmarking/`) **nem na página que a
+hospeda ou a incorpora, sem avisar o produtor**. Se algum for necessário, avise o desenvolvimento antes: o texto de privacidade
+precisará ser reescrito (ele deixaria de ser verdadeiro), e a guarda `tests/privacidade.test.ts` e o `npm run verificar-dist` vão
+barrar o acréscimo dentro da ferramenta. Alterar à mão o `index.html` ou os arquivos de `dist/` depois do `npm run build` escapa de
+todas essas conferências.
+
 - **Sem cookies.** Verificado no teste: `document.cookie` vazio e nenhum cookie no navegador.
-- **Sem estatísticas, sem rastreadores, sem anúncios.**
 - **Sem chamadas externas.** As fontes (Anton e Barlow) e as imagens estão dentro do pacote. Não há Google Fonts, CDN nem API.
   As licenças das fontes (SIL Open Font License 1.1) estão em `LICENCAS-FONTES.txt`, na raiz do `dist/`; o arquivo deve ser publicado junto com o resto.
   (É o único arquivo que cita endereços de sites, só como texto da licença; o `verificar-dist` o ignora pelo nome exato, e só na raiz.)
-  `npm run verificar-dist` e a aba Rede (seção 6) confirmam isso.
-- **Os números que o visitante digita e os estados que ele escolhe nunca saem do navegador.** Ficam na memória da página e no
-  `sessionStorage` do navegador (chave `confina-benchmarking-2026-pagina`), que é **apagado quando a aba é fechada**. Recarregar a
-  página mantém os dados; fechar a aba apaga. Não é usado `localStorage` (verificado: vazio).
-- O botão **Limpar meus dados** (com confirmação) apaga tudo na hora; depois dele, o armazenamento fica com o estado vazio
-  (`{"ufs":[],"depreciacao":null,"valores":{}}`).
+- Recarregar a página mantém os dados; fechar a aba apaga. O botão **Limpar meus dados** (com confirmação) apaga tudo na hora; depois
+  dele, o armazenamento fica com o estado vazio
+  (`{"ufs":[],"depreciacao":null,"valores":{},"calcularAuto":false,"decisoes":{}}`).
 
 ## 9. Aviso de integridade dos dados (importante)
 
@@ -260,11 +320,11 @@ a frase correspondente, e os testes avisam.
 ## 12. O que NÃO está nesta ferramenta
 
 - **Não há login nem cadastro.** Qualquer pessoa que acesse o endereço vê a página.
-- **Não há servidor, banco de dados nem API**: nada do que o visitante digita é enviado, gravado ou contado.
+- **Não há servidor, banco de dados nem API** da ferramenta: nada do que o visitante digita é enviado por ela (veja a seção 8 sobre o que o site anfitrião pode registrar).
 - **Não há ligação com a plataforma interna** da empresa (sem chaves, sem dados, sem back-end compartilhado). Ela pode ser publicada,
   atualizada ou retirada do ar sem afetar nenhum outro sistema.
 - **Não há pontuação composta** (nenhum "score"): a ferramenta só mostra a posição de cada número digitado em cada indicador.
 - **Os mapas** (Figuras 44, 46 e 53) e a conjuntura de mercado (tópico 2 do relatório) **não estão nesta versão**.
 - **Não calcula indicadores** do produtor: ele digita os valores; a única conta feita é a diferença percentual contra a média.
-- **Não há estatísticas de uso** nem rastreamento.
+- **A ferramenta não tem estatísticas de uso** nem rastreamento (e a TI não deve acrescentá-los sem avisar o produtor: seção 8).
 - **Não está totalmente conferida contra o relatório oficial** (seção 9).

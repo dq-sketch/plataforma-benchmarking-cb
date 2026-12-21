@@ -4,7 +4,7 @@ Página única, estática, que mostra os resultados do Confina Brasil 2026 (11 c
 todos fechados ao abrir) e deixa o pecuarista, se quiser, digitar os próprios números para ver a posição dele em réguas e gráficos.
 A página inicial traz cartões de destaque com os números gerais do levantamento, uma busca interna que abre o tema do resultado e o
 painel opcional "Quero comparar com o meu confinamento". React + TypeScript (strict) + Vite + Tailwind v4,
-sem servidor, sem login, sem chamadas externas. Os números digitados ficam só no navegador (`sessionStorage`).
+sem servidor, sem login, sem chamadas externas. Os números digitados ficam só no navegador (`sessionStorage`; veja "Privacidade" abaixo).
 
 Quem vai publicar o site (TI): leia o [`GUIA-TI.md`](GUIA-TI.md). Este arquivo é para quem mexe no código.
 
@@ -70,6 +70,14 @@ vai para o aplicativo: só dados.
 - Casas decimais (1 nos indicadores técnicos, 2 nos custos) e sentido (maior/menor/neutro) de cada indicador: `data/indicadores.ts`.
 - Correções de texto sobre o HTML do cliente: `data/relatorio/correcoes-texto.ts` (regra permanente: nunca uma exceção solta dentro de um teste).
 - Armazenamento: chave `confina-benchmarking-2026-pagina` em `sessionStorage` (`state/pagina.ts`); se o navegador bloquear o armazenamento, a página funciona só na memória.
+
+## Privacidade
+
+O texto que a página mostra ao produtor, no início de "Comece por você" (com uma versão curta junto ao botão "Limpar meus dados"), só afirma o que o código sustenta (auditoria técnica na Tarefa 10; guarda em `tests/privacidade.test.ts`):
+
+> Seus números ficam só no seu aparelho. Eles não são enviados à Scot nem a ninguém, e a Scot não tem como consultá-los. A ferramenta não pede nome, e-mail nem login. Ao fechar esta aba, eles somem.
+
+A ferramenta não faz nenhuma chamada de rede, não usa cookies, `localStorage` nem rastreadores, e só guarda na `sessionStorage` (por aba) os números, os estados, a depreciação, a caixa de cálculo e as decisões, nunca identidade. O que a ferramenta **não** controla: o site que hospeda a página (WordPress/Hostinger) pode ter registros de acesso e rastreadores próprios, que não incluem os números digitados; e quem usa o navegador do aparelho pode ler a `sessionStorage` ali mesmo. A TI **não acrescente** rastreadores ou estatísticas dentro da ferramenta nem na página que a hospeda sem avisar o produtor (e o desenvolvimento, para reescrever o texto). Detalhes: `GUIA-TI.md`, seção 8. O texto fica em `src/components/AvisoPrivacidade.tsx`; mantenha os três iguais.
 
 ## Integridade dos dados
 

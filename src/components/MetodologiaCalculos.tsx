@@ -41,7 +41,7 @@ export default function MetodologiaCalculos() {
       </Recolhivel>
       <div id={id} hidden={!aberto}>
         {aberto && (
-          <div data-metodologia-calculos="" className="mt-2 max-w-3xl rounded-chip border-2 border-trilha p-4 text-base">
+          <div data-metodologia-calculos="" className="mt-2 max-w-3xl rounded-chip border-2 border-trilha p-4 text-base wrap-anywhere">
             <p className="font-bold">O que a plataforma calcula</p>
             <p className="mt-1">
               Só com a caixa marcada, só em campo vazio e só quando todos os números da fórmula foram digitados. A arroba usada é

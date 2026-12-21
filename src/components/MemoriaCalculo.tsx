@@ -108,7 +108,7 @@ export default function MemoriaCalculo({ chave, estado, despachar, conferencia, 
         </Recolhivel>
         <div id={id} hidden={!aberto}>
           {aberto && (
-            <div data-memoria-calculo="" className="mt-1 rounded-chip border-2 border-trilha p-3 text-sm">
+            <div data-memoria-calculo="" className="mt-1 rounded-chip border-2 border-trilha p-3 text-sm wrap-anywhere">
               <dl>
                 <Linha rotulo="Informado por você">{digitado === '' ? 'não informado' : comUnidade(digitado, unidade)}</Linha>
                 <Linha rotulo="Calculado pela plataforma">{textoCalculado}</Linha>

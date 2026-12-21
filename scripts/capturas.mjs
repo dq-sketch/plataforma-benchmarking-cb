@@ -197,7 +197,8 @@ try {
       if (cena.armazenado?.ufs?.length) {
         // O botão de estados da barra mostra "N estados" por inteiro (nunca cortado), em qualquer largura.
         const botao = await pagina.evaluate(() => {
-          const b = document.querySelector('.barra-topo button');
+          // O botão de estados é o último da barra (antes dele vem o "Buscar").
+          const b = [...document.querySelectorAll('.barra-topo button')].at(-1);
           const texto = b.querySelector('span');
           return { texto: texto.textContent, cortado: texto.scrollWidth > texto.clientWidth, nome: b.getAttribute('aria-label') };
         });

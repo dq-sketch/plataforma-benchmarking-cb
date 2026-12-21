@@ -53,8 +53,8 @@ const TABELA_20 = definirFigura({
     const preencheu = PREENCHIDOS.some((id) => ctx.valor(`machos.${id}`) !== null || ctx.valor(`femeas.${id}`) !== null);
     return (
       <>
-        Este é o quadro mais importante do estudo. O confinamento médio fica <strong>108 dias</strong> no cocho, consome{' '}
-        <strong>10,4 kg de MS</strong> por dia, ganha <strong>1,6 kg</strong> de peso vivo e <strong>1,1 kg</strong> de carcaça,
+        Este é o quadro mais importante do estudo. O macho médio fica <strong>108 dias</strong> no cocho, consome{' '}
+        <strong>10,4 kg de MS</strong> por dia, ganha <strong>1,6 kg</strong> de peso vivo e <strong>1,1 kg</strong> de carcaça por dia,
         gasta <strong>147 kg de MS por arroba</strong> e rende <strong>55,8%</strong>. A distância entre o melhor e o pior é
         grande: a eficiência biológica vai de 114 a 197 kg MS/@.
         {preencheu
@@ -166,8 +166,8 @@ const FIGURA_59 = definirFigura({
   fig: 'Figura 59',
   conclusao: () => (
     <>
-      O rendimento de carcaça chegou a <strong>55,8%</strong> em 2026, o maior valor da série, depois de seis anos praticamente
-      parados em torno de 55,6%.
+      O rendimento de carcaça chegou a <strong>55,8%</strong> em 2026, o maior valor da série, depois de seis edições praticamente
+      paradas, entre 55,0% e 55,7%.
     </>
   ),
 });

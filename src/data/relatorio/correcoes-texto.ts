@@ -202,6 +202,24 @@ export const CORRECOES_TEXTO: readonly CorrecaoTexto[] = [
     motivo: 'Mesmo ajuste: o maior custo diário da dieta é o R$12,81 do texto do relatório (e não 12,80), como na legenda da barra.',
     provaNoHtml: 'R$ 12,30 a 12,80',
   },
+  {
+    id: 'tabela-20-macho-medio',
+    de: 'O confinamento médio fica 108 dias',
+    para: 'O macho médio fica 108 dias',
+    motivo: 'Os números da frase são só dos machos (Tabela 20), e as fêmeas aparecem logo abaixo com outros valores: "o confinamento médio" misturava os dois.',
+  },
+  {
+    id: 'tabela-20-por-dia',
+    de: 'e 1,1 kg de carcaça, gasta',
+    para: 'e 1,1 kg de carcaça por dia, gasta',
+    motivo: 'GMD e GMC são ganhos por dia (relatório: "GMD de 1,6 kg e GMC de 1,1 kg por dia"); sem "por dia" o texto lia como ganho total.',
+  },
+  {
+    id: 'figura-59-faixa-das-edicoes',
+    de: 'depois de seis anos praticamente parados em torno de 55,6%.',
+    para: 'depois de seis edições praticamente paradas, entre 55,0% e 55,7%.',
+    motivo: 'As seis edições anteriores variam de 55,0% (2021) a 55,7% (2023), não "em torno de 55,6%"; o relatório (3.6.1.2) fala em "entre 55,0% e 55,8%" para as sete edições, com 55,8% sendo o de 2026.',
+  },
 ];
 
 /** Aplica a lista, na ordem, a um texto do HTML. */

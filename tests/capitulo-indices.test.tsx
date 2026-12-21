@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -483,6 +484,29 @@ describe('Tabela por estado: seletor de indicador e de grupo', () => {
     expect(botao('Eficiência biológica')).toHaveAttribute('aria-pressed', 'false');
     await user.click(botao('Machos'));
     expect(botao('GMD')).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+describe('conclusões conferidas com os números e com o relatório (revisão final)', () => {
+  it('Figura 59: a faixa das seis edições anteriores é o mínimo e o máximo dos dados, e o relatório fala em 55,0% e 55,8% nas sete', () => {
+    const v = (bruta('Figura 59').chamadas[0].args[1] as { v: number[] }[])[0].v;
+    const anteriores = v.slice(0, -1);
+    const f = (n: number) => `${formatarNumero(n, 1)}%`;
+    expect(anteriores).toHaveLength(6);
+    expect(f(Math.min(...anteriores))).toBe('55,0%');
+    expect(f(Math.max(...anteriores))).toBe('55,7%');
+    expect(f(v[6])).toBe('55,8%'); // 2026, o maior valor da série
+    expect(Math.max(...anteriores)).toBeLessThan(v[6]);
+    const t = textoCorrido(figura('Figura 59').conclusao(ctxCom([])));
+    expect(t).toBe('O rendimento de carcaça chegou a 55,8% em 2026, o maior valor da série, depois de seis edições praticamente paradas, entre 55,0% e 55,7%.');
+    expect(t).not.toMatch(/em torno de 55,6|seis anos/);
+    expect(readFileSync('docs/fonte/topico-3.6-benchmarking-confina-brasil-2026.md', 'utf8')).toContain('se manteve entre 55,0% e 55,8% (Figura 59)');
+  });
+
+  it('Tabela 20: a conclusão fala do macho médio (os números são só dos machos) e dos ganhos "por dia"', () => {
+    const t = textoCorrido(figura('Tabela 20').conclusao(ctxCom([])));
+    expect(t).toContain('O macho médio fica 108 dias no cocho, consome 10,4 kg de MS por dia, ganha 1,6 kg de peso vivo e 1,1 kg de carcaça por dia, gasta 147 kg de MS por arroba e rende 55,8%.');
+    expect(t).not.toContain('confinamento médio');
   });
 });
 

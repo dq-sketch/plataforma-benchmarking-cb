@@ -85,7 +85,7 @@ export default function ComeceVoce({ estado, despachar }: Props) {
 
       <div className="mt-10 border-t-2 border-trilha pt-6">
         <h3 className="text-2xl leading-tight font-bold">
-          <Recolhivel aberto={aberto} aoAlternar={() => setAberto((a) => !a)} idRegiao={`${prefixo}-meus-indices`}>
+          <Recolhivel aberto={aberto} aoAlternar={() => setAberto((a) => !a)} idRegiao={`${prefixo}-meus-indices`} bordaSinal="border-fundo-2">
             Quero comparar com o meu confinamento (opcional)
           </Recolhivel>
         </h3>

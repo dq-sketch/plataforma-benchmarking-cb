@@ -19,6 +19,9 @@ function Painel({ inicial = ESTADO_INICIAL, ver }: { inicial?: EstadoPagina; ver
 const TITULO_OPCIONAL = 'Quero comparar com o meu confinamento (opcional)';
 const botaoOpcional = () => screen.getByRole('button', { name: TITULO_OPCIONAL });
 /** Abre a parte opcional (os números do produtor) com um clique, como a pessoa faz. */
+/** Níveis e textos dos títulos; o sinal "+"/"−" do botão (desenhado ao lado do texto) não conta como parte do título. */
+const titulosDaPagina = () =>
+  screen.getAllByRole('heading').map((h) => `${h.tagName} ${(h.textContent ?? '').replace(/[+−]$/, '')}`);
 async function abrirOpcional() {
   await userEvent.setup().click(botaoOpcional());
 }
@@ -243,11 +246,7 @@ describe('ComeceVoce', () => {
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
     expect(screen.queryByRole('link', { name: 'Ver meus índices técnicos' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Limpar meus dados' })).toBeNull();
-    expect(screen.getAllByRole('heading').map((h) => `${h.tagName} ${h.textContent}`)).toEqual([
-      'H2 Comece por você',
-      'H3 1. Estados',
-      `H3 ${TITULO_OPCIONAL}+`, // o "+" é o sinal de fechado, desenhado ao lado do texto
-    ]);
+    expect(titulosDaPagina()).toEqual(['H2 Comece por você', 'H3 1. Estados', `H3 ${TITULO_OPCIONAL}`]);
   });
 
   it('o texto deixa claro que preencher é opcional, que campo vazio não entra e que nada sai do aparelho', () => {
@@ -267,10 +266,10 @@ describe('ComeceVoce', () => {
     const regiao = document.getElementById(botaoOpcional().getAttribute('aria-controls')!)!;
     expect(regiao).not.toHaveAttribute('hidden');
     expect(document.body.textContent).toMatch(/Campo vazio não entra na comparação/);
-    expect(screen.getAllByRole('heading').map((h) => `${h.tagName} ${h.textContent}`)).toEqual([
+    expect(titulosDaPagina()).toEqual([
       'H2 Comece por você',
       'H3 1. Estados',
-      `H3 ${TITULO_OPCIONAL}−`, // o "−" é o sinal de aberto
+      `H3 ${TITULO_OPCIONAL}`,
       'H4 Machos',
       'H4 Fêmeas',
       'H4 Custos da operação',

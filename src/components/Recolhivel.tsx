@@ -7,6 +7,8 @@ type Props = {
   idRegiao: string;
   /** O que o botão diz (o título da seção). */
   children: ReactNode;
+  /** Classe da borda do quadrado do sinal. Padrão: a linha dourada (fundo escuro); em área clara use `border-fundo-2`. */
+  bordaSinal?: string;
 };
 
 /**
@@ -14,7 +16,7 @@ type Props = {
  * ao lado do texto, um símbolo de aberto ("−") ou fechado ("+") para que o estado nunca dependa só de cor.
  * Quem usa desenha a região (`id={idRegiao}`) e decide o que há dentro.
  */
-export default function Recolhivel({ aberto, aoAlternar, idRegiao, children }: Props) {
+export default function Recolhivel({ aberto, aoAlternar, idRegiao, children, bordaSinal = 'border-linha' }: Props) {
   return (
     <button
       type="button"
@@ -24,7 +26,7 @@ export default function Recolhivel({ aberto, aoAlternar, idRegiao, children }: P
       className="recolhivel flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 text-left"
     >
       <span className="min-w-0 break-words">{children}</span>
-      <span aria-hidden="true" className="recolhivel-sinal flex min-h-12 min-w-12 flex-none items-center justify-center rounded-chip border border-linha text-3xl leading-none">
+      <span aria-hidden="true" className={`recolhivel-sinal flex min-h-12 min-w-12 flex-none items-center justify-center rounded-chip border ${bordaSinal} text-3xl leading-none`}>
         {aberto ? '−' : '+'}
       </span>
     </button>

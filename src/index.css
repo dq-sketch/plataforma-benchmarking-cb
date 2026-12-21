@@ -135,10 +135,7 @@
   .recolhivel:hover .recolhivel-sinal {
     background-color: var(--cor-fundo-2);
   }
-  /* Dentro de uma área clara a borda dourada some no creme: o quadrado do sinal usa o verde-petróleo e o passar do mouse um fundo claro. */
-  .area-clara .recolhivel-sinal {
-    border-color: var(--cor-fundo-2);
-  }
+  /* Dentro de uma área clara, o passar do mouse no quadrado do sinal usa um fundo claro (o escuro apagaria o texto). */
   .area-clara .recolhivel:hover .recolhivel-sinal {
     background-color: var(--cor-trilha);
   }

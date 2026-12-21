@@ -104,7 +104,7 @@ export default function ComeceVoce({ estado, despachar }: Props) {
               <div className="mt-8 border-t-2 border-trilha pt-6">
                 <CaixaMarcar
                   rotulo="Quero que a plataforma calcule automaticamente os indicadores que forem possíveis com os dados informados."
-                  ajuda="Só calcula quando há dados suficientes e uma fórmula segura. O que você digitar nunca é trocado. O resultado é tão exato quanto os números digitados."
+                  ajuda="Só calcula quando há dados suficientes e uma fórmula segura. O que você digitar nunca é trocado. O resultado é tão exato quanto os números digitados. O resultado mostra uma casa a mais que o relatório, para não perder precisão."
                   marcado={estado.calcularAuto}
                   aoMudar={(ligado) => despachar({ tipo: 'definirCalculoAuto', ligado })}
                 />

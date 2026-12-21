@@ -190,3 +190,16 @@ describe('FraseVoce: origem do número', () => {
     expect(container).toBeEmptyDOMElement();
   });
 });
+
+describe('FraseVoce com valor calculado de 2 casas', () => {
+  const gmc = indicadorPorId('gmc');
+  const estGmc = estatisticaDaAmostra(base2026, 'machos', 'gmc')!;
+
+  it('GMC calculado 1,16 contra média 1,1: "5% acima da média" (arredondar a 1 casa daria 1,2 e 9%)', () => {
+    expect(estGmc.media).toBe(1.1);
+    expect(Math.round(((1.16 / 1.1 - 1) * 100))).toBe(5);
+    expect(Math.round(((1.2 / 1.1 - 1) * 100))).toBe(9);
+    const { container } = render(<FraseVoce indicador={gmc} valor={1.16} estatistica={estGmc} origem="calculado" />);
+    expect(texto(container)).toMatch(/^Você \(calculado\): 1,16 kg\/cab\.\/dia · 5% acima da média · /);
+  });
+});

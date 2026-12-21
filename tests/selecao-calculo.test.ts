@@ -23,8 +23,8 @@ describe('funil das figuras com cálculo automático (ctx.valor e ctx.origem)', 
 
   it('ligado: devolve o calculado, marcado como "calculado"; o digitado, como "digitado"', () => {
     const ctx = criarContexto(montar(ligar, ...pesos), DADOS.D);
-    expect(ctx.valor('machos.gmd')).toBe(1.6); // 1,5866 com as casas do indicador (a tela mostra e compara este)
-    expect(ctx.valor('gmd')).toBe(1.6); // chave do HTML (machos)
+    expect(ctx.valor('machos.gmd')).toBe(1.59); // 1,5866 com uma casa a mais (a tela mostra e compara este)
+    expect(ctx.valor('gmd')).toBe(1.59); // chave do HTML (machos)
     expect(ctx.origem('machos.gmd')).toBe('calculado');
     expect(ctx.origem('gmd')).toBe('calculado');
     expect(ctx.valor('machos.peso_entrada')).toBe(380);
@@ -66,7 +66,7 @@ describe('funil das figuras com cálculo automático (ctx.valor e ctx.origem)', 
       expect(ctx.valor(chave)).toBeNull();
       expect(ctx.origem(chave)).toBeNull();
     }
-    expect(ctx.valor('machos.eb')).toBe(147.2); // EB = 10,4 × 15 / 1,06 = 147,17, com 1 casa
+    expect(ctx.valor('machos.eb')).toBe(147.17); // EB = 10,4 × 15 / 1,06 = 147,1698, com 2 casas
   });
 
   it('texto inválido no campo continua inválido: valor nulo e nada calculado no lugar', () => {

@@ -74,6 +74,19 @@ const REGRAS: readonly Regra[] = [
   { id: 'R10', saida: 'cms', entradas: ['eb', 'gmc'], calcular: (v) => (v.eb * v.gmc) / ARROBA_KG },
 ];
 
+/**
+ * Arredonda o valor calculado com UMA CASA A MAIS que a do indicador (1,5866 → 1,59; EB 147,1698 → 147,17), de meio para
+ * longe do zero, com folga de 1e-9 contra o erro de ponto flutuante (1,45 × 10 = 14,499999999999998 não pode virar 1,4).
+ * Uma casa só (a do relatório) chegava a mudar 3 a 5 pontos percentuais na comparação com a média. Esta é a ÚNICA função
+ * de arredondamento do calculado: o número que a tela mostra é o mesmo que entra na comparação. Devolve `null` se o
+ * resultado for zero, negativo ou não finito.
+ */
+export function arredondarCalculado(valor: number, casasDoIndicador: number): number | null {
+  const fator = 10 ** (casasDoIndicador + 1);
+  const r = Math.round(valor * fator + 1e-9) / fator;
+  return Number.isFinite(r) && r > 0 ? r : null;
+}
+
 const MAX_PASSADAS = 3;
 const SEXOS = ['machos', 'femeas'] as const;
 

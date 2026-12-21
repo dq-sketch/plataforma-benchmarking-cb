@@ -39,13 +39,13 @@ describe('cálculo automático: da caixa até a régua e a frase de comparação
     await digitarPesos(user);
     expect(
       screen.getByText(
-        'Calculado pela plataforma: 1,6 kg/cab./dia (peso de saída − peso de entrada, dividido pelos dias de cocho)',
+        'Calculado pela plataforma: 1,59 kg/cab./dia (peso de saída − peso de entrada, dividido pelos dias de cocho)',
       ),
     ).toBeInTheDocument();
     // a frase de comparação usa o valor calculado e diz de onde ele veio
-    await temFrase(/^Você \(calculado\): 1,6 kg\/cab\.\/dia · (Igual à média|\d+% (acima|abaixo) da média)/);
+    await temFrase(/^Você \(calculado\): 1,59 kg\/cab\.\/dia · (Igual à média|\d+% (acima|abaixo) da média)/);
     // a marca do "Você" na régua leva o mesmo aviso, em texto
-    expect(within(indices()).getAllByRole('img', { name: 'Você (calculado): 1,6 kg/cab./dia' }).length).toBeGreaterThan(0);
+    expect(within(indices()).getAllByRole('img', { name: 'Você (calculado): 1,59 kg/cab./dia' }).length).toBeGreaterThan(0);
     // o digitado continua sem o sufixo
     expect(frases().some((t) => t.startsWith('Você: 380'))).toBe(true);
   });
@@ -56,11 +56,11 @@ describe('cálculo automático: da caixa até a régua e a frase de comparação
     const user = userEvent.setup();
     await user.click(screen.getByRole('checkbox', { name: ROTULO_CAIXA }));
     await digitarPesos(user);
-    await temFrase(/^Você \(calculado\): 1,6 kg/);
+    await temFrase(/^Você \(calculado\): 1,59 kg/);
     await user.type(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/), '1,7');
     await temFrase(/^Você: 1,7 kg\/cab\.\/dia/);
     expect(screen.queryByText(/Calculado pela plataforma/)).toBeNull();
-    await semFrase(/^Você \(calculado\): 1,6 kg\/cab\./);
+    await semFrase(/^Você \(calculado\): 1,59 kg\/cab\./);
   });
 
   it('apagar o peso de entrada faz o calculado sumir da régua e da frase', async () => {
@@ -69,7 +69,7 @@ describe('cálculo automático: da caixa até a régua e a frase de comparação
     const user = userEvent.setup();
     await user.click(screen.getByRole('checkbox', { name: ROTULO_CAIXA }));
     await digitarPesos(user);
-    await temFrase(/^Você \(calculado\): 1,6 kg/);
+    await temFrase(/^Você \(calculado\): 1,59 kg/);
     await user.clear(screen.getByLabelText(/Peso de entrada.*machos/));
     await semFrase(/Você \(calculado\)/); // o valor adiado acompanha: o GMD calculado some
     expect(indices().querySelectorAll('[aria-label^="Você (calculado)"]')).toHaveLength(0);
@@ -81,7 +81,7 @@ describe('cálculo automático: da caixa até a régua e a frase de comparação
     const user = userEvent.setup();
     await user.click(screen.getByRole('checkbox', { name: ROTULO_CAIXA }));
     await digitarPesos(user);
-    await temFrase(/^Você \(calculado\): 1,6 kg/);
+    await temFrase(/^Você \(calculado\): 1,59 kg/);
     const salvo = guardado();
     expect(salvo.calcularAuto).toBe(true);
     expect(Object.keys(salvo.valores).sort()).toEqual(['machos.dias_cocho', 'machos.peso_entrada', 'machos.peso_saida']);
@@ -91,7 +91,7 @@ describe('cálculo automático: da caixa até a régua e a frase de comparação
     renderizarAppAberto();
     expect(screen.getByRole('checkbox', { name: ROTULO_CAIXA })).toBeChecked();
     expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/)).toHaveValue('');
-    expect(screen.getByText(/^Calculado pela plataforma: 1,6 kg\/cab\./)).toBeInTheDocument();
+    expect(screen.getByText(/^Calculado pela plataforma: 1,59 kg\/cab\./)).toBeInTheDocument();
   });
 
   it('"Limpar meus dados" desliga a caixa e tira o calculado', async () => {

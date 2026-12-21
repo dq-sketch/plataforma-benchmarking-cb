@@ -332,7 +332,7 @@ describe('derivadosDoEstado', () => {
 
   it('ligado: calcula o GMD com PE, PS e dias digitados', () => {
     const e = aplicar(ESTADO_INICIAL, { tipo: 'definirCalculoAuto', ligado: true }, ...pesos);
-    expect(derivadosDoEstado(e)['machos.gmd'].valor).toBe(1.6); // 1,5866 com a casa do indicador
+    expect(derivadosDoEstado(e)['machos.gmd'].valor).toBe(1.59); // 1,5866 com uma casa a mais que a do indicador
   });
 
   it('só números válidos alimentam: texto inválido ou zero não conta', () => {
@@ -359,7 +359,7 @@ describe('derivadosDoEstado', () => {
     expect(Object.hasOwn(r, 'machos.ca')).toBe(false);
   });
 
-  it('o calculado sai com as casas do indicador e não aparece se arredondar para zero', () => {
+  it('o calculado sai com uma casa a mais que a do indicador e não aparece se arredondar para zero', () => {
     const e = aplicar(
       ESTADO_INICIAL,
       { tipo: 'definirCalculoAuto', ligado: true },
@@ -368,7 +368,7 @@ describe('derivadosDoEstado', () => {
       valor('machos.gmd', '1,6'),
     );
     const r = derivadosDoEstado(e);
-    expect(r['machos.eb'].valor).toBe(147.2); // 147,17 → 1 casa
+    expect(r['machos.eb'].valor).toBe(147.17); // 147,1698 com 2 casas (1 do indicador + 1)
     expect(r['machos.ca'].valor).toBe(6.5);
     const pequeno = aplicar(
       ESTADO_INICIAL,
@@ -376,12 +376,48 @@ describe('derivadosDoEstado', () => {
       valor('machos.cms', '0,01'),
       valor('machos.gmd', '2'),
     );
-    expect(Object.hasOwn(derivadosDoEstado(pequeno), 'machos.ca')).toBe(false); // 0,005 → 0,0
+    expect(Object.hasOwn(derivadosDoEstado(pequeno), 'machos.ca')).toBe(true); // 0,005 com 2 casas ainda é positivo
+    const minusculo = aplicar(
+      ESTADO_INICIAL,
+      { tipo: 'definirCalculoAuto', ligado: true },
+      valor('machos.cms', '0,001'),
+      valor('machos.gmd', '2'),
+    );
+    expect(Object.hasOwn(derivadosDoEstado(minusculo), 'machos.ca')).toBe(false); // 0,0005 → 0,00
   });
 
   it('digitado prevalece e apagar o que alimentava faz o calculado sumir', () => {
     const base = aplicar(ESTADO_INICIAL, { tipo: 'definirCalculoAuto', ligado: true }, ...pesos);
     expect(Object.hasOwn(derivadosDoEstado(aplicar(base, valor('machos.gmd', '1,7'))), 'machos.gmd')).toBe(false);
     expect(derivadosDoEstado(aplicar(base, valor('machos.peso_entrada', '')))).toEqual({});
+  });
+});
+
+describe('derivadosDoEstado: campo só com espaços e precisão', () => {
+  it('campo só com espaços (vindo do armazenamento) conta como vazio: o calculado aparece', () => {
+    const e = {
+      ...aplicar(
+        ESTADO_INICIAL,
+        { tipo: 'definirCalculoAuto', ligado: true },
+        valor('machos.peso_entrada', '380'),
+        valor('machos.peso_saida', '551,2'),
+        valor('machos.dias_cocho', '107,9'),
+      ),
+    };
+    e.valores = { ...e.valores, 'machos.gmd': '   ' };
+    expect(derivadosDoEstado(e)['machos.gmd'].valor).toBe(1.59);
+  });
+
+  it('GMC calculado 1,16 (R9: CMS 10,4 e EB 134,48) fica com 2 casas e não vira 1,2', () => {
+    const e = aplicar(
+      ESTADO_INICIAL,
+      { tipo: 'definirCalculoAuto', ligado: true },
+      valor('machos.cms', '10,4'),
+      valor('machos.eb', '134,48'),
+    );
+    expect((10.4 * 15) / 134.48).toBeCloseTo(1.16002, 5); // a conta feita à mão: 156 / 134,48
+    const c = derivadosDoEstado(e)['machos.gmc'];
+    expect(c.valor).toBe(1.16);
+    expect(c.regra).toBe('R9');
   });
 });

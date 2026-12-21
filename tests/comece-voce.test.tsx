@@ -506,7 +506,7 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
   const gmdMachos = () => screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/);
   const gmdFemeas = () => screen.getByLabelText(/Ganho médio diário \(GMD\).*fêmeas/);
   const CALCULADO_GMD =
-    'Calculado pela plataforma: 1,6 kg/cab./dia (peso de saída − peso de entrada, dividido pelos dias de cocho)';
+    'Calculado pela plataforma: 1,59 kg/cab./dia (peso de saída − peso de entrada, dividido pelos dias de cocho)';
   const comPesos: EstadoPagina = {
     ...ESTADO_INICIAL,
     valores: { 'machos.peso_entrada': '380', 'machos.peso_saida': '551,2', 'machos.dias_cocho': '107,9' },
@@ -519,7 +519,7 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
     expect(caixa()).not.toBeChecked();
     expect(caixa().closest('label')).toHaveClass('min-h-12');
     expect(caixa()).toHaveAccessibleDescription(
-      'Só calcula quando há dados suficientes e uma fórmula segura. O que você digitar nunca é trocado. O resultado é tão exato quanto os números digitados.',
+      'Só calcula quando há dados suficientes e uma fórmula segura. O que você digitar nunca é trocado. O resultado é tão exato quanto os números digitados. O resultado mostra uma casa a mais que o relatório, para não perder precisão.',
     );
     const machos = screen.getByRole('region', { name: 'Machos' });
     expect(caixa().compareDocumentPosition(machos) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -569,6 +569,11 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
     expect(aviso).toHaveClass('sr-only'); // só para leitores de tela
   });
 
+  it('campo só com espaços conta como vazio: o calculado aparece sob ele', () => {
+    render(<Painel inicial={{ ...comPesos, calcularAuto: true, valores: { ...comPesos.valores, 'machos.gmd': '   ' } }} />);
+    expect(screen.getByText(CALCULADO_GMD)).toBeInTheDocument();
+  });
+
   it('apagar o peso de entrada faz o calculado sumir (sem mensagem de falta)', async () => {
     render(<Painel inicial={{ ...comPesos, calcularAuto: true }} />);
     const user = userEvent.setup();
@@ -579,7 +584,7 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
     expect(document.body.textContent).not.toMatch(/dados insuficientes|falta|informe/i);
   });
 
-  it('o calculado usa as casas do indicador (EB com 1 casa) e a descrição da regra', async () => {
+  it('o calculado usa uma casa a mais que o indicador (EB com 2 casas) e a descrição da regra', async () => {
     render(
       <Painel
         inicial={{ ...ESTADO_INICIAL, calcularAuto: true, valores: { 'machos.cms': '10,4', 'machos.gmc': '1,06' } }}
@@ -587,7 +592,7 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
     );
     expect(
       screen.getByText(
-        'Calculado pela plataforma: 147,2 kg MS/@ (consumo de matéria seca (CMS) × 15 kg por arroba, dividido pelo ganho de carcaça (GMC))',
+        'Calculado pela plataforma: 147,17 kg MS/@ (consumo de matéria seca (CMS) × 15 kg por arroba, dividido pelo ganho de carcaça (GMC))',
       ),
     ).toBeInTheDocument();
   });

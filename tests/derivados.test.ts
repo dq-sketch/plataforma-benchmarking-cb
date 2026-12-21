@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARROBA_KG, DESCRICAO_REGRA, calcularDerivados } from '../src/lib/derivados';
+import { ARROBA_KG, DESCRICAO_REGRA, arredondarCalculado, calcularDerivados } from '../src/lib/derivados';
 
 // Casos de UM único lote, com números redondos. As médias da amostra NÃO obedecem exatamente às identidades
 // (média de razões ≠ razão de médias), por isso nenhum teste aqui usa médias do relatório.
@@ -252,5 +252,33 @@ describe('DESCRICAO_REGRA', () => {
 
   it('usa GMC (nunca "GCM")', () => {
     for (const texto of Object.values(DESCRICAO_REGRA)) expect(texto).not.toMatch(/GCM/);
+  });
+});
+
+describe('arredondarCalculado: uma casa a mais que a do indicador (Ruling 6)', () => {
+  it('1 casa no indicador → 2 casas no calculado; 0 casas → 1', () => {
+    expect(arredondarCalculado(1.586654, 1)).toBe(1.59);
+    expect(arredondarCalculado(147.1698, 1)).toBe(147.17);
+    expect(arredondarCalculado(107.93, 0)).toBe(107.9);
+  });
+
+  it('meio exato arredonda para longe do zero, sem erro de ponto flutuante', () => {
+    // 0,145 × 100 = 14,499999999999998 em ponto flutuante: com 1 casa no indicador (2 no calculado) tem de dar 0,15
+    expect(0.145 * 100).toBeLessThan(14.5);
+    expect(arredondarCalculado(0.145, 1)).toBe(0.15);
+    expect(arredondarCalculado(1.45, 0)).toBe(1.5);
+    // 1,005 × 100 = 100,49999999999999
+    expect(1.005 * 100).toBeLessThan(100.5);
+    expect(arredondarCalculado(1.005, 1)).toBe(1.01);
+    expect(arredondarCalculado(2.675, 1)).toBe(2.68);
+    expect(arredondarCalculado(2.675, 0)).toBe(2.7);
+  });
+
+  it('descarta o que arredonda para zero ou não é finito', () => {
+    expect(arredondarCalculado(0.004, 1)).toBeNull();
+    expect(arredondarCalculado(0, 1)).toBeNull();
+    expect(arredondarCalculado(-1, 1)).toBeNull();
+    expect(arredondarCalculado(Number.NaN, 1)).toBeNull();
+    expect(arredondarCalculado(Number.POSITIVE_INFINITY, 1)).toBeNull();
   });
 });

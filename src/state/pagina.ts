@@ -1,6 +1,6 @@
 import { CAMPOS, campoPorChave } from '../data/campos';
 import { UFS } from '../data/indicadores';
-import { calcularDerivados, type Calculado } from '../lib/derivados';
+import { arredondarCalculado, calcularDerivados, type Calculado } from '../lib/derivados';
 import { validarEntrada } from '../lib/validacao';
 
 export const CHAVE_ARMAZENAMENTO = 'confina-benchmarking-2026-pagina';
@@ -81,20 +81,22 @@ export function valorNumerico(e: EstadoPagina, chave: string): number | null {
 /**
  * O que a plataforma calcula a partir dos números válidos digitados (`calcularDerivados`), por chave `grupo.id`, só com a
  * caixa marcada. Nunca inclui campo em que o produtor digitou algo (nem texto inválido) e nunca é gravado como texto.
- * As contas internas usam os números sem arredondar; o valor devolvido já vem com as casas do indicador (1 nos técnicos),
- * que é também o que aparece na tela e o que entra na comparação com a amostra. Se arredondar para zero, não aparece.
+ * As contas internas usam os números sem arredondar; o valor devolvido já vem com uma casa a mais que a do indicador
+ * (`arredondarCalculado`), que é também o que aparece na tela e o que entra na comparação com a amostra. Se arredondar
+ * para zero, não aparece. Campo só com espaços conta como vazio.
  */
 export function derivadosDoEstado(e: EstadoPagina): Record<string, Calculado> {
   if (!e.calcularAuto) return {};
   const numeros: Record<string, number | null> = {};
   for (const chave of Object.keys(e.valores)) numeros[chave] = valorNumerico(e, chave);
-  const brutos = calcularDerivados(numeros, new Set(Object.keys(e.valores)));
+  const ocupadas = Object.keys(e.valores).filter((chave) => e.valores[chave].trim() !== '');
+  const brutos = calcularDerivados(numeros, new Set(ocupadas));
   const resultado: Record<string, Calculado> = {};
   for (const [chave, c] of Object.entries(brutos)) {
     const campo = campoPorChave(chave);
     if (!campo) continue;
-    const valor = Number(c.valor.toFixed(campo.casas));
-    if (valor > 0) resultado[chave] = { ...c, valor };
+    const valor = arredondarCalculado(c.valor, campo.casas);
+    if (valor !== null) resultado[chave] = { ...c, valor };
   }
   return resultado;
 }

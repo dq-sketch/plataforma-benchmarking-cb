@@ -20,6 +20,24 @@ const PASTA = resolve(process.env.CAPTURAS_PASTA ?? 'capturas');
 const CHAVE = 'confina-benchmarking-2026-pagina';
 const ALVO_MINIMO = 44;
 
+// Botões, links e campos visíveis menores que 44 px (largura ou altura), como texto para o relatório de erros.
+function alvosPequenos(pagina) {
+  return pagina.evaluate((minimo) => {
+    const alvos = document.querySelectorAll(
+      'button, a[href], select, input:not([type="radio"]):not([type="checkbox"]), label:has(input[type="radio"]), label:has(input[type="checkbox"])',
+    );
+    const lista = [];
+    for (const el of alvos) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      if (r.width < minimo || r.height < minimo) {
+        lista.push(`${el.tagName.toLowerCase()} "${(el.textContent || el.id).trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
+      }
+    }
+    return lista;
+  }, ALVO_MINIMO);
+}
+
 // Todos os 29 campos digitados (como o produtor digitaria), dois estados escolhidos e depreciação respondida.
 const VALORES = {
   'machos.peso_entrada': '380', 'machos.peso_saida': '545,5', 'machos.dias_cocho': '95', 'machos.cms': '10,2',
@@ -40,6 +58,26 @@ const VALORES_INDICES = {
   'custos.custo_nutricional': '12,2', 'custos.custo_operacional': '2,6', 'custos.diaria': '14,8', 'custos.custo_arroba': '250',
   'extras.capacidade': '8000', 'extras.mortalidade': '0,6',
 };
+// Cenários do cálculo automático (a caixa de cálculo marcada em `armazenado.calcularAuto`).
+// Aproximado: pesos e dias inteiros: o GMD calculado (1,74) é exato nas casas do indicador, mas o CA calculado (≈ 5,9) herda a incerteza.
+const VALORES_APROXIMADO = {
+  'machos.peso_entrada': '380', 'machos.peso_saida': '545', 'machos.dias_cocho': '95', 'machos.cms': '10,2', 'machos.rc': '54,5',
+};
+// Divergência relevante: GMD de machos 1,60 contra 1,48 calculado, CA de machos 7,2 contra ≈ 6,5 e GMD de fêmeas 1,5 contra 1,3.
+const VALORES_DIVERGENCIA = {
+  'machos.peso_entrada': '380', 'machos.peso_saida': '540', 'machos.dias_cocho': '108', 'machos.gmd': '1,60', 'machos.cms': '10,4', 'machos.ca': '7,2',
+  'femeas.peso_entrada': '330', 'femeas.peso_saida': '460', 'femeas.dias_cocho': '100', 'femeas.gmd': '1,5',
+};
+// Só uma divergência (GMD de fêmeas 1,5 contra 1,30 calculado): o produtor escolhe "Usar o valor calculado" e abre a memória de cálculo.
+const VALORES_DECISAO = {
+  'femeas.peso_entrada': '330', 'femeas.peso_saida': '460', 'femeas.dias_cocho': '100', 'femeas.gmd': '1,5',
+};
+// IEP: GMC e custo por @ digitados; a eficiência biológica dos machos sai calculada (≈ 161, aproximada) a partir do CMS e do GMC.
+const VALORES_IEP = {
+  'machos.peso_entrada': '380', 'machos.peso_saida': '545,5', 'machos.dias_cocho': '95', 'machos.cms': '10,2', 'machos.rc': '54,5',
+  'machos.gmc': '0,95', 'custos.custo_arroba': '250',
+};
+const COM_CALCULO = (valores) => ({ ufs: ['GO', 'TO'], depreciacao: 'sim', valores, calcularAuto: true, decisoes: {} });
 // Ids dos cinco temas da barra fixa (ver `src/lib/temas.ts`) e dos 11 capítulos que ficam dentro deles.
 const TEMAS = ['perfil', 'desempenho', 'cadeia', 'manejo-nutricao', 'gestao-pessoas'];
 const TODOS_OS_CAPITULOS = ['manejo', 'indices', 'custos', 'reposicao', 'venda', 'gestao', 'nutricao', 'sanidade', 'infra', 'pessoas', 'iep'];
@@ -48,7 +86,9 @@ const TODOS_OS_CAPITULOS = ['manejo', 'indices', 'custos', 'reposicao', 'venda',
 // `armazenado` pré-enche o sessionStorage; `fechada` deixa os temas fechados (como a página nasce); `busca` digita a consulta no campo
 // de busca antes das conferências; `ir` (id de tema) clica no link da barra e confere que o título do tema não fica atrás dela;
 // `vista` grava também só o que cabe na tela naquele ponto; `voltarAoTopo` confere o botão "Voltar para o topo" (some no topo, aparece
-// depois de rolar, não cobre a barra, o rodapé nem "Ver meus índices técnicos", rola ao topo e leva o foco ao título).
+// depois de rolar, não cobre a barra, o rodapé nem "Ver meus índices técnicos", rola ao topo e leva o foco ao título);
+// `roteiro` ('aproximado', 'divergencia', 'decisao', 'iep') abre o cálculo automático/aviso/memória/IEP, confere os textos e grava fotos
+// (as cenas dele guardam `calcularAuto: true`).
 const CENAS = [
   // Página inicial como o visitante a encontra: cartões de destaque, busca, "Comece por você" e os cinco temas fechados.
   { nome: 'inicio-fechado', armazenado: null, fechada: true },
@@ -96,6 +136,72 @@ const CENAS = [
     periodo: true,
   },
   {
+    // Cálculo automático com resultado aproximado: o campo mostra "≈" e "aproximado" em texto, a frase e a régua dos índices técnicos também.
+    // Abre "Como a plataforma calcula" e "Ver como foi calculado" do CA de machos.
+    nome: 'calculo-aproximado',
+    armazenado: COM_CALCULO(VALORES_APROXIMADO),
+    larguras: [360, 1280],
+    roteiro: 'aproximado',
+    capitulos: ['indices'],
+  },
+  {
+    nome: 'calculo-aproximado-fonte-200',
+    armazenado: COM_CALCULO(VALORES_APROXIMADO),
+    larguras: [360],
+    fonte: 200,
+    roteiro: 'aproximado',
+  },
+  {
+    // Divergência relevante: "Conferir meus números" abre o aviso consolidado (3 blocos, ações individuais e gerais).
+    nome: 'calculo-divergencia',
+    armazenado: COM_CALCULO(VALORES_DIVERGENCIA),
+    larguras: [360, 1280],
+    roteiro: 'divergencia',
+  },
+  {
+    nome: 'calculo-divergencia-fonte-150',
+    armazenado: COM_CALCULO(VALORES_DIVERGENCIA),
+    larguras: [360],
+    fonte: 150,
+    roteiro: 'divergencia',
+  },
+  {
+    nome: 'calculo-divergencia-fonte-200',
+    armazenado: COM_CALCULO(VALORES_DIVERGENCIA),
+    larguras: [360],
+    fonte: 200,
+    roteiro: 'divergencia',
+  },
+  {
+    // Decisão "Usar o valor calculado" (GMD de fêmeas) e a memória de cálculo aberta; o original continua guardado.
+    nome: 'calculo-decisao',
+    armazenado: COM_CALCULO(VALORES_DECISAO),
+    larguras: [360, 1280],
+    roteiro: 'decisao',
+    capitulos: ['indices'],
+  },
+  {
+    nome: 'calculo-decisao-fonte-200',
+    armazenado: COM_CALCULO(VALORES_DECISAO),
+    larguras: [360],
+    fonte: 200,
+    roteiro: 'decisao',
+  },
+  {
+    // Tabela 24 com o bloco "Onde o seu valor fica em relação ao IEP": GMC e custo por @ digitados, EB dos machos calculada e aproximada.
+    nome: 'iep-posicao',
+    armazenado: COM_CALCULO(VALORES_IEP),
+    larguras: [360, 1280],
+    roteiro: 'iep',
+  },
+  {
+    nome: 'iep-posicao-fonte-200',
+    armazenado: COM_CALCULO(VALORES_IEP),
+    larguras: [360],
+    fonte: 200,
+    roteiro: 'iep',
+  },
+  {
     // Botão "Voltar para o topo": com a página cheia (GO e TO, dados digitados), a 360 e 1280 px, e com letra em 200% a 360 px.
     nome: 'voltar-ao-topo',
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
@@ -136,6 +242,120 @@ const CENAS = [
     periodo: true,
   },
 ];
+
+// Roteiros do cálculo automático e da posição no IEP. Cada um recebe a página já aberta (todos os temas abertos, letra simulada),
+// confere textos e geometria com `ok` (marca erro e segue) e grava fotos com `foto(sufixo, alvo?)`.
+const sem = (a, b) => a.replace(/\s+/g, ' ').includes(b);
+const ROTEIROS = {
+  aproximado: async ({ pagina, ok, foto }) => {
+    const painel = pagina.locator('section#comece');
+    await pagina.getByRole('button', { name: 'Como a plataforma calcula' }).click();
+    const metodo = (await painel.innerText()).replace(/\s+/g, ' ');
+    ok(/15 kg/.test(metodo), 'o bloco "Como a plataforma calcula" devia citar a arroba de 15 kg');
+    ok(/Custo por @|custo por @/.test(metodo), 'o bloco "Como a plataforma calcula" devia dizer o que não é calculado (custo por @)');
+    await pagina.getByRole('button', { name: /Ver como foi calculado.*Conversão alimentar.*machos/ }).click();
+    const memoria = pagina.locator('[data-memoria-calculo]').first();
+    await memoria.waitFor();
+    const m = (await memoria.innerText()).replace(/\s+/g, ' ');
+    ok(/Calculado pela plataforma/.test(m) && /≈ 5,9/.test(m) && /aproximado/.test(m) && /Fórmula/.test(m) && /Dados usados/.test(m),
+      `a memória de cálculo do CA devia mostrar calculado "≈ 5,9 (aproximado)", fórmula e dados usados: ${m}`);
+    const campo = (await painel.innerText()).replace(/\s+/g, ' ');
+    ok(/Calculado pela plataforma \(aproximado\): ≈ 5,9/.test(campo), 'o campo do CA devia dizer "Calculado pela plataforma (aproximado): ≈ 5,9"');
+    await memoria.scrollIntoViewIfNeeded();
+    await foto('memoria');
+    await pagina.addStyleTag({ content: '.barra-topo, .botao-topo { visibility: hidden !important; }' }); // as fotos de elemento não levam a barra fixa
+    await painel.screenshot({ path: foto.caminho('painel') });
+    console.log(`  (painel Comece por você) ${foto.caminho('painel')}`);
+    const frases = await pagina.evaluate(() => [...document.querySelectorAll('.frase-voce')].map((p) => p.textContent.replace(/\s+/g, ' ')));
+    ok(frases.some((t) => /^Você \(calculado, aproximado\): ≈ 5,9/.test(t)), `a frase do CA devia dizer "Você (calculado, aproximado): ≈ 5,9": ${JSON.stringify(frases.slice(0, 4))}`);
+    ok(frases.some((t) => /^Você \(calculado\): 1,74/.test(t)), 'a frase do GMD devia dizer "Você (calculado): 1,74" (exato, sem aproximado)');
+  },
+
+  divergencia: async ({ pagina, largura, ok, foto }) => {
+    await pagina.getByRole('button', { name: 'Conferir meus números' }).click();
+    const dialogo = pagina.getByRole('dialog');
+    await dialogo.waitFor();
+    const blocos = await pagina.evaluate(() => [...document.querySelectorAll('[role="dialog"] [data-divergencia]')].map((b) => b.getAttribute('data-divergencia')));
+    ok(JSON.stringify(blocos) === JSON.stringify(['machos.gmd', 'machos.ca', 'femeas.gmd']), `o aviso devia ter 3 blocos: ${JSON.stringify(blocos)}`);
+    const nome = await dialogo.getAttribute('aria-label') ?? '';
+    const titulo = await dialogo.locator('h2, h3').first().innerText();
+    ok(/Encontramos possíveis divergências/.test(`${nome} ${titulo}`), `título do aviso inesperado: ${titulo}`);
+    ok(/Diferença 8%/.test((await dialogo.innerText()).replace(/\s+/g, ' ')), 'o bloco do GMD de machos devia mostrar "Diferença 8%"');
+    // O diálogo cabe na tela e os alvos de toque de dentro dele têm 44 px ou mais.
+    const caixa = await dialogo.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return { esq: r.left, dir: r.right, topo: r.top, fundo: r.bottom, largura: window.innerWidth, altura: window.innerHeight, rolaX: el.scrollWidth > el.clientWidth };
+    });
+    ok(caixa.esq >= -1 && caixa.dir <= caixa.largura + 1 && caixa.topo >= -1 && caixa.fundo <= caixa.altura + 1 && !caixa.rolaX, `o aviso passa da tela: ${JSON.stringify(caixa)}`);
+    for (const p of await alvosPequenos(pagina)) ok(false, `alvo de toque menor que ${ALVO_MINIMO}px no aviso: ${p}`);
+    await foto('aviso');
+    // Rola o corpo do diálogo até o fim (rodapé com as ações gerais) e confere que as quatro ações estão à vista e inteiras.
+    await dialogo.evaluate((el) => {
+      for (const f of el.querySelectorAll('*')) if (f.scrollHeight > f.clientHeight + 4 && getComputedStyle(f).overflowY !== 'visible') f.scrollTop = f.scrollHeight;
+    });
+    await pagina.waitForTimeout(150);
+    const acoes = await pagina.evaluate(() => ['Revisar todos', 'Utilizar todos os calculados', 'Manter todos os informados', 'Decidir depois'].map((n) => {
+      const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => x.textContent.trim() === n);
+      const r = b?.getBoundingClientRect();
+      return { n, visivel: !!r && r.left >= -1 && r.right <= window.innerWidth + 1 && r.top >= -1 && r.bottom <= window.innerHeight + 1 };
+    }));
+    for (const a of acoes) {
+      if (!a.visivel) {
+        // Com letra grande o rodapé rola junto com o corpo do diálogo: basta alcançar o botão rolando.
+        await pagina.getByRole('button', { name: a.n, exact: true }).scrollIntoViewIfNeeded();
+      }
+    }
+    await foto('aviso-rodape');
+    const horizontal = await pagina.evaluate(() => document.documentElement.scrollWidth);
+    ok(horizontal <= largura, `rolagem horizontal com o aviso aberto (${horizontal} > ${largura})`);
+    // Esc fecha o aviso e devolve o foco ao botão "Conferir meus números".
+    await pagina.keyboard.press('Escape');
+    await pagina.waitForTimeout(150);
+    const depois = await pagina.evaluate(() => ({ dialogos: document.querySelectorAll('[role="dialog"]').length, foco: document.activeElement?.textContent?.trim() }));
+    ok(depois.dialogos === 0 && depois.foco === 'Conferir meus números', `Esc devia fechar o aviso e devolver o foco: ${JSON.stringify(depois)}`);
+  },
+
+  decisao: async ({ pagina, ok, foto }) => {
+    await pagina.getByRole('button', { name: 'Conferir meus números' }).click();
+    const dialogo = pagina.getByRole('dialog');
+    await dialogo.waitFor();
+    await dialogo.getByRole('button', { name: 'Usar o valor calculado' }).click();
+    await foto('aviso-decidido');
+    await dialogo.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await pagina.waitForTimeout(150);
+    const estado = await pagina.evaluate((chave) => JSON.parse(window.sessionStorage.getItem(chave)), CHAVE);
+    const d = estado.decisoes['femeas.gmd'];
+    ok(estado.valores['femeas.gmd'] === '1,5' && d?.decisao === 'usar_calculado' && d?.original === '1,5',
+      `a decisão devia guardar o original (1,5) e deixar o valor digitado intacto: ${JSON.stringify(d)}`);
+    await pagina.getByRole('button', { name: /Ver como foi calculado.*Ganho médio diário.*fêmeas/ }).click();
+    const memoria = pagina.locator('[data-memoria-calculo]').first();
+    await memoria.waitFor();
+    const m = (await memoria.innerText()).replace(/\s+/g, ' ');
+    ok(/Você escolheu usar o valor calculado\. O valor que você digitou continua guardado\./.test(m) && /Informado por você 1,5/.test(m) && /Calculado pela plataforma 1,3/.test(m),
+      `a memória devia mostrar o informado (1,5), o calculado (1,3) e a decisão: ${m}`);
+    ok(await pagina.getByRole('button', { name: 'Voltar ao valor informado' }).count() === 1, 'faltou o botão "Voltar ao valor informado"');
+    const frases = await pagina.evaluate(() => [...document.querySelectorAll('.frase-voce')].map((p) => p.textContent.replace(/\s+/g, ' ')));
+    ok(frases.some((t) => /^Você \(calculado, aceito por você\): 1,3/.test(t)), `a frase devia dizer "Você (calculado, aceito por você): 1,3": ${JSON.stringify(frases.slice(0, 4))}`);
+    await memoria.scrollIntoViewIfNeeded();
+    await foto('memoria');
+  },
+
+  iep: async ({ pagina, ok, foto }) => {
+    const bloco = pagina.locator('[data-posicao-iep]');
+    await bloco.waitFor();
+    const t = (await bloco.innerText()).replace(/\s+/g, ' ');
+    ok(/Onde o seu valor fica em relação ao IEP/.test(t), 'faltou o título do bloco de posição no IEP');
+    ok(/≈/.test(t) && /aproximado/.test(t), 'a EB calculada devia aparecer com "≈" e "aproximado" no bloco do IEP');
+    ok(!/grupo de (baixa|média|alta) eficiência é o seu|você está no grupo|seu grupo é/i.test(t), 'o bloco nunca diz em qual grupo o produtor está');
+    ok(/não publica os valores de corte dos grupos do IEP; por isso não dizemos em qual grupo/.test(t), 'faltou a nota de que o relatório não publica os cortes e o grupo não é dito');
+    await pagina.addStyleTag({ content: '.barra-topo, .botao-topo { visibility: hidden !important; }' }); // as fotos de elemento não levam a barra fixa
+    await bloco.scrollIntoViewIfNeeded();
+    await bloco.screenshot({ path: foto.caminho('bloco') });
+    console.log(`  (bloco de posição no IEP) ${foto.caminho('bloco')}`);
+    await pagina.locator('section#iep article', { hasText: 'Tabela 24' }).first().screenshot({ path: foto.caminho('tabela-24') });
+    console.log(`  (Tabela 24 inteira) ${foto.caminho('tabela-24')}`);
+  },
+};
 
 if (!existsSync(resolve('dist', 'index.html'))) {
   console.error('dist/index.html não encontrado. Rode "npm run build" antes.');
@@ -242,20 +462,7 @@ try {
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
       }));
-      const pequenos = await pagina.evaluate((minimo) => {
-        const alvos = document.querySelectorAll(
-          'button, a[href], select, input:not([type="radio"]):not([type="checkbox"]), label:has(input[type="radio"]), label:has(input[type="checkbox"])',
-        );
-        const lista = [];
-        for (const el of alvos) {
-          const r = el.getBoundingClientRect();
-          if (r.width === 0 || r.height === 0) continue;
-          if (r.width < minimo || r.height < minimo) {
-            lista.push(`${el.tagName.toLowerCase()} "${(el.textContent || el.id).trim().slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
-          }
-        }
-        return lista;
-      }, ALVO_MINIMO);
+      const pequenos = await alvosPequenos(pagina);
       // A barra tem de ser usável em qualquer largura e tamanho de letra: todos os controles visíveis ficam dentro dela e há um jeito de
       // chegar aos temas: pelo menos 1 chip de tema INTEIRO à vista na lista OU, quando a lista some (barra estreita), o link "Temas".
       const barra = await pagina.evaluate(() => {
@@ -540,6 +747,23 @@ try {
           estourou = true;
           console.error(`ERRO: depois de clicar em "Voltar para o topo" a página não voltou ao topo com o foco no título em ${cena.nome} ${largura}px: ${JSON.stringify(depois)}`);
         }
+      }
+      if (cena.roteiro) {
+        const ok = (condicao, mensagem) => {
+          if (!condicao) {
+            estourou = true;
+            console.error(`ERRO: ${mensagem} em ${cena.nome} ${largura}px`);
+          }
+        };
+        const foto = async (sufixo) => {
+          await pagina.screenshot({ path: foto.caminho(sufixo) });
+          console.log(`${cena.nome} (${sufixo}) ${largura}px: ${foto.caminho(sufixo)}`);
+        };
+        foto.caminho = (sufixo) => resolve(PASTA, `${cena.nome}-${sufixo}-${largura}.png`);
+        await ROTEIROS[cena.roteiro]({ pagina, largura, ok, foto });
+        const larguraRoteiro = await pagina.evaluate(() => document.documentElement.scrollWidth);
+        ok(larguraRoteiro <= innerWidth, `rolagem horizontal depois do roteiro "${cena.roteiro}" (${larguraRoteiro} > ${innerWidth})`);
+        for (const p of await alvosPequenos(pagina)) ok(false, `alvo de toque menor que ${ALVO_MINIMO}px depois do roteiro "${cena.roteiro}": ${p}`);
       }
       if (cena.capitulos) {
         // A barra fixa cobriria o topo das fotos de seção: some só durante as fotos (não muda o layout).

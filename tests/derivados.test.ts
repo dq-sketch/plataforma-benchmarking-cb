@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ARROBA_KG, DESCRICAO_REGRA, arredondarCalculado, calcularDerivados } from '../src/lib/derivados';
+import {
+  ARROBA_KG,
+  DESCRICAO_REGRA,
+  arredondarCalculado,
+  calcularDerivados,
+  casasDeExibicao,
+  casasDigitadas,
+} from '../src/lib/derivados';
 
 // Casos de UM único lote, com números redondos. As médias da amostra NÃO obedecem exatamente às identidades
 // (média de razões ≠ razão de médias), por isso nenhum teste aqui usa médias do relatório.
@@ -255,30 +262,161 @@ describe('DESCRICAO_REGRA', () => {
   });
 });
 
-describe('arredondarCalculado: uma casa a mais que a do indicador (Ruling 6)', () => {
-  it('1 casa no indicador → 2 casas no calculado; 0 casas → 1', () => {
-    expect(arredondarCalculado(1.586654, 1)).toBe(1.59);
-    expect(arredondarCalculado(147.1698, 1)).toBe(147.17);
-    expect(arredondarCalculado(107.93, 0)).toBe(107.9);
+describe('arredondarCalculado: arredonda às casas de exibição (Ruling 6 revisto na Tarefa 5)', () => {
+  it('arredonda às casas pedidas (a função não decide quantas)', () => {
+    expect(arredondarCalculado(1.586654, 2)).toBe(1.59);
+    expect(arredondarCalculado(147.1698, 2)).toBe(147.17);
+    expect(arredondarCalculado(147.1698, 0)).toBe(147);
+    expect(arredondarCalculado(107.93, 1)).toBe(107.9);
   });
 
   it('meio exato arredonda para longe do zero, sem erro de ponto flutuante', () => {
-    // 0,145 × 100 = 14,499999999999998 em ponto flutuante: com 1 casa no indicador (2 no calculado) tem de dar 0,15
+    // 0,145 × 100 = 14,499999999999998 em ponto flutuante: com 2 casas tem de dar 0,15
     expect(0.145 * 100).toBeLessThan(14.5);
-    expect(arredondarCalculado(0.145, 1)).toBe(0.15);
-    expect(arredondarCalculado(1.45, 0)).toBe(1.5);
+    expect(arredondarCalculado(0.145, 2)).toBe(0.15);
+    expect(arredondarCalculado(1.45, 1)).toBe(1.5);
     // 1,005 × 100 = 100,49999999999999
     expect(1.005 * 100).toBeLessThan(100.5);
-    expect(arredondarCalculado(1.005, 1)).toBe(1.01);
-    expect(arredondarCalculado(2.675, 1)).toBe(2.68);
-    expect(arredondarCalculado(2.675, 0)).toBe(2.7);
+    expect(arredondarCalculado(1.005, 2)).toBe(1.01);
+    expect(arredondarCalculado(2.675, 2)).toBe(2.68);
+    expect(arredondarCalculado(2.675, 1)).toBe(2.7);
   });
 
   it('descarta o que arredonda para zero ou não é finito', () => {
-    expect(arredondarCalculado(0.004, 1)).toBeNull();
-    expect(arredondarCalculado(0, 1)).toBeNull();
-    expect(arredondarCalculado(-1, 1)).toBeNull();
-    expect(arredondarCalculado(Number.NaN, 1)).toBeNull();
-    expect(arredondarCalculado(Number.POSITIVE_INFINITY, 1)).toBeNull();
+    expect(arredondarCalculado(0.004, 2)).toBeNull();
+    expect(arredondarCalculado(0.4, 0)).toBeNull();
+    expect(arredondarCalculado(0, 2)).toBeNull();
+    expect(arredondarCalculado(-1, 2)).toBeNull();
+    expect(arredondarCalculado(Number.NaN, 2)).toBeNull();
+    expect(arredondarCalculado(Number.POSITIVE_INFINITY, 2)).toBeNull();
+  });
+});
+
+describe('casasDigitadas: casas decimais do texto digitado', () => {
+  it('inteiro = 0; vírgula ou ponto decimal contam as casas escritas (zero final conta)', () => {
+    expect(casasDigitadas('380')).toBe(0);
+    expect(casasDigitadas('1,6')).toBe(1);
+    expect(casasDigitadas('1.6')).toBe(1);
+    expect(casasDigitadas('1,16')).toBe(2);
+    expect(casasDigitadas('1,50')).toBe(2);
+    expect(casasDigitadas('551,2')).toBe(1);
+    expect(casasDigitadas('  10,43 ')).toBe(2);
+  });
+
+  it('milhar e decimal juntos, como o resto do projeto lê (lerNumero)', () => {
+    expect(casasDigitadas('1.234,5')).toBe(1);
+    expect(casasDigitadas('1,234.5')).toBe(1);
+    expect(casasDigitadas('1.250')).toBe(3); // um só separador = decimal (1,25), como `lerNumero`
+  });
+
+  it('texto ilegível não tem casas (0)', () => {
+    expect(casasDigitadas('abc')).toBe(0);
+    expect(casasDigitadas('')).toBe(0);
+  });
+});
+
+describe('casasDeExibicao: min(casas do indicador + 1, max(0, ceil(−log10(2 × incerteza))))', () => {
+  it('incerteza pequena: no máximo uma casa a mais que a do indicador', () => {
+    expect(casasDeExibicao(1.5866, 0.0058, 1)).toBe(2);
+    expect(casasDeExibicao(1.5866, 0.000001, 1)).toBe(2);
+  });
+
+  it('incerteza grande: menos casas, nunca negativas', () => {
+    expect(casasDeExibicao(6.5, 0.2344, 1)).toBe(1);
+    expect(casasDeExibicao(141.8, 7.13, 1)).toBe(0);
+    expect(casasDeExibicao(1000, 400, 1)).toBe(0);
+  });
+
+  it('incerteza zero (ou não finita) não passa do teto de casas+1', () => {
+    expect(casasDeExibicao(10, 0, 2)).toBe(3);
+    expect(casasDeExibicao(10, Number.NaN, 2)).toBe(0);
+  });
+});
+
+describe('incerteza propagada e "aproximado" (Tarefa 5)', () => {
+  const gmd = (pe: string, ps: string, d: string) =>
+    calcularDerivados({ 'machos.peso_entrada': pe, 'machos.peso_saida': ps, 'machos.dias_cocho': d })['machos.gmd'];
+
+  it('GMD de PE 380, PS 551,2 e 108 dias: incerteza pequena, 2 casas, não aproximado', () => {
+    const c = gmd('380', '551,2', '108');
+    // soma/diferença somam incertezas absolutas (0,5 + 0,05); produto/quociente somam relativas (0,55/171,2 + 0,5/108)
+    const esperado = ((0.55 / 171.2 + 0.5 / 108) * 171.2) / 108;
+    expect(c.valor).toBeCloseTo(171.2 / 108, 10);
+    expect(c.incerteza).toBeCloseTo(esperado, 10);
+    expect(c.aproximado).toBe(false); // 0,0124 ≤ 0,05 (meia unidade da casa do relatório)
+    expect(c.casasExibicao).toBe(2);
+    expect(arredondarCalculado(c.valor, c.casasExibicao)).toBe(1.59);
+  });
+
+  it('EB de CMS 10,4 e GMC 1,1: incerteza relativa 0,48% + 4,5%, mostra 0 casas e é aproximado', () => {
+    const c = calcularDerivados({ 'machos.cms': '10,4', 'machos.gmc': '1,1' })['machos.eb'];
+    const relativa = 0.05 / 10.4 + 0.05 / 1.1;
+    expect(c.valor).toBeCloseTo((10.4 * 15) / 1.1, 8);
+    expect(c.incerteza).toBeCloseTo(((10.4 * 15) / 1.1) * relativa, 8); // ≈ 7,13 (a arroba de 15 kg é exata)
+    expect(c.aproximado).toBe(true);
+    expect(c.casasExibicao).toBe(0);
+    expect(arredondarCalculado(c.valor, c.casasExibicao)).toBe(142);
+  });
+
+  it('EB de CMS 10,4 e GMC 1,06: a mesma regra, 0 casas, 147', () => {
+    const c = calcularDerivados({ 'machos.cms': '10,4', 'machos.gmc': '1,06' })['machos.eb'];
+    expect(c.incerteza).toBeCloseTo(((10.4 * 15) / 1.06) * (0.05 / 10.4 + 0.005 / 1.06), 8); // CMS 1 casa, GMC 2 casas
+    expect(c.aproximado).toBe(true);
+    expect(c.casasExibicao).toBe(0);
+    expect(arredondarCalculado(c.valor, c.casasExibicao)).toBe(147);
+  });
+
+  it('EB de CMS 10,43 e GMC 1,06 (duas casas): incerteza menor, mas ainda aproximado', () => {
+    const c = calcularDerivados({ 'machos.cms': '10,43', 'machos.gmc': '1,06' })['machos.eb'];
+    const relativa = 0.005 / 10.43 + 0.005 / 1.06;
+    expect(c.incerteza).toBeCloseTo(((10.43 * 15) / 1.06) * relativa, 8);
+    expect(c.incerteza).toBeLessThan(1);
+    expect(c.aproximado).toBe(true);
+    expect(c.casasExibicao).toBe(0); // ceil(−log10(2 × 0,77)) = 0: a regra não dá casa decimal a este valor
+  });
+
+  it('CA de CMS 10,4 e GMD 1,6: 6,5 com uma casa, aproximado', () => {
+    const c = calcularDerivados({ 'machos.cms': '10,4', 'machos.gmd': '1,6' })['machos.ca'];
+    expect(c.incerteza).toBeCloseTo(6.5 * (0.05 / 10.4 + 0.05 / 1.6), 8);
+    expect(c.aproximado).toBe(true);
+    expect(c.casasExibicao).toBe(1);
+    expect(arredondarCalculado(c.valor, c.casasExibicao)).toBe(6.5);
+  });
+
+  it('aproximado só quando a incerteza passa de meia unidade da casa do relatório', () => {
+    // GMC calculado (R9) com CMS 10,4 e EB 134,48: incerteza ≈ 0,0056 ≤ 0,05 (1 casa no relatório)
+    const c = calcularDerivados({ 'machos.cms': '10,4', 'machos.eb': '134,48' })['machos.gmc'];
+    expect(c.incerteza).toBeCloseTo(((10.4 * 15) / 134.48) * (0.05 / 10.4 + 0.005 / 134.48), 8);
+    expect(c.aproximado).toBe(false);
+    expect(c.casasExibicao).toBe(2);
+  });
+
+  it('arroba de 15 kg é constante exata: não soma incerteza (R10: EB × GMC / 15)', () => {
+    const c = calcularDerivados({ 'machos.eb': '150', 'machos.gmc': '1,0' })['machos.cms'];
+    expect(c.valor).toBeCloseTo(10, 10);
+    expect(c.incerteza).toBeCloseTo(10 * (0.5 / 150 + 0.05 / 1.0), 8);
+  });
+
+  it('o calculado que alimenta outro carrega a incerteza adiante (R1 e depois R5)', () => {
+    const r = calcularDerivados({
+      'machos.peso_entrada': '380',
+      'machos.peso_saida': '551,2',
+      'machos.dias_cocho': '108',
+      'machos.cms': '10,4',
+    });
+    const g = r['machos.gmd'];
+    const ca = r['machos.ca'];
+    expect(ca.valor).toBeCloseTo(10.4 / g.valor, 10);
+    expect(ca.incerteza).toBeCloseTo(ca.valor * (0.05 / 10.4 + g.incerteza / g.valor), 10);
+  });
+
+  it('entrada numérica (sem texto) usa as casas do próprio número', () => {
+    const c = calcularDerivados({ 'machos.cms': 10.4, 'machos.gmd': 1.6 })['machos.ca'];
+    expect(c.incerteza).toBeCloseTo(6.5 * (0.05 / 10.4 + 0.05 / 1.6), 8);
+  });
+
+  it('texto inválido ou ≤ 0 não alimenta a conta', () => {
+    expect(calcularDerivados({ 'machos.cms': 'abc', 'machos.gmd': '1,6' })).toEqual({});
+    expect(calcularDerivados({ 'machos.cms': '0', 'machos.gmd': '1,6' })).toEqual({});
   });
 });

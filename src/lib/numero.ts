@@ -21,6 +21,18 @@ export function lerNumero(texto: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/**
+ * Casas decimais escritas no texto, pelas mesmas formas que `lerNumero` aceita: "380" = 0, "1,16" = 2, "1.250" = 3 (um só
+ * separador é decimal, como em `lerNumero`), "1.234,5" = 1. Zero final conta ("1,50" = 2): foi assim que o produtor
+ * escreveu. Texto ilegível = 0.
+ */
+export function casasDecimais(texto: string): number {
+  const t = texto.trim();
+  if (INTEIRO.test(t)) return 0;
+  const m = /^-?\d+[.,](\d+)$/.exec(t) ?? /^-?\d{1,3}(?:\.\d{3})+,(\d+)$/.exec(t) ?? /^-?\d{1,3}(?:,\d{3})+\.(\d+)$/.exec(t);
+  return m ? m[1].length : 0;
+}
+
 const FORMATO = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 6, useGrouping: false });
 
 /** Eco do campo: vírgula decimal, sem separador de milhar (ex.: 1234,5). Os resultados usam `formatarNumero` de formato.ts. */

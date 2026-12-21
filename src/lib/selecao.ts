@@ -3,6 +3,13 @@ import type { DadosBrutos } from '../data/relatorio/tipos';
 import { derivadosDoEstado, valorNumerico, type Depreciacao, type EstadoPagina } from '../state/pagina';
 import { ufDoRotulo } from './graficos';
 
+export interface DetalheValor {
+  origem: 'digitado' | 'calculado';
+  aproximado: boolean;
+  incerteza: number;
+  casasExibicao: number | null;
+}
+
 /** Tudo que uma figura precisa saber da página: estados em destaque, números do produtor e as tabelas `D.*` do HTML. */
 export interface ContextoFigura {
   /** Siglas dos estados em destaque (sem asterisco). */
@@ -14,6 +21,12 @@ export interface ContextoFigura {
    * automático marcada e o campo vazio) ou `null` (sem valor). Serve só para marcar "(calculado)" em texto.
    */
   origem: (chave: string) => 'digitado' | 'calculado' | null;
+  /**
+   * Origem e precisão do número de `valor(chave)`: `incerteza`/`casasExibicao` só existem para o calculado (o digitado vale
+   * como foi digitado: `incerteza` 0 e `casasExibicao` null). `aproximado`: a incerteza do calculado passa de meia unidade
+   * da casa do relatório (a tela marca "≈" e "aproximado" em texto). `null` = sem valor.
+   */
+  detalhe: (chave: string) => DetalheValor | null;
   /** Resposta do produtor sobre incluir depreciação no custo operacional (`null` = não respondeu). */
   depreciacao: Depreciacao | null;
   D: DadosBrutos['D'];
@@ -67,18 +80,21 @@ export const CHAVE_DO_HTML: Readonly<Record<string, string>> = {
 export function criarContexto(estado: EstadoPagina, D: DadosBrutos['D']): ContextoFigura {
   const derivados = derivadosDoEstado(estado);
   const chaveDoCampo = (chave: string) => (Object.hasOwn(CHAVE_DO_HTML, chave) ? CHAVE_DO_HTML[chave] : chave);
-  const calculado = (campo: string) => (Object.hasOwn(derivados, campo) ? derivados[campo].valor : null);
+  const calculado = (campo: string) => (Object.hasOwn(derivados, campo) ? derivados[campo] : null);
+  const detalhe = (chave: string): DetalheValor | null => {
+    const campo = chaveDoCampo(chave);
+    if (valorNumerico(estado, campo) !== null) return { origem: 'digitado', aproximado: false, incerteza: 0, casasExibicao: null };
+    const c = calculado(campo);
+    return c === null ? null : { origem: 'calculado', aproximado: c.aproximado, incerteza: c.incerteza, casasExibicao: c.casasExibicao };
+  };
   return {
     ufs: [...estado.ufs],
     valor: (chave) => {
       const campo = chaveDoCampo(chave);
-      return valorNumerico(estado, campo) ?? calculado(campo);
+      return valorNumerico(estado, campo) ?? calculado(campo)?.valor ?? null;
     },
-    origem: (chave) => {
-      const campo = chaveDoCampo(chave);
-      if (valorNumerico(estado, campo) !== null) return 'digitado';
-      return calculado(campo) !== null ? 'calculado' : null;
-    },
+    origem: (chave) => detalhe(chave)?.origem ?? null,
+    detalhe,
     depreciacao: estado.depreciacao,
     D,
   };

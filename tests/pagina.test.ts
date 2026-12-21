@@ -332,7 +332,7 @@ describe('derivadosDoEstado', () => {
 
   it('ligado: calcula o GMD com PE, PS e dias digitados', () => {
     const e = aplicar(ESTADO_INICIAL, { tipo: 'definirCalculoAuto', ligado: true }, ...pesos);
-    expect(derivadosDoEstado(e)['machos.gmd'].valor).toBe(1.59); // 1,5866 com uma casa a mais que a do indicador
+    expect(derivadosDoEstado(e)['machos.gmd'].valor).toBe(1.59); // 1,5866: a incerteza das casas digitadas sustenta 2 casas
   });
 
   it('só números válidos alimentam: texto inválido ou zero não conta', () => {
@@ -359,7 +359,7 @@ describe('derivadosDoEstado', () => {
     expect(Object.hasOwn(r, 'machos.ca')).toBe(false);
   });
 
-  it('o calculado sai com uma casa a mais que a do indicador e não aparece se arredondar para zero', () => {
+  it('o calculado sai com as casas que a incerteza sustenta e não aparece se arredondar para zero', () => {
     const e = aplicar(
       ESTADO_INICIAL,
       { tipo: 'definirCalculoAuto', ligado: true },
@@ -368,15 +368,19 @@ describe('derivadosDoEstado', () => {
       valor('machos.gmd', '1,6'),
     );
     const r = derivadosDoEstado(e);
-    expect(r['machos.eb'].valor).toBe(147.17); // 147,1698 com 2 casas (1 do indicador + 1)
+    expect(r['machos.eb'].valor).toBe(147); // 147,1698: a incerteza (≈ 1,4) não sustenta casa decimal
+    expect(r['machos.eb'].casasExibicao).toBe(0);
+    expect(r['machos.eb'].aproximado).toBe(true);
     expect(r['machos.ca'].valor).toBe(6.5);
+    expect(r['machos.ca'].casasExibicao).toBe(1);
+    expect(r['machos.ca'].aproximado).toBe(true);
     const pequeno = aplicar(
       ESTADO_INICIAL,
       { tipo: 'definirCalculoAuto', ligado: true },
       valor('machos.cms', '0,01'),
       valor('machos.gmd', '2'),
     );
-    expect(Object.hasOwn(derivadosDoEstado(pequeno), 'machos.ca')).toBe(true); // 0,005 com 2 casas ainda é positivo
+    expect(Object.hasOwn(derivadosDoEstado(pequeno), 'machos.ca')).toBe(true); // 0,005 com 2 casas (±0,004) ainda é positivo
     const minusculo = aplicar(
       ESTADO_INICIAL,
       { tipo: 'definirCalculoAuto', ligado: true },
@@ -384,6 +388,35 @@ describe('derivadosDoEstado', () => {
       valor('machos.gmd', '2'),
     );
     expect(Object.hasOwn(derivadosDoEstado(minusculo), 'machos.ca')).toBe(false); // 0,0005 → 0,00
+  });
+
+  it('o GMD com PE 380, PS 551,2 e 108 dias: 1,59, 2 casas, não aproximado; incerteza propagada das casas digitadas', () => {
+    const e = aplicar(
+      ESTADO_INICIAL,
+      { tipo: 'definirCalculoAuto', ligado: true },
+      valor('machos.peso_entrada', '380'),
+      valor('machos.peso_saida', '551,2'),
+      valor('machos.dias_cocho', '108'),
+    );
+    const c = derivadosDoEstado(e)['machos.gmd'];
+    expect(c.valor).toBe(1.59);
+    expect(c.casasExibicao).toBe(2);
+    expect(c.aproximado).toBe(false);
+    expect(c.incerteza).toBeGreaterThan(0.01);
+    expect(c.incerteza).toBeLessThan(0.02);
+  });
+
+  it('a mesma conta com mais casas digitadas tem menos incerteza (a incerteza vem do texto, não do número)', () => {
+    const base = (texto: string) =>
+      derivadosDoEstado(
+        aplicar(
+          ESTADO_INICIAL,
+          { tipo: 'definirCalculoAuto', ligado: true },
+          valor('machos.cms', texto),
+          valor('machos.gmd', '1,6'),
+        ),
+      )['machos.ca'].incerteza;
+    expect(base('10,40')).toBeLessThan(base('10,4')); // "10,40" tem 2 casas, "10,4" tem 1
   });
 
   it('digitado prevalece e apagar o que alimentava faz o calculado sumir', () => {

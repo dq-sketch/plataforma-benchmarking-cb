@@ -81,21 +81,20 @@ export function valorNumerico(e: EstadoPagina, chave: string): number | null {
 /**
  * O que a plataforma calcula a partir dos números válidos digitados (`calcularDerivados`), por chave `grupo.id`, só com a
  * caixa marcada. Nunca inclui campo em que o produtor digitou algo (nem texto inválido) e nunca é gravado como texto.
- * As contas internas usam os números sem arredondar; o valor devolvido já vem com uma casa a mais que a do indicador
- * (`arredondarCalculado`), que é também o que aparece na tela e o que entra na comparação com a amostra. Se arredondar
- * para zero, não aparece. Campo só com espaços conta como vazio.
+ * As contas usam os números sem arredondar e propagam a incerteza das casas digitadas (as casas vêm do texto). O valor
+ * devolvido é arredondado a `casasExibicao` (`casasDeExibicao`: nunca mais precisão que a dos dados de origem), e é também
+ * o que aparece na tela e o que entra na comparação com a amostra. `aproximado` marca o que passou de meia unidade da
+ * casa do relatório. Se arredondar para zero, não aparece. Campo só com espaços conta como vazio.
  */
 export function derivadosDoEstado(e: EstadoPagina): Record<string, Calculado> {
   if (!e.calcularAuto) return {};
-  const numeros: Record<string, number | null> = {};
-  for (const chave of Object.keys(e.valores)) numeros[chave] = valorNumerico(e, chave);
+  const entradas: Record<string, string | null> = {};
+  for (const chave of Object.keys(e.valores)) entradas[chave] = valorNumerico(e, chave) === null ? null : e.valores[chave];
   const ocupadas = Object.keys(e.valores).filter((chave) => e.valores[chave].trim() !== '');
-  const brutos = calcularDerivados(numeros, new Set(ocupadas));
+  const brutos = calcularDerivados(entradas, new Set(ocupadas));
   const resultado: Record<string, Calculado> = {};
   for (const [chave, c] of Object.entries(brutos)) {
-    const campo = campoPorChave(chave);
-    if (!campo) continue;
-    const valor = arredondarCalculado(c.valor, campo.casas);
+    const valor = arredondarCalculado(c.valor, c.casasExibicao);
     if (valor !== null) resultado[chave] = { ...c, valor };
   }
   return resultado;

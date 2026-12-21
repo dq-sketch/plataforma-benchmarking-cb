@@ -3,6 +3,7 @@ import BarraTopo from './components/BarraTopo';
 import Cabecalho from './components/Cabecalho';
 import Capitulo from './components/Capitulo';
 import ComeceVoce from './components/ComeceVoce';
+import Rodape from './components/Rodape';
 import { DADOS } from './components/figuras/definir';
 import { CAPITULOS } from './lib/capitulos';
 import { criarContexto } from './lib/selecao';
@@ -61,6 +62,7 @@ export default function App() {
           <Capitulo key={c.id} capitulo={c} ctx={ctx} />
         ))}
       </main>
+      <Rodape />
     </>
   );
 }

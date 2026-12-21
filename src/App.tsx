@@ -1,6 +1,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useReducer } from 'react';
 import BarraTopo from './components/BarraTopo';
 import Cabecalho from './components/Cabecalho';
+import CartoesDestaque from './components/CartoesDestaque';
 import ComeceVoce from './components/ComeceVoce';
 import Rodape from './components/Rodape';
 import Tema from './components/Tema';
@@ -63,6 +64,7 @@ export default function App() {
           Veja os resultados do Confina Brasil 2026 tema por tema. Se quiser, coloque os seus números abaixo e veja onde a sua
           propriedade se encaixa.
         </p>
+        <CartoesDestaque />
         <ComeceVoce estado={estado} despachar={despachar} />
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <p className="mr-auto max-w-xl text-lg">Toque num tema para ver os gráficos.</p>

@@ -627,3 +627,48 @@ describe('na página inteira (App)', () => {
     window.sessionStorage.clear();
   });
 });
+
+describe('notas de interpretação dos indicadores (Indicador.nota) sob a régua', () => {
+  const NOTAS: Record<string, string> = {
+    dias_cocho: 'Não é classificado como melhor ou pior.',
+    eb: 'Depende do peso, dos dias de cocho, da categoria e da genética; compare com a sua realidade.',
+    diaria: 'Interprete junto com o desempenho: menor diária nem sempre é melhor.',
+  };
+  const notasDe = (container: HTMLElement) =>
+    Object.fromEntries([...container.querySelectorAll('[data-nota-indicador]')].map((n) => [n.getAttribute('data-nota-indicador'), n.textContent]));
+
+  it('Tabela 20: dias de cocho e eficiência biológica têm a nota, uma vez em cada bloco (machos e fêmeas), e nenhum outro indicador', () => {
+    const { container } = render(<>{figura('Tabela 20').grafico(ctxCom([]))}</>);
+    for (const grupo of ['Machos', 'Fêmeas']) {
+      const bloco = screen.getByRole('region', { name: grupo });
+      const notas = [...bloco.querySelectorAll('[data-nota-indicador]')];
+      expect(notas.map((n) => [n.getAttribute('data-nota-indicador'), n.textContent])).toEqual([
+        ['dias_cocho', NOTAS.dias_cocho],
+        ['eb', NOTAS.eb],
+      ]);
+      // a nota fica dentro do bloco do indicador a que se refere
+      for (const n of notas) expect(n.closest('[data-indicador]')?.getAttribute('data-indicador')).toBe(n.getAttribute('data-nota-indicador'));
+    }
+    expect(container.querySelectorAll('[data-nota-indicador]')).toHaveLength(4);
+  });
+
+  it('Tabela 18 (pesos): nenhuma nota; Tabela 29 (custos): só a da diária, além da depreciação do custo operacional', () => {
+    const r = render(<>{figura('Tabela 18').grafico(ctxCom([]))}</>);
+    expect(notasDe(r.container)).toEqual({});
+    r.unmount();
+    const custos = figurasDoCapitulo('custos').find((f) => f.fig === 'Tabela 29')!;
+    const { container } = render(<>{custos.grafico(ctxCom([]))}</>);
+    expect(notasDe(container)).toEqual({ diaria: NOTAS.diaria });
+  });
+
+  it('a nota aparece com ou sem número do produtor e não muda o veredito', () => {
+    const vazio = render(<>{figura('Tabela 20').grafico(ctxCom([]))}</>);
+    const semNumero = notasDe(vazio.container);
+    vazio.unmount();
+    const { container } = render(<>{figura('Tabela 20').grafico(ctxCom([], { 'machos.eb': '120', 'femeas.eb': '200' }))}</>);
+    expect(notasDe(container)).toEqual(semNumero);
+    const frases = [...container.querySelectorAll('.frase-voce')].map((f) => f.textContent);
+    expect(frases.some((t) => t?.includes('Melhor que a mediana e a média'))).toBe(true);
+    expect(frases.some((t) => t?.includes('Pior que a mediana e a média'))).toBe(true);
+  });
+});

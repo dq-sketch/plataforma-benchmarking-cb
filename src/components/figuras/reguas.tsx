@@ -20,6 +20,8 @@ export interface ItemDaRegua {
   referencia: Referencia;
   /** Chave do campo do produtor ("machos.gmd", "custos.diaria"). */
   campo: string;
+  /** Nota de interpretação do indicador (`Indicador.nota`: dias de cocho, eficiência biológica, diária), sob a frase de posição. */
+  nota?: string | null;
   /** Texto a mais sob a frase de posição (por exemplo, a nota da depreciação no custo operacional). */
   extra?: (ctx: ContextoFigura) => ReactNode;
 }
@@ -66,7 +68,7 @@ export function itensDaTabela(figura: FiguraBruta, grupo: Grupo, chaves: readonl
     const estatistica = estatisticaDaAmostra(base2026, grupo, id);
     if (!estatistica) throw new Error(`Sem amostra de ${id} para ${grupo}`);
     const referencia = indicadorPorId(id);
-    return { id, nome: textoDoRotulo(r.l, ' '), estatistica, referencia, campo: `${grupo}.${id}` };
+    return { id, nome: textoDoRotulo(r.l, ' '), estatistica, referencia, campo: `${grupo}.${id}`, nota: referencia.nota };
   });
 }
 
@@ -100,6 +102,11 @@ export function BlocoReguas({ titulo, itens, ctx, rodape }: BlocoProps) {
               voce={ctx.valor(item.campo)}
             />
             <FraseVoce indicador={item.referencia} valor={ctx.valor(item.campo)} estatistica={item.estatistica} />
+            {item.nota && (
+              <p className="mt-1 text-sm" data-nota-indicador={item.id}>
+                {item.nota}
+              </p>
+            )}
             {item.extra?.(ctx)}
           </div>
         ))}

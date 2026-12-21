@@ -70,8 +70,9 @@ vai para o aplicativo: só dados.
 
 ## Integridade dos dados
 
-Só o tópico 3.6 (indicadores técnicos e custos: réguas e tabelas por estado) foi conferido linha a linha contra o relatório oficial
-(`npm run conferir-dados`). Todos os demais capítulos reproduzem a releitura em gráficos do cliente e são conferidos apenas contra
-esse HTML (`npm run extrair-html -- --conferir`). A página (rodapé) e o `GUIA-TI.md` dizem isso.
+Só o tópico 3.6 (indicadores técnicos e custos: réguas e tabelas por estado), exceto a mortalidade, foi conferido linha a linha
+contra o relatório oficial (`npm run conferir-dados`). Os demais capítulos e a mortalidade (Tabela 38, que o relatório oficial não traz
+no tópico 3.6) reproduzem a releitura em gráficos do cliente e são conferidos apenas contra esse HTML
+(`npm run extrair-html -- --conferir`). O cartão da mortalidade avisa isso dentro dele; a página (rodapé) e o `GUIA-TI.md` dizem o mesmo.
 
 Documentos de projeto: `docs/superpowers/specs/` (desenho e decisões do cliente) e `docs/superpowers/plans/`.

@@ -177,16 +177,17 @@ não verificado na Hostinger)**:
 
 ## 9. Aviso de integridade dos dados (importante)
 
-- **Somente o tópico 3.6** — as réguas e as tabelas por estado dos **indicadores técnicos e dos custos** — foi conferido, linha a
-  linha, com o **relatório oficial** do Benchmarking Confina Brasil 2026. Essa conferência é automática: `npm run conferir-dados`
+- **Somente o tópico 3.6** — as réguas e as tabelas por estado dos **indicadores técnicos e dos custos**, **exceto a mortalidade**
+  (Tabela 38, que não está nesse tópico) — foi conferido, linha a linha, com o **relatório oficial** do Benchmarking Confina Brasil 2026. Essa conferência é automática: `npm run conferir-dados`
   compara `src/data/benchmarking-2026.json` com o texto oficial e deve responder `dados conferidos: 0 divergências`.
-- **Todos os demais capítulos** reproduzem a **releitura em gráficos** (arquivo HTML) enviada pelo cliente e **ainda não foram
+- **Todos os demais capítulos e a mortalidade** reproduzem a **releitura em gráficos** (arquivo HTML) enviada pelo cliente e **ainda não foram
   conferidos com o relatório**. Eles são conferidos apenas contra esse HTML: `npm run extrair-html -- --conferir` deve responder
   `extração conferida: 64 figuras em 11 capítulos, 44 cenários de texto, 0 diferenças`. O cliente vai trazer o restante dos dados
   para conferência.
-- A própria página diz isso no rodapé: *"Sobre os dados: os indicadores técnicos e os custos (tópico 3.6) foram conferidos com o
-  relatório oficial do Benchmarking Confina Brasil 2026. Os demais temas reproduzem a releitura em gráficos do estudo e ainda serão
-  conferidos com o relatório."* Quando o restante for conferido, esse texto (arquivo `src/components/Rodape.tsx`) e esta seção devem ser atualizados.
+- A própria página diz isso no rodapé: *"Sobre os dados: os indicadores técnicos e os custos (tópico 3.6), exceto a mortalidade, foram conferidos com o
+  relatório oficial do Benchmarking Confina Brasil 2026. Os demais temas e a mortalidade reproduzem a releitura em gráficos do estudo
+  e ainda serão conferidos com o relatório."* O cartão da mortalidade (Tabela 38) traz, dentro dele, o aviso *"Dado do estudo do
+  Confina Brasil ainda não conferido com o relatório oficial (fora do tópico 3.6)."* Quando o restante for conferido, esse texto (arquivo `src/components/Rodape.tsx`) e esta seção devem ser atualizados.
 - Algumas frases do HTML foram corrigidas (português, siglas como GMD/GMC/MS, "Em GO" no lugar de "No GO", e a retirada de itens que a
   ferramenta decidiu não reproduzir, como percentuais estimados e a "regra de bolso" do raio de reposição). A lista completa e o motivo
   de cada correção estão em `src/data/relatorio/correcoes-texto.ts`.

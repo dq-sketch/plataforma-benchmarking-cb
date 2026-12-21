@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import App from '../src/App';
 import { Renderizador, AVISO_FIGURA_QUEBRADA } from '../src/components/figuras/Renderizador';
 import { figurasDoCapitulo } from '../src/components/figuras/registro';
+import { NOTA_MORTALIDADE_NAO_CONFERIDA } from '../src/components/figuras/indices';
 import { METRICAS_POR_ESTADO } from '../src/components/figuras/por-estado';
 import { base2026, estatisticaDaAmostra, mediaGeralEstados } from '../src/data/base';
 import { indicadorPorId, INDICADORES_ZOOTECNICOS } from '../src/data/indicadores';
@@ -524,6 +525,27 @@ describe('Tabela 38: mortalidade por estado', () => {
     expect(frase.textContent).toContain('acima da média (+249%)');
     expect(frase.textContent).toContain('Pior que a mediana e a média');
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('o cartão avisa, dentro dele, que o dado ainda não foi conferido com o relatório (fora do tópico 3.6), com e sem número do produtor', () => {
+    const AVISO = 'Dado do estudo do Confina Brasil ainda não conferido com o relatório oficial (fora do tópico 3.6).';
+    expect(NOTA_MORTALIDADE_NAO_CONFERIDA).toBe(AVISO);
+    for (const ctx of [ctxCom([]), ctxCom(['GO'], { 'extras.mortalidade': '0,6' })]) {
+      const { container, unmount } = render(<Renderizador figura={figura('Tabela 38')} ctx={ctx} />);
+      const notas = container.querySelectorAll('[data-nota-nao-conferida]');
+      expect(notas).toHaveLength(1);
+      expect(notas[0].textContent).toBe(AVISO);
+      expect(container.querySelector('article')!.contains(notas[0])).toBe(true);
+      unmount();
+    }
+  });
+
+  it('só a mortalidade leva esse aviso: nenhuma outra figura de Índices técnicos o tem', () => {
+    for (const f of indices.filter((x) => x.fig !== 'Tabela 38')) {
+      const { container, unmount } = render(<Renderizador figura={f} ctx={ctxCom(['GO'])} />);
+      expect(container.querySelector('[data-nota-nao-conferida]'), f.fig).toBeNull();
+      unmount();
+    }
   });
 
   it('sem mortalidade digitada: nenhuma frase e nenhum traço', () => {

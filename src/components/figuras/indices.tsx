@@ -112,6 +112,10 @@ function estatisticaDeMortalidade(): Estatistica {
   return { min: geral.min, media: geral.mean, mediana: geral.med, max: geral.max, q1: null, q3: null, n: null };
 }
 
+/** Aviso dentro do cartão da Tabela 38: a mortalidade não está no tópico 3.6, então vem só da releitura em gráficos do cliente. */
+export const NOTA_MORTALIDADE_NAO_CONFERIDA =
+  'Dado do estudo do Confina Brasil ainda não conferido com o relatório oficial (fora do tópico 3.6).';
+
 const TABELA_38 = definirFigura({
   capitulo: 'indices',
   fig: 'Tabela 38',
@@ -134,6 +138,9 @@ const TABELA_38 = definirFigura({
   grafico: (ctx, bruta) => (
     <div className="flex flex-col gap-3">
       {desenharChamadas(bruta.chamadas, ctx, { semNota: true })}
+      <p className="rounded-chip border-2 border-dashed border-trilha p-3 text-base" data-nota-nao-conferida="">
+        {NOTA_MORTALIDADE_NAO_CONFERIDA}
+      </p>
       <FraseVoce
         indicador={{ unidade: '%', casas: 2, direcao: 'menor' }}
         valor={ctx.valor('mort')}

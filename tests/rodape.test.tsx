@@ -5,9 +5,9 @@ import App from '../src/App';
 import { AVISO_DADOS } from '../src/components/Rodape';
 
 const AVISO_EXATO =
-  'Sobre os dados: os indicadores técnicos e os custos (tópico 3.6) foram conferidos com o relatório oficial do ' +
-  'Benchmarking Confina Brasil 2026. Os demais temas reproduzem a releitura em gráficos do estudo e ainda serão ' +
-  'conferidos com o relatório.';
+  'Sobre os dados: os indicadores técnicos e os custos (tópico 3.6), exceto a mortalidade, foram conferidos com o ' +
+  'relatório oficial do Benchmarking Confina Brasil 2026. Os demais temas e a mortalidade reproduzem a releitura em ' +
+  'gráficos do estudo e ainda serão conferidos com o relatório.';
 
 const norm = (t: string) => t.replace(/\s+/g, ' ').trim();
 

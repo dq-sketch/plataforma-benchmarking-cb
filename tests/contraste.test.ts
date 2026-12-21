@@ -32,10 +32,10 @@ describe('razaoContraste (WCAG)', () => {
     expect(razaoContraste('#000000', '#FFFFFF')).toBeCloseTo(21, 5);
   });
   it('mesma cor é 1', () => {
-    expect(razaoContraste('#BC7E36', '#bc7e36')).toBeCloseTo(1, 10);
+    expect(razaoContraste('#D39136', '#d39136')).toBeCloseTo(1, 10);
   });
   it('é simétrica', () => {
-    expect(razaoContraste('#1F4937', '#FEF9EF')).toBeCloseTo(razaoContraste('#FEF9EF', '#1F4937'), 10);
+    expect(razaoContraste('#1F4836', '#FFFFFF')).toBeCloseTo(razaoContraste('#FFFFFF', '#1F4836'), 10);
   });
   it('aceita #RGB e ignora maiúsculas', () => {
     expect(razaoContraste('#000', '#fff')).toBeCloseTo(21, 5);
@@ -48,23 +48,25 @@ describe('razaoContraste (WCAG)', () => {
 
 describe('contraste das cores do tema (src/index.css)', () => {
   const textoSobreFundo: Array<[string, string, string]> = [
-    ['texto creme sobre fundo escuro', 'texto', 'fundo'],
-    ['texto creme sobre fundo escuro 2', 'texto', 'fundo-2'],
-    ['texto creme sobre fundo escuro 3', 'texto', 'fundo-3'],
-    ['dourado sobre fundo escuro', 'dourado', 'fundo'],
-    ['dourado sobre fundo escuro 2', 'dourado', 'fundo-2'],
-    ['dourado sobre fundo escuro 3', 'dourado', 'fundo-3'],
-    ['bege (texto de apoio) sobre fundo escuro', 'bege', 'fundo'],
-    ['bege (texto de apoio) sobre fundo escuro 2', 'bege', 'fundo-2'],
-    ['texto escuro sobre creme', 'texto-escuro', 'grafico'],
-    ['verde sobre creme', 'verde', 'grafico'],
-    ['texto creme sobre verde (opção marcada, botão)', 'texto', 'verde'],
-    ['texto de erro sobre creme', 'erro', 'grafico'],
-    ['texto escuro sobre dourado (capítulo atual na barra)', 'texto-escuro', 'dourado'],
+    ['texto branco sobre fundo verde', 'texto', 'fundo'],
+    ['texto branco sobre fundo verde 2', 'texto', 'fundo-2'],
+    ['texto branco sobre fundo verde 3', 'texto', 'fundo-3'],
+    ['título dourado (texto grande do cabeçalho) sobre fundo verde 3', 'dourado', 'fundo-3'],
+    ['texto preto sobre branco', 'texto-escuro', 'grafico'],
+    ['verde sobre branco', 'verde', 'grafico'],
+    ['texto branco sobre verde (opção marcada, botão)', 'texto', 'verde'],
+    ['texto de erro sobre branco', 'erro', 'grafico'],
+    ['texto preto sobre dourado (capítulo atual na barra)', 'texto-escuro', 'dourado'],
+    ['texto preto sobre o ouro do "Você" (rótulo "Você" nas réguas)', 'texto-escuro', 'ouro'],
+    ['texto preto sobre o ouro-escuro', 'texto-escuro', 'ouro-escuro'],
+    ['texto preto sobre a faixa suave do "Você"', 'texto-escuro', 'voce-fundo'],
+    ['texto de gráfico (tinta) sobre a faixa suave do "Você"', 'tinta', 'voce-fundo'],
+    ['texto de erro sobre a faixa suave do "Você"', 'erro', 'voce-fundo'],
+    ['verde sobre a faixa suave do "Você"', 'verde', 'voce-fundo'],
     ['texto branco sobre o botão de estado selecionado (coral)', 'rotulo-claro', 'destaque-estado'],
-    ['rótulo do estado selecionado (coral) sobre creme', 'destaque-estado', 'grafico'],
+    ['rótulo do estado selecionado (coral) sobre branco', 'destaque-estado', 'grafico'],
     ['rótulo do estado selecionado (coral) sobre a faixa suave', 'destaque-estado', 'destaque-estado-suave'],
-    ['texto de gráfico (tinta) sobre creme', 'tinta', 'grafico'],
+    ['texto de gráfico (tinta) sobre branco', 'tinta', 'grafico'],
     ['texto de gráfico (tinta) sobre a faixa suave do estado selecionado', 'tinta', 'destaque-estado-suave'],
     ...[0, 1, 2, 3, 4].map((i): [string, string, string] => [`número dentro do segmento da série ${i}`, `sobre-serie-${i}`, `serie-${i}`]),
   ];
@@ -73,32 +75,58 @@ describe('contraste das cores do tema (src/index.css)', () => {
   });
 
   const graficos: Array<[string, string, string]> = [
-    ['cobre sobre creme', 'cobre', 'grafico'],
-    ['linha dourada sobre fundo escuro', 'linha', 'fundo'],
-    ['anel de foco dourado sobre fundo escuro', 'dourado', 'fundo'],
-    ['anel de foco dourado sobre fundo escuro 2', 'dourado', 'fundo-2'],
-    ['anel de foco das áreas claras sobre creme', 'foco-claro', 'grafico'],
-    ['borda de campo (fundo-2) sobre creme', 'fundo-2', 'grafico'],
-    ['borda de erro sobre creme', 'erro', 'grafico'],
-    ['barra do estado selecionado (coral) sobre creme', 'destaque-estado', 'grafico'],
+    ['dourado (gráfico) sobre fundo verde', 'dourado', 'fundo'],
+    ['dourado (gráfico) sobre fundo verde 2', 'dourado', 'fundo-2'],
+    ['dourado (gráfico) sobre fundo verde 3', 'dourado', 'fundo-3'],
+    ['ouro do "Você" sobre fundo verde', 'ouro', 'fundo'],
+    ['linha dourada sobre fundo verde', 'linha', 'fundo'],
+    ['linha dourada sobre fundo verde 3 (barra de temas)', 'linha', 'fundo-3'],
+    ['anel de foco dourado sobre fundo verde', 'dourado', 'fundo'],
+    ['anel de foco dourado sobre fundo verde 2', 'dourado', 'fundo-2'],
+    ['anel de foco das áreas claras sobre branco', 'foco-claro', 'grafico'],
+    ['ouro-escuro (apoio) sobre branco', 'ouro-escuro', 'grafico'],
+    ['borda de campo (fundo-2) sobre branco', 'fundo-2', 'grafico'],
+    ['borda de erro sobre branco', 'erro', 'grafico'],
+    ['barra do estado selecionado (coral) sobre branco', 'destaque-estado', 'grafico'],
     ['barra do estado selecionado (coral) sobre a faixa suave', 'destaque-estado', 'destaque-estado-suave'],
-    ['barra "Você" (preto-tinta) sobre creme', 'voce', 'grafico'],
-    ['barra "Você" (preto-tinta) sobre a faixa suave', 'voce', 'destaque-estado-suave'],
-    ['linha tracejada da média (tinta) sobre creme', 'tinta', 'grafico'],
-    ['anel do "Você" (preto-tinta) sobre a faixa suave', 'voce', 'destaque-estado-suave'],
-    ['série 0 sobre creme', 'serie-0', 'grafico'],
-    ['série 1 sobre creme', 'serie-1', 'grafico'],
-    ['série 2 sobre creme', 'serie-2', 'grafico'],
-    ['série 3 sobre creme', 'serie-3', 'grafico'],
-    ['série 4 sobre creme', 'serie-4', 'grafico'],
-    ['série 0 sobre a faixa suave', 'serie-0', 'destaque-estado-suave'],
-    ['série 1 sobre a faixa suave', 'serie-1', 'destaque-estado-suave'],
-    ['série 2 sobre a faixa suave', 'serie-2', 'destaque-estado-suave'],
-    ['série 3 sobre a faixa suave', 'serie-3', 'destaque-estado-suave'],
-    ['série 4 sobre a faixa suave', 'serie-4', 'destaque-estado-suave'],
+    // O "Você" é dourado COM contorno preto-tinta: é o contorno (e o losango) que o separa do branco e da faixa suave.
+    ['contorno do "Você" (tinta) sobre branco', 'tinta', 'grafico'],
+    ['contorno do "Você" (tinta) sobre a faixa suave do "Você"', 'tinta', 'voce-fundo'],
+    ['contorno do "Você" (tinta) sobre a faixa suave do estado selecionado', 'tinta', 'destaque-estado-suave'],
+    ['preenchimento do "Você" (ouro) sobre o contorno preto-tinta', 'voce', 'tinta'],
+    ['linha tracejada da média (tinta) sobre branco', 'tinta', 'grafico'],
+    ['linha tracejada da média (tinta) sobre a faixa suave do "Você"', 'tinta', 'voce-fundo'],
+    ['série 0 sobre branco', 'serie-0', 'grafico'],
+    ['série 1 sobre branco', 'serie-1', 'grafico'],
+    ['série 2 sobre branco', 'serie-2', 'grafico'],
+    ['série 3 sobre branco', 'serie-3', 'grafico'],
+    ['série 4 sobre branco', 'serie-4', 'grafico'],
+    ['série 0 sobre a faixa suave do estado', 'serie-0', 'destaque-estado-suave'],
+    ['série 1 sobre a faixa suave do estado', 'serie-1', 'destaque-estado-suave'],
+    ['série 2 sobre a faixa suave do estado', 'serie-2', 'destaque-estado-suave'],
+    ['série 3 sobre a faixa suave do estado', 'serie-3', 'destaque-estado-suave'],
+    ['série 4 sobre a faixa suave do estado', 'serie-4', 'destaque-estado-suave'],
+    ['série 0 sobre a faixa suave do "Você"', 'serie-0', 'voce-fundo'],
+    ['série 1 sobre a faixa suave do "Você"', 'serie-1', 'voce-fundo'],
+    ['série 2 sobre a faixa suave do "Você"', 'serie-2', 'voce-fundo'],
+    ['série 3 sobre a faixa suave do "Você"', 'serie-3', 'voce-fundo'],
+    ['série 4 sobre a faixa suave do "Você"', 'serie-4', 'voce-fundo'],
   ];
   it.each(graficos)('%s >= 3', (_rotulo, a, b) => {
     expect(razaoContraste(cor(a), cor(b))).toBeGreaterThanOrEqual(3);
+  });
+
+  it('o ouro do "Você" sozinho NÃO alcança 3:1 sobre branco: por isso o "Você" sempre leva contorno preto-tinta e losango', () => {
+    expect(razaoContraste(cor('ouro'), cor('grafico'))).toBeLessThan(3);
+    const css = readFileSync('src/index.css', 'utf8');
+    const bloco = (seletor: string) => css.match(new RegExp(`${seletor.replace(/[.[\]]/g, '\\$&')}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+    expect(bloco('.marcador-voce')).toMatch(/border:[^;]*var\(--cor-tinta\)/);
+    expect(bloco('.barra-voce')).toMatch(/border:[^;]*var\(--cor-tinta\)/);
+    expect(bloco('.regua-voce')).toMatch(/border:[^;]*var\(--cor-tinta\)/);
+    expect(bloco('.anel-voce')).toMatch(/outline:[^;]*var\(--cor-tinta\)/);
+    expect(bloco('.faixa-voce')).toMatch(/outline:[^;]*var\(--cor-tinta\)/);
+    expect(bloco('.legenda-faixa-voce')).toMatch(/outline:[^;]*var\(--cor-tinta\)/);
+    expect(bloco('.frase-voce')).toMatch(/border:[^;]*var\(--cor-tinta\)/);
   });
 
   it('.area-clara troca o anel de foco para --cor-foco-claro (no elemento e nos descendentes)', () => {
@@ -109,47 +137,63 @@ describe('contraste das cores do tema (src/index.css)', () => {
     );
   });
 
-  it('"Você" (preto-tinta) é a mesma cor da tinta e não é a cor de destaque do estado', () => {
-    expect(cor('voce').toUpperCase()).toBe(cor('tinta').toUpperCase());
+  it('"Você" é o dourado (ouro), diferente da tinta da média e da cor de destaque do estado', () => {
+    expect(cor('voce').toUpperCase()).toBe(cor('ouro').toUpperCase());
+    expect(cor('voce').toUpperCase()).not.toBe(cor('tinta').toUpperCase());
     expect(cor('voce').toUpperCase()).not.toBe(cor('destaque-estado').toUpperCase());
   });
 
-  it('as cinco cores de série são todas diferentes entre si e da cor de destaque', () => {
+  it('as cinco cores de série são todas diferentes entre si, do destaque do estado, do "Você" e da tinta da média', () => {
     const todas = [0, 1, 2, 3, 4].map((i) => cor(`serie-${i}`).toUpperCase());
-    todas.push(cor('destaque-estado').toUpperCase(), cor('voce').toUpperCase());
+    todas.push(cor('destaque-estado').toUpperCase(), cor('voce').toUpperCase(), cor('tinta').toUpperCase());
     expect(new Set(todas).size).toBe(todas.length);
   });
 
-  it('as cores do site estão exatamente como no plano', () => {
-    expect(cor('fundo').toUpperCase()).toBe('#09171B');
-    expect(cor('fundo-2').toUpperCase()).toBe('#1A2D33');
-    expect(cor('fundo-3').toUpperCase()).toBe('#14272C');
-    expect(cor('dourado').toUpperCase()).toBe('#DBBD8D');
-    expect(cor('bege').toUpperCase()).toBe('#B39975');
-    expect(cor('cobre').toUpperCase()).toBe('#BC7E36');
-    expect(cor('verde').toUpperCase()).toBe('#1F4937');
-    expect(cor('grafico').toUpperCase()).toBe('#FEF9EF');
+  it('nenhuma série é parecida com o dourado do "Você" (a série 1 antiga era um dourado)', () => {
+    const [vr, vg, vb] = [1, 3, 5].map((i) => Number.parseInt(cor('voce').slice(i, i + 2), 16));
+    for (const i of [0, 1, 2, 3, 4]) {
+      const c = cor(`serie-${i}`);
+      const [r, g, b] = [1, 3, 5].map((k) => Number.parseInt(c.slice(k, k + 2), 16));
+      // dourado: vermelho bem acima do azul e verde acima do azul; nenhuma série pode ter esse perfil
+      expect(r - b > 60 && g - b > 30, `série ${i} (${c}) parece dourada`).toBe(false);
+      expect(Math.hypot(r - vr, g - vg, b - vb)).toBeGreaterThan(100);
+    }
+  });
+
+  it('o "Você" e o estado em destaque se distinguem também em tons de cinza (luminância diferente)', () => {
+    const lum = (hex: string) => razaoContraste(hex, '#000000');
+    expect(Math.abs(lum(cor('voce')) - lum(cor('destaque-estado')))).toBeGreaterThan(1.5);
+  });
+
+  it('as cores do site estão exatamente como na decisão do cliente (verdes, dourados, branco, preto)', () => {
+    expect(cor('fundo').toUpperCase()).toBe('#1F4836');
+    expect(cor('fundo-2').toUpperCase()).toBe('#284E3C');
+    expect(cor('fundo-3').toUpperCase()).toBe('#183A2B');
+    expect(cor('dourado').toUpperCase()).toBe('#D39136');
+    expect(cor('ouro').toUpperCase()).toBe('#D39136');
+    expect(cor('ouro-escuro').toUpperCase()).toBe('#C1802A');
+    expect(cor('verde').toUpperCase()).toBe('#1F4836');
+    expect(cor('grafico').toUpperCase()).toBe('#FFFFFF');
+    expect(cor('texto').toUpperCase()).toBe('#FFFFFF');
+  });
+
+  it('os apelidos do Tailwind existem para os tokens novos', () => {
+    const css = readFileSync('src/index.css', 'utf8');
+    for (const nome of ['ouro', 'ouro-escuro', 'voce-fundo', 'voce']) {
+      expect(css).toContain(`--color-${nome}: var(--cor-${nome});`);
+    }
   });
 });
 
 describe('superfície da frase de posição (.frase-voce, FraseVoce)', () => {
   const css = readFileSync('src/index.css', 'utf8');
   const bloco = css.match(/\.frase-voce\s*\{([^}]*)\}/)?.[1] ?? '';
-  const mistura = bloco.match(/background-color:\s*color-mix\(in srgb,\s*var\(--cor-tinta\)\s*(\d+)%,\s*var\(--cor-grafico\)\)/);
 
-  /** Cor opaca de `percentual`% da tinta sobre o creme (mistura em sRGB, como o color-mix do CSS). */
-  function fundoDaFrase(): string {
-    if (!mistura) throw new Error('.frase-voce deve ter fundo opaco: color-mix(in srgb, var(--cor-tinta) N%, var(--cor-grafico))');
-    const t = Number(mistura[1]) / 100;
-    const a = cor('tinta');
-    const b = cor('grafico');
-    const canal = (h: string, i: number) => Number.parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16);
-    return `#${[0, 1, 2].map((i) => Math.round(canal(a, i) * t + canal(b, i) * (1 - t)).toString(16).padStart(2, '0')).join('')}`;
-  }
-
-  it('o fundo da frase é opaco (creme com tinta), nunca transparente sobre o fundo escuro do site', () => {
-    expect(mistura).not.toBeNull();
+  it('o fundo da frase é a faixa suave dourada (opaca), com contorno preto-tinta e faixa dourada na lateral', () => {
+    expect(bloco).toMatch(/background-color:\s*var\(--cor-voce-fundo\)/);
     expect(bloco).not.toMatch(/transparent/);
+    expect(bloco).toMatch(/border:[^;]*var\(--cor-tinta\)/);
+    expect(bloco).toMatch(/box-shadow:\s*inset[^;]*var\(--cor-voce\)/);
   });
 
   const textos: Array<[string, string]> = [
@@ -159,12 +203,12 @@ describe('superfície da frase de posição (.frase-voce, FraseVoce)', () => {
     ['tinta (texto de gráfico)', 'tinta'],
   ];
   it.each(textos)('%s sobre o fundo da frase >= 4,5', (_r, texto) => {
-    expect(razaoContraste(cor(texto), fundoDaFrase())).toBeGreaterThanOrEqual(4.5);
+    expect(razaoContraste(cor(texto), cor('voce-fundo'))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('bordas dos selos (fundo-2, erro, verde) sobre o fundo da frase >= 3', () => {
     for (const borda of ['fundo-2', 'erro', 'verde']) {
-      expect(razaoContraste(cor(borda), fundoDaFrase())).toBeGreaterThanOrEqual(3);
+      expect(razaoContraste(cor(borda), cor('voce-fundo'))).toBeGreaterThanOrEqual(3);
     }
   });
 });

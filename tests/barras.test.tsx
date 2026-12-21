@@ -146,6 +146,24 @@ describe('Barras com a Figura 34 real (giros por ano)', () => {
     expect(container.querySelectorAll('[data-voce]')).toHaveLength(1);
   });
 
+  it('a barra do "Você" é dourada com contorno preto, com losango, rótulo em negrito e faixa suave na linha', () => {
+    const { container } = render(
+      <Barras itens={GIROS} ufsDestaque={['PR']} unidade="" casas={1} valorProdutor={2} rotuloProdutor="Você" />,
+    );
+    const barra = container.querySelector('[data-voce]') as HTMLElement;
+    const preenchimento = barra.querySelector('[data-preenchimento]') as HTMLElement;
+    expect(preenchimento.className).toMatch(/\bbg-voce\b/);
+    expect(preenchimento.className).toMatch(/\bbarra-voce\b/);
+    const linha = barra.parentElement as HTMLElement;
+    expect(linha.className).toMatch(/\blinha-voce\b/);
+    expect(linha.querySelector('.marcador-voce')).not.toBeNull();
+    expect(linha.querySelector('[data-rotulo]')?.className).toMatch(/font-bold/);
+    // as outras linhas (inclusive a do estado em destaque) não ganham a cor nem a faixa do "Você"
+    const outras = [...container.querySelectorAll('[data-preenchimento]')].filter((p) => p !== preenchimento);
+    for (const o of outras) expect(o.className).not.toMatch(/bg-voce|barra-voce/);
+    expect(container.querySelectorAll('.linha-voce')).toHaveLength(1);
+  });
+
   it('rotuloProdutor personalizado aparece no rótulo e no aria-label', () => {
     render(<Barras itens={GIROS} ufsDestaque={[]} unidade="" casas={1} valorProdutor={2} rotuloProdutor="Minha fazenda" />);
     expect(screen.getByRole('img', { name: 'Minha fazenda: 2,0' })).toBeInTheDocument();

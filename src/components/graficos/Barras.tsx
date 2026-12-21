@@ -26,7 +26,7 @@ interface BarrasProps {
 
 /**
  * Barras horizontais, uma por linha, como o motor `bars` do HTML do cliente: estado selecionado em
- * `--cor-destaque-estado` (e rótulo em negrito), produtor em `--cor-voce` com losango, linha tracejada da média.
+ * `--cor-destaque-estado` (e rótulo em negrito), produtor em `--cor-voce` (dourado) com contorno preto, losango e faixa `--cor-voce-fundo`, linha tracejada da média.
  */
 export function Barras({
   itens,
@@ -65,14 +65,14 @@ export function Barras({
       )}
       <div className="flex flex-col gap-1.5" style={{ '--lw': larguraRotulo } as CSSProperties}>
         {linhas.map((l, i) => {
-          const fundo = l.voce ? 'bg-voce' : l.destaque ? 'bg-destaque-estado' : fundoDaSerie(l.serie);
+          const fundo = l.voce ? 'bg-voce barra-voce' : l.destaque ? 'bg-destaque-estado' : fundoDaSerie(l.serie);
           const valorImpresso = l.valorTexto ?? texto(l.valor);
           const nomeAcessivel = `${rotuloAcessivel(l.rotulo)}: ${valorImpresso}${l.destaque ? ', selecionado' : ''}`;
           return (
             <div
               key={`${i}-${l.rotulo}`}
               className={`${LINHA_ROTULADA} min-h-7 items-center gap-x-2 gap-y-0.5 rounded-chip py-0.5 ${
-                l.destaque ? 'bg-destaque-estado-suave' : ''
+                l.destaque ? 'bg-destaque-estado-suave' : l.voce ? 'linha-voce' : ''
               }`}
             >
               <span

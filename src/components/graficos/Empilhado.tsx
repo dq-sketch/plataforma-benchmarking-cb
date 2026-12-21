@@ -86,7 +86,7 @@ export function Empilhado({
             <div
               key={`${i}-${l.rotulo}`}
               className={`${LINHA_ROTULADA} items-center gap-x-2 gap-y-1 rounded-chip py-0.5 ${
-                destaque ? 'bg-destaque-estado-suave' : ''
+                destaque ? 'bg-destaque-estado-suave' : l.voce ? 'linha-voce' : ''
               }`}
             >
               <span

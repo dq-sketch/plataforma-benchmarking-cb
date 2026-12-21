@@ -40,7 +40,7 @@ export function Faixas({ linhas, unidade, casas, voce, max }: FaixasProps) {
         </span>
         {meuTexto !== null && (
           <span className="inline-flex items-center gap-1.5 font-bold">
-            <i aria-hidden="true" className="inline-block h-4 border-l-4 border-voce" />
+            <i aria-hidden="true" className="legenda-faixa-voce" />
             Você: {meuTexto}
           </span>
         )}

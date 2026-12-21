@@ -161,6 +161,7 @@ describe('linha "Você"', () => {
     expect(linha.querySelector('[data-rotulo]')?.className).toMatch(/font-bold/);
     expect(barraDe(container, 'Você')).toHaveAttribute('data-voce');
     expect(barraDe(container, 'Você').className).toMatch(/anel-voce/);
+    expect(linha.className).toMatch(/\blinha-voce\b/);
     expect(linha.querySelector('[data-detalhe]')?.textContent).toBe('Volumoso 30,0%Concentrado 70,0%');
     expect(container.querySelectorAll('[data-detalhe]')).toHaveLength(1);
     // as cores das séries seguem `classes`

@@ -78,8 +78,17 @@ function eixoDe(valores: number[]): { eixoMin: number; eixoMax: number } {
 
 type Candidato = { chave: ChaveRotulo; texto: string; marco: number; contorno: boolean };
 
-function ocupacao(pos: number, texto: string, larguraCaractere: number): { alinhar: RotuloRegua['alinhar']; de: number; ate: number } {
-  const largura = texto.length * larguraCaractere;
+/**
+ * Comprimento estimado do rótulo, em caracteres. O "você" é em negrito e vem numa etiqueta com contorno e respiro: ocupa
+ * cerca de 10% mais que o texto normal, mais o equivalente a três caracteres (o rótulo "(calculado, aproximado)" é longo
+ * e, subestimado, sai da régua).
+ */
+function comprimentoEstimado(chave: ChaveRotulo, texto: string): number {
+  return chave === 'voce' ? texto.length * 1.1 + 3 : texto.length;
+}
+
+function ocupacao(pos: number, comprimento: number, larguraCaractere: number): { alinhar: RotuloRegua['alinhar']; de: number; ate: number } {
+  const largura = comprimento * larguraCaractere;
   if (pos - largura / 2 < 0) return { alinhar: 'inicio', de: pos, ate: pos + largura };
   if (pos + largura / 2 > 100) return { alinhar: 'fim', de: pos - largura, ate: pos };
   return { alinhar: 'centro', de: pos - largura / 2, ate: pos + largura / 2 };
@@ -153,10 +162,12 @@ export function montarRegua(
     const c = candidatos.find((x) => x.chave === chave);
     if (!c) continue;
     const posTexto = limitar(c.marco, POS_MIN, POS_MAX);
-    const { alinhar, de, ate } = ocupacao(posTexto, c.texto, larguraCaractere);
+    const comprimento = comprimentoEstimado(c.chave, c.texto);
+    const { alinhar, de, ate } = ocupacao(posTexto, comprimento, larguraCaractere);
     const pertoDaMediana =
       chave === 'media' && marcoDaMediana !== undefined && Math.abs(c.marco - marcoDaMediana) < DISTANCIA_MEDIA_MEDIANA;
-    const quebra = c.texto.length * larguraCaractere > LARGURA_PARA_QUEBRAR;
+    // Também quebra o que, alinhado à posição da marca, passaria da borda da régua (rótulo largo com a marca longe das pontas).
+    const quebra = comprimento * larguraCaractere > LARGURA_PARA_QUEBRAR || de < 0 || ate > 100;
     let linha = quebra ? Math.max(0, ...colocados.map((o) => o.linha + (o.quebra ? 1 : 0))) + 1 : pertoDaMediana ? 2 : 1;
     while (
       !quebra &&

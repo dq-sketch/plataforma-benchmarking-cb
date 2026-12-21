@@ -322,6 +322,18 @@ describe('montarRegua: rótulo mais largo que a régua (letra do aparelho muito 
     }
   });
 
+  it('"você (calculado, aproximado) ≈ 6,6" (negrito, em etiqueta) é largo: com a marca longe das pontas passaria da borda da régua e por isso quebra; o "(calculado)" curto não', () => {
+    const estCa = estatisticaDaAmostra(base2026, 'machos', 'ca')!;
+    for (const largura of [LARGURA_CARACTERE, (LARGURA_CARACTERE * 296) / 260]) {
+      const longo = montarRegua(estCa, 1, 6.6, true, largura, true, [], true, 1);
+      expect(rotulo(longo, 'voce')!.texto).toBe('você (calculado, aproximado) ≈ 6,6');
+      expect(rotulo(longo, 'voce')!.quebra, `largura ${largura}`).toBe(true);
+    }
+    const curto = montarRegua(estCa, 1, 6.6, true, LARGURA_CARACTERE, true, [], false, 1);
+    expect(rotulo(curto, 'voce')!.texto).toBe('você (calculado) 6,6');
+    expect(rotulo(curto, 'voce')!.quebra).toBe(false);
+  });
+
   it('com letra normal nenhum rótulo quebra', () => {
     const g = montarRegua(est, 1, 143, true, LARGURA_CARACTERE, true);
     expect(g.rotulos.some((r) => r.quebra)).toBe(false);

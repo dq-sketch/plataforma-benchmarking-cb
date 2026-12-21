@@ -145,7 +145,7 @@ const TABELA_38 = definirFigura({
         {NOTA_MORTALIDADE_NAO_CONFERIDA}
       </p>
       <FraseVoce
-        indicador={{ unidade: '%', casas: 2, direcao: 'menor' }}
+        indicador={{ unidade: '%', casas: 2 }}
         valor={ctx.valor('mort')}
         estatistica={estatisticaDeMortalidade()}
       />

@@ -48,6 +48,8 @@ const COM_CONCLUSAO_FIXA = ORD.filter((f) => f !== 'Tabela por estado');
 
 // Proibido em qualquer texto da página (regras do plano): estimativas de posição, "25%", acusação de erro.
 const PROIBIDO = /confira|erro de digita|~\s?\d|\b25%|melhor que \d+%|pior que \d+%|estimad|regra de bolso/i;
+/** Palavras de julgamento que a frase do produtor nunca usa (acima/abaixo da média não é desempenho). */
+const JULGAMENTO = /Favorável|Desfavorável|Intermediário|Sem julgamento|Melhor|Pior/;
 
 const regiao = (nome: string) => within(screen.getByRole('region', { name: nome }));
 
@@ -208,24 +210,24 @@ describe('Tabela 18 e Tabela 20: réguas de machos e fêmeas em blocos separados
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('GMD de machos 1,7: frase com "+6%" no bloco de machos; nada no de fêmeas', () => {
+  it('GMD de machos 1,7: frase com "6% acima da média" ao lado do valor, no bloco de machos; nada no de fêmeas', () => {
     render(<>{figura('Tabela 20').grafico(ctxCom([], { 'machos.gmd': '1,7' }))}</>);
     const gmd = regiao('Machos').getByRole('group', { name: 'GMD' }).parentElement as HTMLElement;
     const frase = within(gmd).getByText(/Você:/).closest('p') as HTMLElement;
     expect(normalizar(frase.textContent ?? '')).toBe(
-      'Você: 1,7 kg/cab./dia · acima da média (+6%) · Favorável · Melhor que a mediana e a média — Melhor que pelo menos metade das propriedades da amostra',
+      'Você: 1,7 kg/cab./dia · 6% acima da média · Acima da mediana — Maior que o valor de pelo menos metade das propriedades da amostra',
     );
     expect(regiao('Fêmeas').queryByText(/Você:/)).toBeNull();
     expect(document.querySelectorAll('.frase-voce')).toHaveLength(1);
   });
 
-  it('EB de fêmeas 180: "Desfavorável" no bloco de fêmeas, e os rótulos da mediana (174,0) e da média (173,8) não ficam na mesma linha', () => {
+  it('EB de fêmeas 180: "4% acima da média" no bloco de fêmeas, e os rótulos da mediana (174,0) e da média (173,8) não ficam na mesma linha', () => {
     render(<>{figura('Tabela 20').grafico(ctxCom([], { 'femeas.eb': '180' }))}</>);
     const eb = regiao('Fêmeas').getByRole('group', { name: 'Eficiência biológica' });
     const frase = within(eb.parentElement as HTMLElement).getByText(/Você:/).closest('p') as HTMLElement;
-    expect(frase.textContent).toContain('Desfavorável');
-    expect(frase.textContent).toContain('acima da média (+4%)');
-    expect(frase.textContent).toContain('Pior que a mediana e a média');
+    expect(frase.textContent).toContain('4% acima da média');
+    expect(frase.textContent).toContain('Acima da mediana');
+    expect(frase.textContent).not.toMatch(JULGAMENTO);
     expect(rotuloDaRegua(eb, 'mediana')).toBe('mediana 174,0');
     expect(rotuloDaRegua(eb, 'media')).toBe('média 173,8');
     const linha = (chave: string) => eb.querySelector(`[data-rotulo-regua][data-chave="${chave}"]`)?.getAttribute('data-linha');
@@ -244,8 +246,8 @@ describe('Tabela 18 e Tabela 20: réguas de machos e fêmeas em blocos separados
   });
 
   it.each([
-    ['acima do máximo', '9', '+463%'],
-    ['abaixo do mínimo', '0,2', '−88%'],
+    ['acima do máximo', '9', '463% acima da média'],
+    ['abaixo do mínimo', '0,2', '88% abaixo da média'],
   ])('GMD de machos %s da amostra: a régua estica, a frase é a normal e não há alerta', (_nome, digitado, percentual) => {
     const { container } = render(<>{figura('Tabela 20').grafico(ctxCom([], { 'machos.gmd': digitado }))}</>);
     expect(screen.queryByRole('alert')).toBeNull();
@@ -253,16 +255,16 @@ describe('Tabela 18 e Tabela 20: réguas de machos e fêmeas em blocos separados
     const gmd = regiao('Machos').getByRole('group', { name: 'GMD' });
     expect(gmd.querySelector('[data-marcador="voce"]')).not.toBeNull();
     const frase = within(gmd.parentElement as HTMLElement).getByText(/Você:/).closest('p') as HTMLElement;
-    expect(frase.textContent).toContain(`(${percentual})`);
+    expect(frase.textContent).toContain(percentual);
     expect(container.textContent).not.toMatch(PROIBIDO);
   });
 
-  it('indicador neutro (peso de entrada): "Sem julgamento", sem melhor nem pior', () => {
+  it('indicador neutro (peso de entrada): a mesma frase percentual, sem julgamento nem melhor/pior', () => {
     render(<>{figura('Tabela 18').grafico(ctxCom([], { 'machos.peso_entrada': '400' }))}</>);
     const frase = regiao('Machos').getByText(/Você:/).closest('p') as HTMLElement;
-    expect(frase.textContent).toContain('Sem julgamento');
-    expect(frase.textContent).toContain('Acima da mediana e da média');
-    expect(frase.textContent).not.toMatch(/Melhor|Pior|Favorável|Desfavorável/);
+    expect(frase.textContent).toContain('5% acima da média');
+    expect(frase.textContent).toContain('Acima da mediana');
+    expect(frase.textContent).not.toMatch(JULGAMENTO);
   });
 
   it('idade não existe na ferramenta: nem régua, nem frase, nem texto, mesmo que haja idade digitada em estado antigo', () => {
@@ -540,15 +542,17 @@ describe('Tabela 38: mortalidade por estado', () => {
     expect(container.querySelectorAll('[data-voce-faixa]')).toHaveLength(15);
     const frase = container.querySelector('.frase-voce') as HTMLElement;
     expect(frase.textContent).toContain('Você: 0,43%');
-    expect(frase.textContent).toContain('na média');
+    expect(frase.textContent).toContain('Igual à média');
+    expect(frase.textContent).not.toMatch(JULGAMENTO);
     expect(frase.textContent).not.toMatch(PROIBIDO);
   });
 
-  it('mortalidade acima do máximo (1,5%): eixo esticado, "Pior que a mediana e a média", sem alerta', () => {
+  it('mortalidade acima do máximo (1,5%): eixo esticado, "249% acima da média", sem julgamento nem alerta', () => {
     const { container } = render(<>{figura('Tabela 38').grafico(ctxCom([], { 'extras.mortalidade': '1,5' }))}</>);
     const frase = container.querySelector('.frase-voce') as HTMLElement;
-    expect(frase.textContent).toContain('acima da média (+249%)');
-    expect(frase.textContent).toContain('Pior que a mediana e a média');
+    expect(frase.textContent).toContain('249% acima da média');
+    expect(frase.textContent).toContain('Acima da mediana');
+    expect(frase.textContent).not.toMatch(JULGAMENTO);
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -611,7 +615,7 @@ describe('capítulo inteiro no Renderizador', () => {
 });
 
 describe('na página inteira (App)', () => {
-  it('digitar o GMD de machos 1,7 e escolher GO mostra "+6%" nos índices e o destaque na tabela por estado', async () => {
+  it('digitar o GMD de machos 1,7 e escolher GO mostra "6% acima da média" nos índices e o destaque na tabela por estado', async () => {
     window.sessionStorage.clear();
     renderizarAppAberto();
     abrirMeusIndices();
@@ -619,7 +623,7 @@ describe('na página inteira (App)', () => {
     const secao = within(document.getElementById('indices') as HTMLElement);
     expect(secao.queryByText(/Você:/)).toBeNull();
     await user.type(screen.getByRole('textbox', { name: /Ganho médio diário \(GMD\).*machos/ }), '1,7');
-    expect((await secao.findByText(/Você: /)).closest('p')?.textContent).toContain('acima da média (+6%)');
+    expect((await secao.findByText(/Você:/)).closest('p')?.textContent).toContain('6% acima da média');
     await user.click(screen.getByRole('button', { name: 'Goiás (GO)' }));
     const cartao = secao.getByRole('article', { name: /Tabela por estado/ });
     await user.click(within(cartao).getByRole('button', { name: 'GMD' }));
@@ -663,14 +667,15 @@ describe('notas de interpretação dos indicadores (Indicador.nota) sob a régua
     expect(notasDe(container)).toEqual({ diaria: NOTAS.diaria });
   });
 
-  it('a nota aparece com ou sem número do produtor e não muda o veredito', () => {
+  it('a nota aparece com ou sem número do produtor e não muda a comparação', () => {
     const vazio = render(<>{figura('Tabela 20').grafico(ctxCom([]))}</>);
     const semNumero = notasDe(vazio.container);
     vazio.unmount();
     const { container } = render(<>{figura('Tabela 20').grafico(ctxCom([], { 'machos.eb': '120', 'femeas.eb': '200' }))}</>);
     expect(notasDe(container)).toEqual(semNumero);
     const frases = [...container.querySelectorAll('.frase-voce')].map((f) => f.textContent);
-    expect(frases.some((t) => t?.includes('Melhor que a mediana e a média'))).toBe(true);
-    expect(frases.some((t) => t?.includes('Pior que a mediana e a média'))).toBe(true);
+    expect(frases.some((t) => t?.includes('abaixo da média') && t.includes('Abaixo da mediana'))).toBe(true);
+    expect(frases.some((t) => t?.includes('acima da média') && t.includes('Acima da mediana'))).toBe(true);
+    expect(frases.some((t) => JULGAMENTO.test(t ?? ''))).toBe(false);
   });
 });

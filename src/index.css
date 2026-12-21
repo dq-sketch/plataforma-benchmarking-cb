@@ -392,6 +392,24 @@
     box-shadow: inset 0.375rem 0 0 var(--cor-voce); /* faixa dourada na lateral, dentro do contorno preto */
     padding-left: 1.125rem;
   }
+  /* Valor do produtor na frase: chip dourado com contorno preto-tinta (texto preto sobre o dourado >= 4,5:1). */
+  .chip-voce-valor {
+    display: inline-block;
+    border-radius: var(--radius-chip);
+    padding: 0 0.5rem;
+    background-color: var(--cor-voce);
+    border: 0.125rem solid var(--cor-tinta);
+    color: var(--cor-tinta);
+  }
+  /* Diferença percentual contra a média, ao lado do valor: contorno preto-tinta sobre fundo branco (texto preto sobre branco >= 4,5:1). */
+  .chip-voce-diferenca {
+    display: inline-block;
+    border-radius: var(--radius-chip);
+    padding: 0 0.5rem;
+    background-color: var(--cor-grafico);
+    border: 0.125rem solid var(--cor-tinta);
+    color: var(--cor-tinta);
+  }
 }
 
 /*

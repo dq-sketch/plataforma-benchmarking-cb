@@ -135,11 +135,11 @@ describe('Tabela 29: custos com referência única', () => {
     expect(base2026.depreciacao).toEqual({ inclui: 2.35, naoInclui: 1.82 });
   });
 
-  it('diária de 15,00: frase com a posição contra a média 14,44 e "Menor é melhor" de custo', () => {
+  it('diária de 15,00: frase com a diferença percentual contra a média 14,44', () => {
     abrir({ 'custos.diaria': '15' });
     const frase = within(regua('Diária').parentElement as HTMLElement).getByText(/Você:/).closest('p') as HTMLElement;
     expect(normalizar(frase.textContent ?? '')).toBe(
-      'Você: 15,00 R$/cab./dia · acima da média (+4%) · Desfavorável · Pior que a mediana e a média — Pior que pelo menos metade das propriedades da amostra',
+      'Você: 15,00 R$/cab./dia · 4% acima da média · Acima da mediana — Maior que o valor de pelo menos metade das propriedades da amostra',
     );
     expect(document.querySelectorAll('.frase-voce')).toHaveLength(1);
   });
@@ -152,11 +152,11 @@ describe('Tabela 29: custos com referência única', () => {
     expect(container.textContent).not.toMatch(PROIBIDO);
   });
 
-  it('custo digitado abaixo do mínimo: frase "Favorável", sem alerta', () => {
+  it('custo digitado abaixo do mínimo: "86% abaixo da média", sem julgamento nem alerta', () => {
     abrir({ 'custos.custo_operacional': '0,3' });
     const frase = within(regua('Custo operacional').parentElement as HTMLElement).getByText(/Você:/).closest('p') as HTMLElement;
-    expect(frase.textContent).toContain('Favorável');
-    expect(frase.textContent).toContain('abaixo da média (−86%)');
+    expect(frase.textContent).not.toMatch(/Favorável|Desfavorável|Intermediário|Sem julgamento|Melhor|Pior/);
+    expect(frase.textContent).toContain('86% abaixo da média');
     expect(screen.queryByRole('alert')).toBeNull();
   });
 

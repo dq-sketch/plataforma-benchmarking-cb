@@ -197,18 +197,28 @@ describe('superfície da frase de posição (.frase-voce, FraseVoce)', () => {
   });
 
   const textos: Array<[string, string]> = [
-    ['texto escuro (frase e selos intermediário, neutro, sem referência)', 'texto-escuro'],
-    ['texto de erro (selo desfavorável)', 'erro'],
+    ['texto escuro (frase)', 'texto-escuro'],
     ['verde (texto)', 'verde'],
-    ['tinta (texto de gráfico)', 'tinta'],
+    ['tinta (texto de gráfico e dos chips)', 'tinta'],
   ];
   it.each(textos)('%s sobre o fundo da frase >= 4,5', (_r, texto) => {
     expect(razaoContraste(cor(texto), cor('voce-fundo'))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('bordas dos selos (fundo-2, erro, verde) sobre o fundo da frase >= 3', () => {
-    for (const borda of ['fundo-2', 'erro', 'verde']) {
-      expect(razaoContraste(cor(borda), cor('voce-fundo'))).toBeGreaterThanOrEqual(3);
-    }
+  it('chip dourado do valor (.chip-voce-valor): tinta sobre o dourado >= 4,5 e contorno tinta sobre o fundo da frase >= 3', () => {
+    const chip = css.match(/\.chip-voce-valor\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(chip).toMatch(/background-color:\s*var\(--cor-voce\)/);
+    expect(chip).toMatch(/color:\s*var\(--cor-tinta\)/);
+    expect(chip).toMatch(/border:[^;]*var\(--cor-tinta\)/);
+    expect(razaoContraste(cor('tinta'), cor('voce'))).toBeGreaterThanOrEqual(4.5);
+    expect(razaoContraste(cor('tinta'), cor('voce-fundo'))).toBeGreaterThanOrEqual(3);
+  });
+
+  it('chip da diferença percentual (.chip-voce-diferenca): tinta sobre branco >= 4,5 e contorno tinta sobre o fundo da frase >= 3', () => {
+    const chip = css.match(/\.chip-voce-diferenca\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(chip).toMatch(/background-color:\s*var\(--cor-grafico\)/);
+    expect(chip).toMatch(/color:\s*var\(--cor-tinta\)/);
+    expect(razaoContraste(cor('tinta'), cor('grafico'))).toBeGreaterThanOrEqual(4.5);
+    expect(razaoContraste(cor('tinta'), cor('voce-fundo'))).toBeGreaterThanOrEqual(3);
   });
 });

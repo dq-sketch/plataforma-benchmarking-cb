@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { base2026, estatisticaDaAmostra } from '../src/data/base';
 import { indicadorPorId } from '../src/data/indicadores';
-import { compararComAmostra, diferencaPercentual, formatarDiferenca, relacionar } from '../src/lib/comparacao';
+import { compararComAmostra, descreverDiferenca, relacionar } from '../src/lib/comparacao';
 import type { Comparacao } from '../src/lib/comparacao';
 import type { Estatistica, Indicador } from '../src/data/tipos';
 
@@ -12,8 +12,6 @@ const estGmd = estatisticaDaAmostra(base2026, 'machos', 'gmd');
 const estEb = estatisticaDaAmostra(base2026, 'femeas', 'eb');
 const estPeso = estatisticaDaAmostra(base2026, 'machos', 'peso_entrada');
 
-const APOIO_MELHOR = 'Melhor que pelo menos metade das propriedades da amostra';
-const APOIO_PIOR = 'Pior que pelo menos metade das propriedades da amostra';
 const APOIO_MAIOR = 'Maior que o valor de pelo menos metade das propriedades da amostra';
 const APOIO_MENOR = 'Menor que o valor de pelo menos metade das propriedades da amostra';
 
@@ -61,73 +59,61 @@ describe('relacionar (tolerância de meia unidade da última casa)', () => {
   });
 });
 
-describe('compararComAmostra com dados reais', () => {
-  it('GMD machos (mediana 1,6, média 1,6): 1,8 é melhor que ambas', () => {
+describe('compararComAmostra com dados reais (relação neutra com a mediana)', () => {
+  it('GMD machos (mediana 1,6): 1,8 é acima da mediana', () => {
     expect(compararComAmostra(1.8, gmd, estGmd)).toEqual({
-      veredito: 'melhor_ambas',
-      julgamento: 'favoravel',
+      relacaoMediana: 'acima',
       foraDoIntervalo: null,
-      titulo: 'Melhor que a mediana e a média',
-      apoio: APOIO_MELHOR,
+      titulo: 'Acima da mediana',
+      apoio: APOIO_MAIOR,
     });
   });
 
-  it('GMD machos: 1,4 é pior que ambas', () => {
+  it('GMD machos: 1,4 é abaixo da mediana', () => {
     expect(compararComAmostra(1.4, gmd, estGmd)).toEqual({
-      veredito: 'pior_ambas',
-      julgamento: 'desfavoravel',
+      relacaoMediana: 'abaixo',
       foraDoIntervalo: null,
-      titulo: 'Pior que a mediana e a média',
-      apoio: APOIO_PIOR,
+      titulo: 'Abaixo da mediana',
+      apoio: APOIO_MENOR,
     });
   });
 
   it('GMD machos: 1,6 está na mediana, sem frase de apoio', () => {
     expect(compararComAmostra(1.6, gmd, estGmd)).toEqual({
-      veredito: 'na_mediana',
-      julgamento: 'intermediario',
+      relacaoMediana: 'igual',
       foraDoIntervalo: null,
       titulo: 'Na mediana',
       apoio: null,
     });
   });
 
-  it('fora do intervalo é independente do veredito e sem tolerância', () => {
+  it('fora do intervalo é independente da relação e sem tolerância', () => {
     expect(compararComAmostra(2.5, gmd, estGmd).foraDoIntervalo).toBe('acima_max');
-    expect(compararComAmostra(2.5, gmd, estGmd).veredito).toBe('melhor_ambas');
+    expect(compararComAmostra(2.5, gmd, estGmd).relacaoMediana).toBe('acima');
     expect(compararComAmostra(1.3, gmd, estGmd).foraDoIntervalo).toBeNull();
     expect(compararComAmostra(1.2, gmd, estGmd).foraDoIntervalo).toBe('abaixo_min');
     expect(compararComAmostra(2.2, gmd, estGmd).foraDoIntervalo).toBeNull();
     expect(compararComAmostra(2.21, gmd, estGmd).foraDoIntervalo).toBe('acima_max');
   });
 
-  it('EB fêmeas (menor é melhor; média 173,8 < mediana 174,0)', () => {
-    expect(compararComAmostra(170, eb, estEb)).toMatchObject({
-      veredito: 'melhor_ambas',
-      julgamento: 'favoravel',
-      apoio: APOIO_MELHOR,
-    });
-    expect(compararComAmostra(180, eb, estEb)).toMatchObject({
-      veredito: 'pior_ambas',
-      julgamento: 'desfavoravel',
-      apoio: APOIO_PIOR,
-    });
-    // abaixo da mediana (melhor) e acima da média (pior)
+  it('EB fêmeas (menor é melhor no relatório; média 173,8 < mediana 174,0): a relação é só com a mediana', () => {
+    expect(compararComAmostra(170, eb, estEb)).toMatchObject({ relacaoMediana: 'abaixo', titulo: 'Abaixo da mediana', apoio: APOIO_MENOR });
+    expect(compararComAmostra(180, eb, estEb)).toMatchObject({ relacaoMediana: 'acima', titulo: 'Acima da mediana', apoio: APOIO_MAIOR });
+    // abaixo da mediana, acima da média: a média não entra mais no título
     expect(compararComAmostra(173.9, eb, estEb)).toEqual({
-      veredito: 'entre',
-      julgamento: 'intermediario',
+      relacaoMediana: 'abaixo',
       foraDoIntervalo: null,
-      titulo: 'Entre a mediana e a média',
-      apoio: APOIO_MELHOR,
+      titulo: 'Abaixo da mediana',
+      apoio: APOIO_MENOR,
     });
+    expect(compararComAmostra(173.96, eb, estEb)).toMatchObject({ relacaoMediana: 'igual', titulo: 'Na mediana', apoio: null });
   });
 
-  it('peso de entrada machos (neutro): 400 é acima da mediana e da média, sem julgamento', () => {
+  it('peso de entrada machos (neutro): 400 é acima da mediana', () => {
     expect(compararComAmostra(400, pesoEntrada, estPeso)).toEqual({
-      veredito: 'melhor_ambas',
-      julgamento: 'neutro',
+      relacaoMediana: 'acima',
       foraDoIntervalo: null,
-      titulo: 'Acima da mediana e da média',
+      titulo: 'Acima da mediana',
       apoio: APOIO_MAIOR,
     });
   });
@@ -135,8 +121,7 @@ describe('compararComAmostra com dados reais', () => {
 
 describe('compararComAmostra: sem referência', () => {
   const esperado: Comparacao = {
-    veredito: 'sem_referencia',
-    julgamento: 'sem_referencia',
+    relacaoMediana: null,
     foraDoIntervalo: null,
     titulo: 'Sem referência disponível',
     apoio: null,
@@ -158,157 +143,29 @@ describe('compararComAmostra: sem referência', () => {
   });
 });
 
-describe('compararComAmostra: média nula (só a mediana)', () => {
-  const e = est({ min: 1, media: null, mediana: 2, max: 3 });
-
-  it('direcional maior', () => {
-    expect(compararComAmostra(2.5, indicador('maior'), e)).toMatchObject({
-      veredito: 'melhor_ambas',
-      julgamento: 'favoravel',
-      titulo: 'Melhor que a mediana',
-      apoio: APOIO_MELHOR,
-    });
-    expect(compararComAmostra(1.5, indicador('maior'), e)).toMatchObject({
-      veredito: 'pior_ambas',
-      julgamento: 'desfavoravel',
-      titulo: 'Pior que a mediana',
-      apoio: APOIO_PIOR,
-    });
-    expect(compararComAmostra(2, indicador('maior'), e)).toMatchObject({
-      veredito: 'na_mediana',
-      julgamento: 'intermediario',
-      titulo: 'Na mediana',
-      apoio: null,
-    });
-  });
-
-  it('direcional menor inverte o sentido', () => {
-    expect(compararComAmostra(1.5, indicador('menor'), e)).toMatchObject({
-      veredito: 'melhor_ambas',
-      titulo: 'Melhor que a mediana',
-    });
-    expect(compararComAmostra(2.5, indicador('menor'), e)).toMatchObject({
-      veredito: 'pior_ambas',
-      titulo: 'Pior que a mediana',
-    });
-  });
-
-  it('neutro', () => {
-    expect(compararComAmostra(2.5, indicador('neutro'), e)).toMatchObject({
-      veredito: 'melhor_ambas',
-      julgamento: 'neutro',
-      titulo: 'Acima da mediana',
-      apoio: APOIO_MAIOR,
-    });
-    expect(compararComAmostra(1.5, indicador('neutro'), e)).toMatchObject({
-      veredito: 'pior_ambas',
-      julgamento: 'neutro',
-      titulo: 'Abaixo da mediana',
-      apoio: APOIO_MENOR,
-    });
-    expect(compararComAmostra(2, indicador('neutro'), e)).toMatchObject({
-      veredito: 'na_mediana',
-      julgamento: 'neutro',
-      titulo: 'Na mediana',
-      apoio: null,
-    });
-  });
-});
-
-describe('compararComAmostra: tabela de direção e ordem de média e mediana', () => {
-  // mediana 10, média 11 (média > mediana) ou média 9 (média < mediana); 1 casa => tolerância ±0,05
-  // cada linha: [descrição, valor, veredito, julgamento, apoio]
-  const comMediaMaior = est({ min: 5, media: 11, mediana: 10, max: 15 });
-  const comMediaMenor = est({ min: 5, media: 9, mediana: 10, max: 15 });
-
-  // direcao 'maior', média > mediana
-  const maiorMediaMaior: [string, number, string, string, string | null][] = [
-    ['acima de ambas', 12, 'melhor_ambas', 'favoravel', APOIO_MELHOR],
-    ['acima da mediana e abaixo da média', 10.5, 'entre', 'intermediario', APOIO_MELHOR],
-    ['na mediana', 10, 'na_mediana', 'intermediario', null],
-    ['abaixo da mediana (e da média)', 8, 'pior_ambas', 'desfavoravel', APOIO_PIOR],
-    ['acima da mediana e na média', 11, 'entre', 'intermediario', APOIO_MELHOR],
-  ];
-  const maiorMediaMenor: [string, number, string, string, string | null][] = [
-    ['acima de ambas', 12, 'melhor_ambas', 'favoravel', APOIO_MELHOR],
-    ['acima da média e abaixo da mediana', 9.5, 'entre', 'intermediario', APOIO_PIOR],
-    ['na mediana', 10, 'na_mediana', 'intermediario', null],
-    ['abaixo de ambas', 8, 'pior_ambas', 'desfavoravel', APOIO_PIOR],
-    ['abaixo da mediana e na média', 9, 'entre', 'intermediario', APOIO_PIOR],
-  ];
-  // direcao 'menor': os mesmos valores, mas o lado melhor é o de baixo
-  const menorMediaMaior: [string, number, string, string, string | null][] = [
-    ['acima de ambas', 12, 'pior_ambas', 'desfavoravel', APOIO_PIOR],
-    ['acima da mediana e abaixo da média', 10.5, 'entre', 'intermediario', APOIO_PIOR],
-    ['na mediana', 10, 'na_mediana', 'intermediario', null],
-    ['abaixo de ambas', 8, 'melhor_ambas', 'favoravel', APOIO_MELHOR],
-    ['acima da mediana e na média', 11, 'entre', 'intermediario', APOIO_PIOR],
-  ];
-  const menorMediaMenor: [string, number, string, string, string | null][] = [
-    ['acima de ambas', 12, 'pior_ambas', 'desfavoravel', APOIO_PIOR],
-    ['acima da média e abaixo da mediana', 9.5, 'entre', 'intermediario', APOIO_MELHOR],
-    ['na mediana', 10, 'na_mediana', 'intermediario', null],
-    ['abaixo de ambas', 8, 'melhor_ambas', 'favoravel', APOIO_MELHOR],
-    ['abaixo da mediana e na média', 9, 'entre', 'intermediario', APOIO_MELHOR],
-  ];
-
-  const grupos = [
-    ['maior, média > mediana', 'maior', comMediaMaior, maiorMediaMaior],
-    ['maior, média < mediana', 'maior', comMediaMenor, maiorMediaMenor],
-    ['menor, média > mediana', 'menor', comMediaMaior, menorMediaMaior],
-    ['menor, média < mediana', 'menor', comMediaMenor, menorMediaMenor],
-  ] as const;
-
-  for (const [nome, direcao, estatistica, linhas] of grupos) {
-    describe(nome, () => {
-      it.each(linhas)('%s (valor %s)', (_descricao, valor, veredito, julgamento, apoio) => {
-        expect(compararComAmostra(valor, indicador(direcao), estatistica)).toMatchObject({
-          veredito,
-          julgamento,
-          apoio,
-        });
-      });
-    });
-  }
-
-  it('títulos de cada veredito direcional', () => {
-    const d = indicador('maior');
-    expect(compararComAmostra(12, d, comMediaMaior).titulo).toBe('Melhor que a mediana e a média');
-    expect(compararComAmostra(8, d, comMediaMaior).titulo).toBe('Pior que a mediana e a média');
-    expect(compararComAmostra(10.5, d, comMediaMaior).titulo).toBe('Entre a mediana e a média');
-    expect(compararComAmostra(10, d, comMediaMaior).titulo).toBe('Na mediana');
-  });
-});
-
-describe('compararComAmostra: neutro com média e mediana', () => {
-  const n = indicador('neutro');
+describe('compararComAmostra: a mesma frase para indicador neutro, "maior" e "menor"', () => {
   const e = est({ min: 5, media: 11, mediana: 10, max: 15 });
+  const direcoes = ['neutro', 'maior', 'menor'] as const;
 
-  it('títulos e apoios', () => {
-    expect(compararComAmostra(12, n, e)).toMatchObject({
-      veredito: 'melhor_ambas',
-      julgamento: 'neutro',
-      titulo: 'Acima da mediana e da média',
-      apoio: APOIO_MAIOR,
-    });
-    expect(compararComAmostra(8, n, e)).toMatchObject({
-      veredito: 'pior_ambas',
-      julgamento: 'neutro',
-      titulo: 'Abaixo da mediana e da média',
-      apoio: APOIO_MENOR,
-    });
-    expect(compararComAmostra(10.5, n, e)).toMatchObject({
-      veredito: 'entre',
-      julgamento: 'neutro',
-      titulo: 'Entre a mediana e a média',
-      apoio: APOIO_MAIOR,
-    });
-    expect(compararComAmostra(10, n, e)).toMatchObject({
-      veredito: 'na_mediana',
-      julgamento: 'neutro',
-      titulo: 'Na mediana',
-      apoio: null,
-    });
+  it.each([
+    [12, 'Acima da mediana', APOIO_MAIOR],
+    [8, 'Abaixo da mediana', APOIO_MENOR],
+    [10.5, 'Acima da mediana', APOIO_MAIOR],
+    [9.5, 'Abaixo da mediana', APOIO_MENOR],
+    [10, 'Na mediana', null],
+  ])('valor %s contra mediana 10 e média 11', (valor, titulo, apoio) => {
+    for (const direcao of direcoes) {
+      expect(compararComAmostra(valor, indicador(direcao), e)).toMatchObject({ titulo, apoio });
+    }
+  });
+
+  it('média nula: só a mediana, igual para as três direções', () => {
+    const semMedia = est({ min: 1, media: null, mediana: 2, max: 3 });
+    for (const direcao of direcoes) {
+      expect(compararComAmostra(2.5, indicador(direcao), semMedia)).toMatchObject({ titulo: 'Acima da mediana', apoio: APOIO_MAIOR });
+      expect(compararComAmostra(1.5, indicador(direcao), semMedia)).toMatchObject({ titulo: 'Abaixo da mediana', apoio: APOIO_MENOR });
+      expect(compararComAmostra(2, indicador(direcao), semMedia)).toMatchObject({ titulo: 'Na mediana', apoio: null });
+    }
   });
 });
 
@@ -316,9 +173,9 @@ describe('compararComAmostra: tolerância usa as casas do indicador', () => {
   it('com 2 casas, 14,295 e 14,305 em torno de 14,30', () => {
     const custo = indicador('menor', 2);
     const e = est({ min: 10, media: 14.3, mediana: 14.3, max: 20 });
-    expect(compararComAmostra(14.295, custo, e).veredito).toBe('na_mediana');
-    expect(compararComAmostra(14.305, custo, e).veredito).toBe('pior_ambas');
-    expect(compararComAmostra(14.294, custo, e).veredito).toBe('melhor_ambas');
+    expect(compararComAmostra(14.295, custo, e).relacaoMediana).toBe('igual');
+    expect(compararComAmostra(14.305, custo, e).relacaoMediana).toBe('acima');
+    expect(compararComAmostra(14.294, custo, e).relacaoMediana).toBe('abaixo');
   });
 
   it('não lê a nota do indicador', () => {
@@ -328,7 +185,7 @@ describe('compararComAmostra: tolerância usa as casas do indicador', () => {
   });
 });
 
-describe('nenhuma saída fala em 25%', () => {
+describe('nenhuma saída fala em 25% nem em julgamento', () => {
   it('varre títulos e apoios de várias combinações', () => {
     const textos: string[] = [];
     for (const direcao of ['maior', 'menor', 'neutro'] as const) {
@@ -341,80 +198,80 @@ describe('nenhuma saída fala em 25%', () => {
     }
     expect(textos.length).toBeGreaterThan(100);
     expect(textos.some((t) => t.includes('25%'))).toBe(false);
+    expect(textos.some((t) => /melhor|pior|favor|intermedi|julgamento/i.test(t))).toBe(false);
   });
 });
 
-describe('diferencaPercentual e formatarDiferenca (única conta feita sobre o número do produtor)', () => {
-  it('diferença contra a média: (valor − média) / média × 100', () => {
-    expect(diferencaPercentual(1.7, 1.6)).toBeCloseTo(6.25, 10);
-    expect(diferencaPercentual(100, 107.9)).toBeCloseTo(-7.3216, 3);
-    expect(diferencaPercentual(1.6, 1.6)).toBe(0);
+describe('descreverDiferenca (única conta feita sobre o número do produtor)', () => {
+  it('110 contra 100: "10% acima da média"; 90 contra 100: "10% abaixo da média"', () => {
+    expect(descreverDiferenca(110, 100, 1)).toEqual({ texto: '10% acima da média', relacao: 'acima' });
+    expect(descreverDiferenca(90, 100, 1)).toEqual({ texto: '10% abaixo da média', relacao: 'abaixo' });
   });
 
-  it('média zero ou inválida dá NaN (tratado como ausente)', () => {
-    expect(diferencaPercentual(5, 0)).toBeNaN();
-    expect(diferencaPercentual(5, Number.NaN)).toBeNaN();
-    expect(diferencaPercentual(Number.NaN, 5)).toBeNaN();
+  it('1,7 contra a média 1,6 (1 casa): "6% acima da média" (6,25% arredonda para 6)', () => {
+    expect(descreverDiferenca(1.7, 1.6, 1)).toEqual({ texto: '6% acima da média', relacao: 'acima' });
   });
 
-  it('formata com 0 casas e sinal; negativo usa o sinal de menos U+2212', () => {
-    expect(formatarDiferenca(1.7, 1.6, 1)).toBe('+6%');
-    expect(formatarDiferenca(100, 107.9, 1)).toBe('\u22127%');
-    expect(formatarDiferenca(100, 107.9, 1)).not.toContain('-');
-    expect(formatarDiferenca(1.9, 1.6, 1)).toBe('+19%');
-    expect(formatarDiferenca(1.3, 1.6, 1)).toBe('\u221219%');
+  it('o texto não leva sinal "+" nem "−" nem hífen: a palavra dá o sentido', () => {
+    for (const [v, m] of [[1.3, 1.6], [100, 107.9], [1.9, 1.6], [90, 100]] as const) {
+      expect(descreverDiferenca(v, m, 1)?.texto).not.toMatch(/[+\u2212-]/);
+    }
+    expect(descreverDiferenca(100, 107.9, 1)?.texto).toBe('7% abaixo da média');
+    expect(descreverDiferenca(1.3, 1.6, 1)?.texto).toBe('19% abaixo da média');
   });
 
-  it('na média pela tolerância (meia unidade da última casa) não mostra percentual', () => {
-    expect(formatarDiferenca(1.6, 1.6, 1)).toBeNull();
-    expect(formatarDiferenca(1.64, 1.6, 1)).toBeNull();
-    expect(formatarDiferenca(1.55, 1.6, 1)).toBeNull();
-    expect(formatarDiferenca(1.65, 1.6, 1)).toBe('+3%'); // limite superior exclusivo
-    expect(formatarDiferenca(1.549, 1.6, 1)).toBe('\u22123%');
-    expect(formatarDiferenca(14.3, 14.3, 2)).toBeNull();
+  it('igual à média pela tolerância (meia unidade da última casa): "Igual à média"', () => {
+    const igual = { texto: 'Igual à média', relacao: 'igual' };
+    expect(descreverDiferenca(1.6, 1.6, 1)).toEqual(igual);
+    expect(descreverDiferenca(1.64, 1.6, 1)).toEqual(igual);
+    expect(descreverDiferenca(1.55, 1.6, 1)).toEqual(igual);
+    expect(descreverDiferenca(14.3, 14.3, 2)).toEqual(igual);
+    expect(descreverDiferenca(174.04, 174.0, 1)).toEqual(igual);
   });
 
-  it('média nula ou zero: sem percentual', () => {
-    expect(formatarDiferenca(1.7, null, 1)).toBeNull();
-    expect(formatarDiferenca(1.7, 0, 1)).toBeNull();
+  it('limite superior da tolerância é exclusivo; limite inferior é inclusivo', () => {
+    expect(descreverDiferenca(1.65, 1.6, 1)).toEqual({ texto: '3% acima da média', relacao: 'acima' });
+    expect(descreverDiferenca(1.549, 1.6, 1)).toEqual({ texto: '3% abaixo da média', relacao: 'abaixo' });
   });
 
-  it('sem informar as casas, usa as casas da própria média (exemplo do plano)', () => {
-    expect(formatarDiferenca(1.7, 1.6)).toBe('+6%');
-    expect(formatarDiferenca(100, 107.9)).toBe('\u22127%');
-    expect(formatarDiferenca(1.6, 1.6)).toBeNull();
+  it('média ausente, zero ou não finita: null', () => {
+    expect(descreverDiferenca(1.7, null, 1)).toBeNull();
+    expect(descreverDiferenca(1.7, 0, 1)).toBeNull();
+    expect(descreverDiferenca(1.7, Number.NaN, 1)).toBeNull();
+    expect(descreverDiferenca(1.7, Number.POSITIVE_INFINITY, 1)).toBeNull();
   });
 
   it('fora de [mín, máx] da amostra continua sendo só uma diferença (sem aviso)', () => {
-    expect(formatarDiferenca(3, 1.6, 1)).toBe('+88%');
-    expect(formatarDiferenca(1, 1.6, 1)).toBe('\u221238%');
+    expect(descreverDiferenca(3, 1.6, 1)?.texto).toBe('88% acima da média');
+    expect(descreverDiferenca(1, 1.6, 1)?.texto).toBe('38% abaixo da média');
   });
 
-  it('diferença que arredonda para 0% não mostra percentual (nada de +0% nem −0%)', () => {
-    expect(formatarDiferenca(174.1, 174.0, 1)).toBeNull();
-    expect(formatarDiferenca(173.9, 174.0, 1)).toBeNull();
+  it('diferença que arredonda para 0% diz "menos de 1%" (nunca "0%")', () => {
     // 1 casa: 380 contra a média 379,9 está fora da tolerância (acima), mas a diferença é 0,03%.
     expect(relacionar(380, 379.9, 1)).toBe('acima');
-    expect(formatarDiferenca(380, 379.9, 1)).toBeNull();
+    expect(descreverDiferenca(380, 379.9, 1)).toEqual({ texto: 'menos de 1% acima da média', relacao: 'acima' });
     expect(relacionar(551, 551.2, 1)).toBe('abaixo');
-    expect(formatarDiferenca(551, 551.2, 1)).toBeNull();
-    // diferenças de cerca de 0,4%: ainda arredondam para 0
-    expect(formatarDiferenca(100.4, 100, 0)).toBeNull();
-    expect(formatarDiferenca(99.6, 100, 0)).toBeNull();
+    expect(descreverDiferenca(551, 551.2, 1)).toEqual({ texto: 'menos de 1% abaixo da média', relacao: 'abaixo' });
+    expect(descreverDiferenca(100.3, 100, 1)?.texto).toBe('menos de 1% acima da média');
+    expect(descreverDiferenca(100.4, 100, 1)?.texto).toBe('menos de 1% acima da média');
+    expect(descreverDiferenca(99.6, 100, 1)?.texto).toBe('menos de 1% abaixo da média');
+    expect(descreverDiferenca(174.1, 174.0, 1)?.texto).toBe('menos de 1% acima da média'); // 0,06%: fora da tolerância
+    expect(descreverDiferenca(173.9, 174.0, 1)?.texto).toBe('menos de 1% abaixo da média');
   });
 
-  it('a partir de 0,5% o percentual volta (+1% e −1% continuam aparecendo)', () => {
-    expect(formatarDiferenca(101, 100, 0)).toBe('+1%');
-    expect(formatarDiferenca(99, 100, 0)).toBe('\u22121%');
-    expect(formatarDiferenca(100.5, 100, 1)).toBe('+1%'); // 0,5% arredonda para longe do zero
-    expect(formatarDiferenca(99.5, 100, 1)).toBe('\u22121%');
-    expect(formatarDiferenca(383, 379.9, 1)).toBe('+1%');
+  it('a partir de 0,5% o inteiro volta (1% acima e 1% abaixo)', () => {
+    expect(descreverDiferenca(101, 100, 0)?.texto).toBe('1% acima da média');
+    expect(descreverDiferenca(99, 100, 0)?.texto).toBe('1% abaixo da média');
+    expect(descreverDiferenca(100.5, 100, 1)?.texto).toBe('1% acima da média'); // 0,5% arredonda para longe do zero
+    expect(descreverDiferenca(99.5, 100, 1)?.texto).toBe('1% abaixo da média');
+    expect(descreverDiferenca(383, 379.9, 1)?.texto).toBe('1% acima da média');
   });
 
-  it('meia exata arredonda para longe do zero, sem erro de ponto flutuante (87,5 → +88%, −37,5 → −38%)', () => {
-    expect(formatarDiferenca(3, 1.6, 1)).toBe('+88%');
-    expect(formatarDiferenca(1, 1.6, 1)).toBe('\u221238%');
-    expect(formatarDiferenca(150, 100, 0)).toBe('+50%');
-    expect(formatarDiferenca(102.5, 100, 0)).toBe('+3%');
+  it('meia exata arredonda para longe do zero, sem erro de ponto flutuante (87,5 → 88, 37,5 → 38)', () => {
+    expect(descreverDiferenca(3, 1.6, 1)?.texto).toBe('88% acima da média');
+    expect(descreverDiferenca(1, 1.6, 1)?.texto).toBe('38% abaixo da média');
+    expect(descreverDiferenca(150, 100, 0)?.texto).toBe('50% acima da média');
+    expect(descreverDiferenca(102.5, 100, 0)?.texto).toBe('3% acima da média');
+    expect(descreverDiferenca(100.4, 100, 0)?.texto).toBe('Igual à média'); // dentro de ±0,5 com 0 casas
   });
 });

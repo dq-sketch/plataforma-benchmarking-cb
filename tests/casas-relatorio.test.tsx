@@ -6,7 +6,7 @@ import { METRICAS_POR_ESTADO } from '../src/components/figuras/por-estado';
 import { INDICADORES } from '../src/data/indicadores';
 import { CAMPOS } from '../src/data/campos';
 import type { Grupo, IndicadorId } from '../src/data/tipos';
-import { compararComAmostra, relacionar } from '../src/lib/comparacao';
+import { compararComAmostra, descreverDiferenca, relacionar } from '../src/lib/comparacao';
 import { ctxCom } from './ajuda-figuras';
 import { casasImpressas, COLUNAS_POR_ESTADO, idDaLinha, tabelaDoRelatorio } from './ajuda-relatorio';
 
@@ -61,7 +61,7 @@ describe('casas decimais: o que o relatório imprime', () => {
     for (const l of tabelaDoRelatorio('Figura 65')) expect(casasImpressas(l[1]), l[1]).toBe(2);
   });
 
-  it('a tolerância do veredito é meia unidade da última casa da referência, seguindo as casas do relatório', () => {
+  it('a tolerância da comparação é meia unidade da última casa da referência, seguindo as casas do relatório', () => {
     for (const i of INDICADORES) {
       const u = 10 ** -CASAS_ESPERADAS[i.id];
       const ref = 5;
@@ -76,10 +76,12 @@ describe('casas decimais: o que o relatório imprime', () => {
   it('GMD e GMC (que a página mostrava com 2 casas): 1,64 está na média de 1,6; 1,65 já está acima; 1,55 ainda está na média', () => {
     const gmd = indicador('gmd');
     const est = { min: 1.3, media: 1.6, mediana: 1.6, max: 2.2, q1: null, q3: null, n: null };
-    expect(compararComAmostra(1.64, gmd, est).veredito).toBe('na_mediana');
-    expect(compararComAmostra(1.55, gmd, est).veredito).toBe('na_mediana');
-    expect(compararComAmostra(1.65, gmd, est).veredito).toBe('melhor_ambas');
-    expect(compararComAmostra(1.549, gmd, est).veredito).toBe('pior_ambas');
+    expect(compararComAmostra(1.64, gmd, est).relacaoMediana).toBe('igual');
+    expect(compararComAmostra(1.55, gmd, est).relacaoMediana).toBe('igual');
+    expect(compararComAmostra(1.65, gmd, est).relacaoMediana).toBe('acima');
+    expect(compararComAmostra(1.549, gmd, est).relacaoMediana).toBe('abaixo');
+    expect(descreverDiferenca(1.64, 1.6, gmd.casas)?.texto).toBe('Igual à média');
+    expect(descreverDiferenca(1.65, 1.6, gmd.casas)?.texto).toBe('3% acima da média');
   });
 });
 

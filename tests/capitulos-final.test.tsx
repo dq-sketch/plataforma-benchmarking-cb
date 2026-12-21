@@ -300,13 +300,17 @@ describe('Pessoas: capacidade e colaboradores do produtor', () => {
 // IEP
 // ---------------------------------------------------------------------------------------------------------------
 
-describe('IEP: tabelas como publicadas, sem a posição do produtor nos grupos', () => {
+describe('IEP: tabelas como publicadas; na Tabela 24 o produtor aparece entre as médias dos grupos, nunca dentro de um grupo', () => {
   const ctxMe = (ufs: string[] = []) => ctxCom(ufs, { 'machos.gmc': '1,1', 'machos.eb': '147,3', 'extras.capacidade': '8000' });
   const cartao = (nome: string, ctx = ctxCom([])) => `${textoCorrido(figura('iep', nome).conclusao(ctx))} ${textosDe(figura('iep', nome).grafico(ctx))}`;
   const gabarito = (id: string, nome: string) => COMPLETOS.find((c) => c.id === id)!.cartoes[`iep:${nome}`];
 
-  it('o aviso "A posição do seu confinamento nos grupos do IEP não é calculada aqui." aparece uma vez só no capítulo', () => {
-    expect(NOTA_IEP_DO_PRODUTOR).toBe('A posição do seu confinamento nos grupos do IEP não é calculada aqui.');
+  const NOTA = 'O relatório não publica os valores de corte dos grupos do IEP; por isso não dizemos em qual grupo o seu confinamento está.';
+  /** O que nenhum texto do capítulo pode dizer: em que grupo o produtor está, percentil dele, IEP ou posição estimados ("percentil" sozinho é a descrição do método no relatório). */
+  const PROIBIDO = /você está|voce esta|você estaria|seu IEP|sua posição no IEP|IEP estimado|estimad|percentil em|seu percentil|percentil estimado|≈|pertence ao grupo|se enquadra|no grupo de eficiência|informe|aproxima|interpolad|confira/i;
+
+  it('a nota sobre os valores de corte dos grupos é a constante do módulo e aparece uma vez só no capítulo', () => {
+    expect(NOTA_IEP_DO_PRODUTOR).toBe(NOTA);
     const { container } = render(
       <>
         {ORDEM_IEP.map((n) => (
@@ -314,29 +318,33 @@ describe('IEP: tabelas como publicadas, sem a posição do produtor nos grupos',
         ))}
       </>,
     );
-    expect(container.textContent!.split(NOTA_IEP_DO_PRODUTOR)).toHaveLength(2);
+    expect(container.textContent!.split(NOTA)).toHaveLength(2);
     expect(container.querySelectorAll('[data-nota-iep]')).toHaveLength(1);
+    expect(container.textContent).not.toContain('não é calculada aqui');
   });
 
-  it('nenhum cartão fala com o produtor: sem "você", sem IEP estimado, sem percentil estimado, sem "Informe seu GMC"', () => {
+  it('nenhum cartão do capítulo diz em que grupo o produtor está, nem fala de percentil ou IEP estimado (só a Tabela 24 fala com o produtor)', () => {
     for (const ufs of [[], ['GO'], ['GO', 'TO', 'MT'], ['AC', 'RJ']]) {
       for (const ctx of [ctxCom(ufs), ctxMe(ufs)]) {
         for (const nome of ORDEM_IEP) {
           const f = figura('iep', nome);
-          const t = `${f.titulo} ${f.nota ?? ''} ${cartao(nome, ctx)}`.replaceAll(NOTA_IEP_DO_PRODUTOR, '');
-          expect(t, nome).not.toMatch(/você|voce|\bseu\b|\bsua\b|\bseus\b|estimad|percentil em|informe|aproxima|interpolad|confira/i);
+          const t = `${f.titulo} ${f.nota ?? ''} ${cartao(nome, ctx)}`.replaceAll(NOTA, '');
+          expect(t, nome).not.toMatch(PROIBIDO);
+          if (nome !== 'Tabela 24') expect(t, nome).not.toMatch(/você|voce|\bseu\b|\bsua\b|\bseus\b/i);
         }
       }
     }
   });
 
-  it('GMC, eficiência biológica e capacidade digitados não mudam nada (cartão idêntico ao de campos vazios)', () => {
-    for (const nome of ORDEM_IEP) {
+  it('as Tabelas 25, 26 e 27 e 28 não mudam com GMC, EB e capacidade digitados; a Tabela 24 só acrescenta o bloco do produtor', () => {
+    for (const nome of ['Tabela 25', 'Tabelas 26 e 27', 'Tabela 28']) {
       expect(cartao(nome, ctxMe(['GO', 'TO'])), nome).toBe(cartao(nome, ctxCom(['GO', 'TO'])));
     }
     const { container } = render(<>{figura('iep', 'Tabela 25').grafico(ctxMe())}</>);
     expect(container.querySelector('[data-destaque]')).toBeNull();
     expect(container.querySelector('[data-voce]')).toBeNull();
+    // a conclusão da Tabela 24 também não muda com os números digitados
+    expect(textoCorrido(figura('iep', 'Tabela 24').conclusao(ctxMe()))).toBe(textoCorrido(figura('iep', 'Tabela 24').conclusao(ctxCom([]))));
   });
 
   it('o JSON marca gmc e eb como campos lidos pelas Tabelas 24 e 25, e nenhuma delas os lê aqui (exceção explícita no guarda)', () => {
@@ -350,24 +358,33 @@ describe('IEP: tabelas como publicadas, sem a posição do produtor nos grupos',
     const vazio = 'ufs=nenhum|me=vazio';
     const cheio = 'ufs=nenhum|me=preenchido';
 
-    it('com campos vazios, a conclusão é a do HTML; o gráfico é o do HTML com o aviso no lugar da caixa "Informe seu GMC…"', () => {
+    it('com campos vazios, a conclusão é a do HTML; o gráfico começa pelos cartões do HTML (sem a caixa "Informe seu GMC…") e termina com a nota dos cortes', () => {
       const alvo = gabarito(vazio, 'Tabela 24');
       expect(textoCorrido(figura('iep', 'Tabela 24').conclusao(ctxCom([])))).toBe(doHtml(alvo.tk));
       const html = doHtml(alvo.grafico.join(' '));
       const caixa = html.indexOf('Informe seu');
       expect(caixa).toBeGreaterThan(0);
       expect(html.slice(caixa)).toBe('Informe seu GMC e sua eficiência biológica em "Seus índices" para estimar seu IEP.');
-      expect(textosDe(figura('iep', 'Tabela 24').grafico(ctxCom([])))).toBe(`${html.slice(0, caixa)}${NOTA_IEP_DO_PRODUTOR}`);
+      const nosso = textosDe(figura('iep', 'Tabela 24').grafico(ctxCom([])));
+      expect(nosso.startsWith(html.slice(0, caixa))).toBe(true);
+      expect(nosso.endsWith(NOTA)).toBe(true);
+      expect(nosso).not.toMatch(/Você:|você \d/);
     });
 
-    it('com GMC e EB digitados o HTML dizia "você estaria no grupo de média eficiência (IEP estimado 49)" e a caixa "Seu IEP estimado: 49…"; aqui nada disso', () => {
+    it('com GMC e EB digitados o HTML dizia "você estaria no grupo…" e "Seu IEP estimado…"; aqui o "Você" aparece entre as médias dos grupos, sem grupo nem percentil', () => {
       const alvo = gabarito(cheio, 'Tabela 24');
       expect(alvo.tk).toContain('Pelos seus números, você estaria no grupo de média eficiência (IEP estimado 49).');
       const html = doHtml(alvo.grafico.join(' '));
       expect(html).toContain('Seu IEP estimado: 49 de 100. Percentil em GMC ≈ 50; em eficiência biológica ≈ 48.');
       const semProdutor = doHtml(alvo.tk).replace(/ Pelos seus números, você estaria no grupo de .*?\(IEP estimado \d+\)\./, '');
       expect(textoCorrido(figura('iep', 'Tabela 24').conclusao(ctxMe()))).toBe(semProdutor);
-      expect(textosDe(figura('iep', 'Tabela 24').grafico(ctxMe()))).toBe(`${html.slice(0, html.indexOf('Seu IEP estimado'))}${NOTA_IEP_DO_PRODUTOR}`);
+      const nosso = textosDe(figura('iep', 'Tabela 24').grafico(ctxMe()));
+      expect(nosso.startsWith(html.slice(0, html.indexOf('Seu IEP estimado')))).toBe(true);
+      expect(nosso).toContain('Você: 1,1 kg/cab./dia');
+      expect(nosso).toContain('Você: 147,3 kg MS/@');
+      expect(nosso).toContain('Igual à média do grupo de eficiência média (1,1)');
+      expect(nosso).toContain('Entre a média do grupo de eficiência média (143,0) e a do grupo de eficiência baixa (156,5)');
+      expect(nosso.replaceAll(NOTA, '')).not.toMatch(PROIBIDO);
     });
 
     it('os três grupos: GMC, EB e R$ por @ com 2 casas, exatamente como a Tabela 24 do relatório, com título "Eficiência baixa/média/alta"', () => {
@@ -544,12 +561,13 @@ describe('guarda geral: figura que lê o produtor precisa de gráfico próprio',
    * Exceções, com o motivo de cada uma (o teste abaixo confere o motivo):
    * - manejo:Figura 34: a barra "Você" (giros) vem do `meKey` que o próprio `figuras.json` traz nos `args`; o mapeador
    *   genérico a desenha (Task 6, com teste próprio).
-   * - iep:Tabela 25: o HTML destacava a linha do grupo do produtor (IEP estimado). Decisão do cliente: sem enquadramento nos
-   *   grupos do IEP; a figura não lê gmc/eb e usa o mapeador genérico de propósito.
+   * - iep:Tabela 25: o HTML destacava a linha do grupo do produtor (IEP estimado). O relatório não publica os cortes dos
+   *   grupos, então não há enquadramento; a figura não lê gmc/eb e usa o mapeador genérico de propósito (a posição do
+   *   produtor entre as médias dos grupos está na Tabela 24, `PosicaoIEP`).
    */
   const EXCECOES: Record<string, string> = {
     'manejo:Figura 34': 'meKey nos args do JSON',
-    'iep:Tabela 25': 'enquadramento nos grupos do IEP não entra (decisão do cliente)',
+    'iep:Tabela 25': 'enquadramento nos grupos do IEP não entra (cortes dos grupos não publicados)',
   };
 
   it('toda figura registrada com `meKeys` não vazio tem `graficoProprio`, fora a lista de exceções', () => {
@@ -578,7 +596,7 @@ describe('guarda geral: figura que lê o produtor precisa de gráfico próprio',
     expect(args[1].meKey).toBe('giros');
     const { container } = render(<>{figura('manejo', 'Figura 34').grafico(ctxCom([], { 'extras.giros': '3,2' }))}</>);
     expect(container.querySelector('[data-voce]')).not.toBeNull();
-    // Tabela 25 do IEP: digitar GMC e EB não muda nada (exceção por decisão do cliente)
+    // Tabela 25 do IEP: digitar GMC e EB não muda nada (os cortes dos grupos não são publicados)
     const m = { 'machos.gmc': '1,1', 'machos.eb': '147,3' };
     expect(textosDe(figura('iep', 'Tabela 25').grafico(ctxCom([], m)))).toBe(textosDe(figura('iep', 'Tabela 25').grafico(ctxCom([]))));
   });

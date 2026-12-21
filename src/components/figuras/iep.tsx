@@ -1,31 +1,29 @@
 import { formatarNumero } from '../../lib/formato';
-import type { FiguraDef } from '../../lib/selecao';
+import type { ContextoFigura, FiguraDef } from '../../lib/selecao';
+import { GRUPOS_IEP } from '../../data/iep';
 import { definirFigura } from './definir';
 import { desenharChamadas, notaExplicaAsterisco } from './desenhar';
+import { NOTA_IEP_DO_PRODUTOR, PosicaoIEP } from './PosicaoIEP';
 import { Subtitulo } from './pecas';
 import type { CSSProperties } from 'react';
 
-// Capítulo do IEP (Tabelas 24 a 28), como publicado. Nada aqui lê números do produtor: o HTML do cliente o enquadrava num
-// grupo de eficiência com percentuais estimados ("você estaria no grupo…"), e isso não é reproduzido (decisão do cliente).
-// As figuras 24 e 25 têm `meKeys` gmc e eb no `figuras.json` justamente por causa disso; aqui elas ignoram esses campos.
+// Capítulo do IEP (Tabelas 24 a 28). O HTML do cliente enquadrava o produtor num grupo de eficiência com percentuais
+// estimados ("você estaria no grupo…"); isso não é reproduzido, porque o relatório não publica os valores de corte dos
+// grupos. Em lugar disso, a Tabela 24 traz o bloco `PosicaoIEP`: o "Você" entre as MÉDIAS dos grupos (que são publicadas),
+// com a nota dizendo que não se afirma o grupo. As figuras 24 e 25 têm `meKeys` gmc e eb no `figuras.json` por causa do HTML.
 
-/** Aviso que ocupa o lugar do cálculo do IEP do produtor (a caixa "Seu IEP estimado" do HTML). */
-export const NOTA_IEP_DO_PRODUTOR = 'A posição do seu confinamento nos grupos do IEP não é calculada aqui.';
+export { NOTA_IEP_DO_PRODUTOR };
 
-/** Os três grupos de eficiência da Tabela 24: GMC (kg/dia), eficiência biológica (kg MS/@) e custo por @ produzida (R$). */
-const GRUPOS_DE_EFICIENCIA = [
-  { nome: 'baixa', gmc: 1.0, eb: 156.5, custo: 234.86, cor: 'text-erro' },
-  { nome: 'média', gmc: 1.1, eb: 143.0, custo: 203.68, cor: '' },
-  { nome: 'alta', gmc: 1.2, eb: 136.2, custo: 183.39, cor: 'text-verde' },
-] as const;
+/** Cor do custo por @ de cada grupo (só realce: o texto e a ordem dizem o mesmo). */
+const COR_DO_CUSTO: Readonly<Record<string, string>> = { baixa: 'text-erro', media: '', alta: 'text-verde' };
 
-function GruposDeEficiencia() {
+function GruposDeEficiencia({ ctx }: { ctx: ContextoFigura }) {
   return (
     <>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5.5rem),1fr))] gap-2" data-grupos-iep="">
-        {GRUPOS_DE_EFICIENCIA.map((g) => (
-          <div key={g.nome} className="flex flex-col gap-1.5 rounded-chip border-2 border-trilha p-2.5">
-            <h5 className="text-base leading-tight font-bold">{`Eficiência ${g.nome}`}</h5>
+        {GRUPOS_IEP.map((g) => (
+          <div key={g.id} className="flex flex-col gap-1.5 rounded-chip border-2 border-trilha p-2.5">
+            <h5 className="text-base leading-tight font-bold">{`${g.nome[0].toUpperCase()}${g.nome.slice(1)}`}</h5>
             <div>
               <span className="font-titulo text-3xl whitespace-nowrap">{formatarNumero(g.gmc, 1)}</span>
               <small className="block text-sm leading-tight">GMC, kg/dia</small>
@@ -35,15 +33,13 @@ function GruposDeEficiencia() {
               <small className="block text-sm leading-tight">EB, kg MS/@</small>
             </div>
             <div>
-              <span className={`font-titulo text-3xl whitespace-nowrap ${g.cor}`}>{formatarNumero(g.custo, 2)}</span>
+              <span className={`font-titulo text-3xl whitespace-nowrap ${COR_DO_CUSTO[g.id]}`}>{formatarNumero(g.custo, 2)}</span>
               <small className="block text-sm leading-tight">R$ por @ produzida</small>
             </div>
           </div>
         ))}
       </div>
-      <p className="mt-3 rounded-chip border-2 border-dashed border-trilha p-3 text-base" data-nota-iep="">
-        {NOTA_IEP_DO_PRODUTOR}
-      </p>
+      <PosicaoIEP ctx={ctx} />
     </>
   );
 }
@@ -59,7 +55,7 @@ const TABELA_24 = definirFigura({
       <strong>R$ 234,86</strong> no de baixa: o grupo de baixa eficiência paga <strong>28,1% a mais</strong>.
     </>
   ),
-  grafico: () => <GruposDeEficiencia />,
+  grafico: (ctx) => <GruposDeEficiencia ctx={ctx} />,
 });
 
 const TABELA_25 = definirFigura({

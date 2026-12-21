@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import App from '../src/App';
+import { AVISO_FIGURA_QUEBRADA } from '../src/components/figuras/Renderizador';
+import { UFS } from '../src/data/indicadores';
+import { CAPITULOS as CAPITULOS_DA_PAGINA } from '../src/lib/capitulos';
+import { CHAVE_ARMAZENAMENTO, ESTADO_INICIAL } from '../src/state/pagina';
 import { figurasDoCapitulo } from '../src/components/figuras/registro';
 import { Renderizador } from '../src/components/figuras/Renderizador';
 import { razaoContraste } from '../src/lib/contraste';
@@ -337,7 +342,7 @@ describe('IEP: tabelas como publicadas, sem a posição do produtor nos grupos',
   it('o JSON marca gmc e eb como campos lidos pelas Tabelas 24 e 25, e nenhuma delas os lê aqui (exceção explícita no guarda)', () => {
     for (const nome of ['Tabela 24', 'Tabela 25']) {
       expect(bruta('iep', nome).meKeys).toEqual(['gmc', 'eb']);
-      expect(figura('iep', nome).graficoProprio, nome).toBe(nome === 'Tabela 24' ? true : false);
+      expect(figura('iep', nome).graficoProprio, nome).toBe(nome === 'Tabela 24');
     }
   });
 
@@ -439,5 +444,131 @@ describe('IEP: tabelas como publicadas, sem a posição do produtor nos grupos',
     const cor = (n: string) => new RegExp(`--cor-${n}\\s*:\\s*(#[0-9a-fA-F]{6})`).exec(css)![1];
     expect(razaoContraste(cor('erro'), cor('grafico'))).toBeGreaterThanOrEqual(4.5);
     expect(razaoContraste(cor('verde'), cor('grafico'))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Teste global: a página inteira, com os 11 capítulos
+// ---------------------------------------------------------------------------------------------------------------
+
+describe('os 11 capítulos e todas as figuras do figuras.json estão registrados', () => {
+  it('cada capítulo da página tem exatamente as figuras do figuras.json, na ordem, e nenhuma sobra', () => {
+    expect(CAPITULOS_DA_PAGINA).toHaveLength(11);
+    expect(dados.capitulos.map((c) => c.id)).toEqual(CAPITULOS_DA_PAGINA.map((c) => c.id));
+    let total = 0;
+    for (const c of CAPITULOS_DA_PAGINA) {
+      const esperadas = dados.figuras.filter((f) => f.capitulo === c.id).map((f) => f.fig);
+      expect(figurasDoCapitulo(c.id).map((f) => f.fig), c.id).toEqual(esperadas);
+      total += esperadas.length;
+    }
+    expect(total).toBe(dados.figuras.length);
+    expect(total).toBe(64); // o plano diz 64 figuras em 11 capítulos; é a contagem real do HTML do cliente
+  });
+});
+
+describe('página inteira: nenhum cartão "Em preparação" nem "Não foi possível desenhar este gráfico."', () => {
+  afterEach(() => {
+    cleanup();
+    window.sessionStorage.clear();
+  });
+
+  const TODOS_OS_NUMEROS: Record<string, string> = {
+    'machos.gmd': '1,6', 'machos.gmc': '1,1', 'machos.eb': '147,3', 'machos.ca': '6,6', 'machos.rc': '55,8', 'machos.cms': '10,4',
+    'machos.dias_cocho': '107,9', 'machos.peso_entrada': '379,9', 'machos.peso_saida': '551,2',
+    'femeas.gmd': '1,4', 'femeas.eb': '170', 'femeas.rc': '53',
+    'custos.custo_nutricional': '12,50', 'custos.custo_operacional': '2,17', 'custos.diaria': '14,44', 'custos.custo_arroba': '211,65',
+    'extras.capacidade': '8000', 'extras.colaboradores': '35', 'extras.giros': '2,1', 'extras.raio': '431', 'extras.tratos': '4',
+    'extras.volumoso': '17,2', 'extras.mortalidade': '0,43',
+  };
+
+  function conferirPagina() {
+    const t = document.body.textContent ?? '';
+    expect(t).not.toContain('Em preparação');
+    expect(t).not.toContain(AVISO_FIGURA_QUEBRADA);
+    for (const c of CAPITULOS_DA_PAGINA) {
+      const cartoes = document.getElementById(c.id)!.querySelectorAll('article');
+      expect(cartoes, c.id).toHaveLength(dados.figuras.filter((f) => f.capitulo === c.id).length);
+    }
+    expect(document.querySelectorAll('article')).toHaveLength(64);
+  }
+
+  for (const c of COMPLETOS) {
+    it(`${c.id}: 64 cartões, sem "Em preparação" nem aviso de gráfico quebrado`, () => {
+      window.sessionStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify({ ...estadoDoCenario(c), depreciacao: 'sim' }));
+      render(<App />);
+      conferirPagina();
+    });
+  }
+
+  it('todos os 17 estados selecionados e todos os números do produtor preenchidos', () => {
+    window.sessionStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify({ ...ESTADO_INICIAL, ufs: UFS.map((u) => u.sigla), valores: TODOS_OS_NUMEROS, depreciacao: 'nao' }));
+    render(<App />);
+    conferirPagina();
+    // os números entraram de verdade: "Você" aparece em figuras de vários capítulos e os 17 estados ficam em destaque
+    for (const id of ['indices', 'custos', 'manejo', 'reposicao', 'nutricao', 'pessoas']) expect(document.getElementById(id)!.textContent, id).toMatch(/Você/);
+    expect(document.getElementById('gestao')!.querySelectorAll('[data-destaque]').length).toBeGreaterThanOrEqual(10);
+  });
+
+  it('números fora da amostra (muito acima e muito abaixo) não quebram nenhum cartão', () => {
+    for (const valores of [
+      Object.fromEntries(Object.keys(TODOS_OS_NUMEROS).map((k) => [k, '999999'])),
+      Object.fromEntries(Object.keys(TODOS_OS_NUMEROS).map((k) => [k, '0,001'])),
+    ]) {
+      window.sessionStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify({ ...ESTADO_INICIAL, ufs: ['GO'], valores }));
+      const { unmount } = render(<App />);
+      conferirPagina();
+      unmount();
+    }
+  });
+});
+
+describe('guarda geral: figura que lê o produtor precisa de gráfico próprio', () => {
+  /**
+   * Exceções, com o motivo de cada uma (o teste abaixo confere o motivo):
+   * - manejo:Figura 34: a barra "Você" (giros) vem do `meKey` que o próprio `figuras.json` traz nos `args`; o mapeador
+   *   genérico a desenha (Task 6, com teste próprio).
+   * - iep:Tabela 25: o HTML destacava a linha do grupo do produtor (IEP estimado). Decisão do cliente: sem enquadramento nos
+   *   grupos do IEP; a figura não lê gmc/eb e usa o mapeador genérico de propósito.
+   */
+  const EXCECOES: Record<string, string> = {
+    'manejo:Figura 34': 'meKey nos args do JSON',
+    'iep:Tabela 25': 'enquadramento nos grupos do IEP não entra (decisão do cliente)',
+  };
+
+  it('toda figura registrada com `meKeys` não vazio tem `graficoProprio`, fora a lista de exceções', () => {
+    const sem: string[] = [];
+    let comMeKeys = 0;
+    for (const b of dados.figuras) {
+      if (!b.meKeys?.length) continue;
+      comMeKeys++;
+      const f = figurasDoCapitulo(b.capitulo).find((x) => x.fig === b.fig);
+      expect(f, `${b.capitulo}:${b.fig} não registrada`).toBeDefined();
+      if (!f!.graficoProprio && !Object.hasOwn(EXCECOES, `${b.capitulo}:${b.fig}`)) sem.push(`${b.capitulo}:${b.fig}`);
+    }
+    expect(comMeKeys).toBe(17); // as 17 figuras que o HTML liga a números do produtor
+    expect(sem).toEqual([]);
+  });
+
+  it('as exceções existem de verdade, continuam sem gráfico próprio e o motivo vale', () => {
+    for (const chave of Object.keys(EXCECOES)) {
+      const [capitulo, nome] = chave.split(':');
+      const b = dados.figuras.find((x) => x.capitulo === capitulo && x.fig === nome)!;
+      expect(b.meKeys?.length, chave).toBeGreaterThan(0);
+      expect(figura(capitulo, nome).graficoProprio, chave).toBe(false);
+    }
+    // Figura 34: o `meKey` está nos args e a barra "Você" aparece com os giros digitados
+    const args = bruta('manejo', 'Figura 34').chamadas[0].args as [unknown, { meKey?: string }];
+    expect(args[1].meKey).toBe('giros');
+    const { container } = render(<>{figura('manejo', 'Figura 34').grafico(ctxCom([], { 'extras.giros': '3,2' }))}</>);
+    expect(container.querySelector('[data-voce]')).not.toBeNull();
+    // Tabela 25 do IEP: digitar GMC e EB não muda nada (exceção por decisão do cliente)
+    const m = { 'machos.gmc': '1,1', 'machos.eb': '147,3' };
+    expect(textosDe(figura('iep', 'Tabela 25').grafico(ctxCom([], m)))).toBe(textosDe(figura('iep', 'Tabela 25').grafico(ctxCom([]))));
+  });
+
+  it('o guarda pega o esquecimento: uma figura com `meKeys` e sem gráfico próprio (fora da lista) seria listada', () => {
+    const f = figura('reposicao', 'Figura 41'); // usa o mapeador e não lê o produtor
+    expect(f.graficoProprio).toBe(false);
+    expect(bruta('reposicao', 'Figura 41').meKeys).toEqual([]);
   });
 });

@@ -120,7 +120,7 @@ export function Empilhado({
                         className={`flex min-w-0 items-center justify-center overflow-hidden rounded-sm ${fundoDaSerie(corDaSerie(s))} ${textoSobreSerie(corDaSerie(s))}`}
                       >
                         {mostra && (
-                          <span className="text-xs font-semibold whitespace-nowrap tabular-nums">{texto(v)}</span>
+                          <span className="text-xs font-medium tracking-tight whitespace-nowrap tabular-nums">{texto(v)}</span>
                         )}
                       </span>
                     );

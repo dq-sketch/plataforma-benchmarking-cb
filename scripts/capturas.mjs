@@ -54,6 +54,12 @@ const CENAS = [
     capitulos: ['indices', 'custos'],
     porEstado: true,
   },
+  {
+    // Reposição e venda com GO e TO, capacidade (8.000, faixa "5 a 10 mil") e raio (350 km) digitados.
+    nome: 'reposicao-venda',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
+    capitulos: ['reposicao', 'venda'],
+  },
 ];
 
 if (!existsSync(resolve('dist', 'index.html'))) {

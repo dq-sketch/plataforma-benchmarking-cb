@@ -1,3 +1,5 @@
+> **SUBSTITUÍDO (em parte):** este desenho foi revisado pelo spec vigente `docs/superpowers/specs/2026-12-16-revisao-1-pagina-unica.md` (incluindo a "Revisão 2"), que substitui as seções 4 (fluxo em 5 etapas), 6 (régua na etapa 4) e 7 (estados na etapa 5) e o "escopo de dados" da seção 3. As seções 3 (nos demais pontos), 5 e 8 continuam valendo, conforme o plano vigente `docs/superpowers/plans/2026-12-16-pagina-unica.md`.
+
 # Ferramenta de posicionamento — Benchmarking Confina Brasil 2026 (desenho)
 
 Data: 2026-12-15 · Estado: **para aprovação**

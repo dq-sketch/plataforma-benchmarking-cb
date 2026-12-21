@@ -1,3 +1,5 @@
+> **SUBSTITUÍDO:** este plano de 5 etapas foi substituído pelo plano vigente `docs/superpowers/plans/2026-12-16-pagina-unica.md` (página única com temas). Fica aqui só como histórico; não o execute.
+
 # Ferramenta de posicionamento — Benchmarking Confina Brasil 2026: plano de implementação
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

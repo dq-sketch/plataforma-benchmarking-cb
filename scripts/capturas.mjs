@@ -241,6 +241,49 @@ try {
         }
         return lista;
       }, ALVO_MINIMO);
+      // A barra tem de ser usável em qualquer largura e tamanho de letra: todos os controles visíveis ficam dentro dela e há um jeito de
+      // chegar aos temas: pelo menos 1 chip de tema INTEIRO à vista na lista OU, quando a lista some (barra estreita), o link "Temas".
+      const barra = await pagina.evaluate(() => {
+        const caixa = document.querySelector('.barra-topo').getBoundingClientRect();
+        const lista = document.querySelector('nav[aria-label="Temas"] ul').getBoundingClientRect();
+        const controles = [...document.querySelectorAll('.barra-topo button, .barra-topo > div > a')].filter((el) => el.getBoundingClientRect().width > 0);
+        const fora = controles
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.left < caixa.left - 1 || r.right > caixa.right + 1 || r.top < caixa.top - 1 || r.bottom > caixa.bottom + 1;
+          })
+          .map((el) => el.textContent.trim().slice(0, 20));
+        const chips = [...document.querySelectorAll('nav[aria-label="Temas"] a')].filter((a) => {
+          const r = a.getBoundingClientRect();
+          return r.width > 0 && r.left >= lista.left - 1 && r.right <= lista.right + 1;
+        });
+        const link = document.querySelector('.barra-topo a[href="#temas"]');
+        const rl = link?.getBoundingClientRect();
+        const linkVisivel = !!rl && rl.width >= 44 && rl.height >= 44 && rl.left >= caixa.left - 1 && rl.right <= caixa.right + 1;
+        return { fora, chipsInteiros: chips.length, linkVisivel };
+      });
+      if (barra.fora.length > 0 || (barra.chipsInteiros < 1 && !barra.linkVisivel)) {
+        estourou = true;
+        console.error(`ERRO: a barra não dá acesso aos temas ou tem controle fora dela em ${cena.nome} ${largura}px: ${JSON.stringify(barra)}`);
+      }
+      if (cena.fonte && !barra.linkVisivel) {
+        estourou = true;
+        console.error(`ERRO: com a letra em ${cena.fonte}% a barra devia mostrar o link "Temas" em ${cena.nome} ${largura}px: ${JSON.stringify(barra)}`);
+      }
+      if (cena.fonte && barra.linkVisivel) {
+        // O link "Temas" leva à linha "Abrir todos / Fechar todos" sem ela ficar atrás da barra.
+        await pagina.locator('.barra-topo a[href="#temas"]').click();
+        await pagina.waitForTimeout(800);
+        const linha = await pagina.evaluate(() => ({
+          topo: document.getElementById('temas').getBoundingClientRect().top,
+          barraFundo: document.querySelector('.barra-topo').getBoundingClientRect().bottom,
+        }));
+        if (linha.topo < linha.barraFundo - 1) {
+          estourou = true;
+          console.error(`ERRO: o link "Temas" deixou a linha dos temas atrás da barra em ${cena.nome} ${largura}px: ${JSON.stringify(linha)}`);
+        }
+        await pagina.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      }
       if (cena.armazenado?.ufs?.length) {
         // O botão de estados da barra mostra "N estados" por inteiro (nunca cortado), em qualquer largura.
         const botao = await pagina.evaluate(() => {

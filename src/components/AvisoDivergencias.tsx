@@ -5,7 +5,7 @@ import type { Divergencia } from '../lib/consistencia';
 import { decisaoVigente, type Conferencia, type TipoDecisao } from '../lib/decisoes';
 import { comUnidade, formatarNumero } from '../lib/formato';
 import type { Acao, EstadoPagina } from '../state/pagina';
-import { BOTAO_PRINCIPAL, BOTAO_SECUNDARIO } from './estilos';
+import { ACAO_PRINCIPAL, ACAO_SECUNDARIA, BOTAO_SECUNDARIO } from './estilos';
 import MemoriaCalculo, { textoDaDiferenca } from './MemoriaCalculo';
 
 export const TITULO_AVISO = 'Encontramos possíveis divergências nos dados informados';
@@ -162,8 +162,8 @@ export default function AvisoDivergencias({ divergencias, estado, despachar, con
     aoFechar();
   }
 
-  const botaoGeral = `${BOTAO_PRINCIPAL} flex-1 basis-40 text-center`;
-  const botaoGeralSecundario = `${BOTAO_SECUNDARIO} flex-1 basis-40 text-center`;
+  const botaoGeral = ACAO_PRINCIPAL;
+  const botaoGeralSecundario = ACAO_SECUNDARIA;
 
   return createPortal(
     <div className="aviso-fundo" onKeyDown={aoTeclar}>
@@ -176,7 +176,7 @@ export default function AvisoDivergencias({ divergencias, estado, despachar, con
         className="aviso-janela area-clara rounded-chip border-2 border-fundo-2"
       >
         <div className="aviso-corpo p-4 sm:p-6">
-          <h2 ref={titulo} id={idTitulo} tabIndex={-1} className="text-2xl leading-tight outline-none sm:text-3xl wrap-anywhere">
+          <h2 ref={titulo} id={idTitulo} tabIndex={-1} className="text-xl leading-tight outline-none sm:text-3xl wrap-anywhere">
             {TITULO_AVISO}
           </h2>
           <p id={idTexto} className="mt-2 max-w-3xl">
@@ -188,7 +188,7 @@ export default function AvisoDivergencias({ divergencias, estado, despachar, con
             ))}
           </ul>
         </div>
-        <div role="group" aria-label="Ações para todos os indicadores" className="aviso-rodape flex flex-wrap gap-2 border-t-2 border-trilha p-3 sm:p-4">
+        <div role="group" aria-label="Ações para todos os indicadores" className="aviso-rodape flex flex-wrap gap-2 border-t-2 border-trilha p-2 sm:p-4">
           <button type="button" className={botaoGeralSecundario} disabled={pendentes.length === 0} onClick={() => aoRevisar(pendentes)}>
             Revisar todos
           </button>

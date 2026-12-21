@@ -1,6 +1,7 @@
 import type { Estatistica } from '../data/tipos';
-import { casasParaExibir, formatarNumero } from './formato';
+import { formatarNumero } from './formato';
 import { valorProdutorValido } from './graficos';
+import { numeroDoVoce, sufixoDeOrigem } from './origem';
 
 /**
  * Geometria pura das réguas (sem React), no desenho do motor `ranges()` do HTML do cliente
@@ -93,7 +94,8 @@ function ocupacao(pos: number, texto: string, larguraCaractere: number): { alinh
  * 14% da largura da mediana (cobre média = mediana e média < mediana); o "você" desce se colidir com
  * qualquer rótulo já colocado. Em caso de choque (ex.: produtor muito além do máximo, que espreme a amostra
  * num canto), cada rótulo desce para a primeira linha livre; com 5 rótulos nunca passa da 5.
- * `voceCalculado` põe "(calculado)" no rótulo do produtor (número vindo do cálculo opcional).
+ * `voceCalculado` põe "(calculado)" no rótulo do produtor (número vindo do cálculo opcional); `voceAproximado` troca por
+ * "(calculado, aproximado)" e põe "≈" antes do número, que usa `casasVoce` casas (as que a incerteza sustenta).
  * `larguraCaractere` (% da régua por caractere) cresce quando a letra do aparelho está maior que a régua comporta.
  * `extras` acrescenta marcas (as médias dos grupos do IEP) entre a média e o "você" na ordem de prioridade; elas não
  * mudam o eixo (ficam dentro de [mín, máx]) e, com elas, o número de linhas pode passar de 5.
@@ -106,6 +108,8 @@ export function montarRegua(
   larguraCaractere = LARGURA_CARACTERE,
   voceCalculado = false,
   extras: readonly MarcaExtra[] = [],
+  voceAproximado = false,
+  casasVoce?: number,
 ): GeometriaRegua {
   const v = valorProdutorValido(voce) ? voce : null;
   const { min, mediana, media, max } = est;
@@ -128,7 +132,7 @@ export function montarRegua(
   if (v !== null) {
     candidatos.push({
       chave: 'voce',
-      texto: `você${voceCalculado ? ' (calculado)' : ''} ${formatarNumero(v, casasParaExibir(v, casas))}`,
+      texto: `você${sufixoDeOrigem(voceCalculado ? 'calculado' : 'digitado', voceAproximado)} ${numeroDoVoce(v, casas, { origem: voceCalculado ? 'calculado' : 'digitado', aproximado: voceAproximado, casasVoce })}`,
       marco: pos(v),
       contorno: false,
     });

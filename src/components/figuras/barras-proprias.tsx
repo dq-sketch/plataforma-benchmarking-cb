@@ -2,7 +2,7 @@ import type { FiguraBruta } from '../../data/relatorio/tipos';
 import { maximoDoEixo, textoDoRotulo } from '../../lib/graficos';
 import type { ContextoFigura } from '../../lib/selecao';
 import { Barras } from '../graficos/Barras';
-import { notaExplicaAsterisco, ROTULO_VOCE, rotuloDoVoce } from './desenhar';
+import { notaExplicaAsterisco, procedenciaParaBarras, ROTULO_VOCE, rotuloDoVoce } from './desenhar';
 
 interface OpcoesDaBarra {
   unit?: string;
@@ -51,6 +51,7 @@ export function barrasComDestaque(
       ordenar={o.sort}
       valorProdutor={valorProdutor}
       rotuloProdutor={valorCalculado !== undefined ? ROTULO_VOCE : rotuloDoVoce(ctx, o.meKey)}
+      {...(valorCalculado !== undefined ? {} : procedenciaParaBarras(ctx, o.meKey))}
       semNota={notaExplicaAsterisco(bruta.nota)}
     />
   );

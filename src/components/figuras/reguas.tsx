@@ -4,6 +4,7 @@ import { indicadorPorId } from '../../data/indicadores';
 import type { FiguraBruta } from '../../data/relatorio/tipos';
 import type { Estatistica, Grupo, Indicador, IndicadorId } from '../../data/tipos';
 import { textoDoRotulo } from '../../lib/graficos';
+import { procedenciaDoVoce } from '../../lib/origem';
 import type { ContextoFigura } from '../../lib/selecao';
 import { FraseVoce } from '../FraseVoce';
 import { Regua } from '../graficos/Regua';
@@ -100,13 +101,13 @@ export function BlocoReguas({ titulo, itens, ctx, rodape }: BlocoProps) {
               casas={item.referencia.casas}
               estatistica={item.estatistica}
               voce={ctx.valor(item.campo)}
-              origem={ctx.origem(item.campo)}
+              {...procedenciaDoVoce(ctx, item.campo)}
             />
             <FraseVoce
               indicador={item.referencia}
               valor={ctx.valor(item.campo)}
               estatistica={item.estatistica}
-              origem={ctx.origem(item.campo)}
+              {...procedenciaDoVoce(ctx, item.campo)}
             />
             {item.nota && (
               <p className="mt-1 text-sm" data-nota-indicador={item.id}>

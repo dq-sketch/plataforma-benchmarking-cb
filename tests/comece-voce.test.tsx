@@ -584,19 +584,26 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
     expect(document.body.textContent).not.toMatch(/dados insuficientes|falta|informe/i);
   });
 
-  it('o calculado mostra só as casas que a incerteza das casas digitadas sustenta (EB de 10,4 e 1,06: 147, não 147,17) e a descrição da regra', async () => {
+  it('o calculado mostra só as casas que a incerteza das casas digitadas sustenta (EB de 10,4 e 1,06: ≈ 147, não 147,17), marcado como aproximado, com a descrição da regra', async () => {
     render(
       <Painel
         inicial={{ ...ESTADO_INICIAL, calcularAuto: true, valores: { 'machos.cms': '10,4', 'machos.gmc': '1,06' } }}
       />,
     );
-    // incerteza ≈ ±1,4 kg MS/@: nem a casa do relatório (2) nem a "a mais" (3) se sustentam; sobra o inteiro
+    // incerteza ≈ ±1,4 kg MS/@: nem a casa do relatório (2) nem a "a mais" (3) se sustentam; sobra o inteiro, e o campo diz "aproximado" em texto
     expect(
       screen.getByText(
-        'Calculado pela plataforma: 147 kg MS/@ (consumo de matéria seca (CMS) × 15 kg por arroba, dividido pelo ganho de carcaça (GMC))',
+        'Calculado pela plataforma (aproximado): ≈ 147 kg MS/@ (consumo de matéria seca (CMS) × 15 kg por arroba, dividido pelo ganho de carcaça (GMC))',
       ),
     ).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/147,0|147,1/);
+  });
+
+  it('o calculado exato (pesos com casas suficientes) não leva "≈" nem "aproximado" e mantém 2 casas', async () => {
+    render(<Painel inicial={{ ...comPesos, calcularAuto: true }} />);
+    expect(screen.getByText(CALCULADO_GMD)).toBeInTheDocument();
+    expect(screen.queryByText(/≈/)).toBeNull();
+    expect(screen.queryByText(/Calculado pela plataforma \(aproximado\)/)).toBeNull();
   });
 
   it('campo de custos, rendimento de carcaça e fêmeas sem dados nunca mostram valor calculado', async () => {

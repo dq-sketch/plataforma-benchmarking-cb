@@ -12,6 +12,7 @@ import {
   type ParteRosca,
 } from '../../lib/graficos';
 import type { LinhaFaixa } from '../../lib/regua';
+import { procedenciaDoVoce, sufixoDeOrigem } from '../../lib/origem';
 import type { ContextoFigura } from '../../lib/selecao';
 import { Barras } from '../graficos/Barras';
 import { Empilhado } from '../graficos/Empilhado';
@@ -24,9 +25,16 @@ import { Rosca } from '../graficos/Rosca';
 /** Rótulo da barra do produtor: o do HTML do cliente (a coluna dos rótulos é estreita em quase todas as figuras). */
 export const ROTULO_VOCE = 'Você';
 
-/** Rótulo da barra do produtor: "Você (calculado)" quando o número veio do cálculo opcional (texto, não só cor). */
+/** Rótulo da barra do produtor: "Você (calculado)" ou "Você (calculado, aproximado)" quando o número veio do cálculo opcional (texto, não só cor). */
 export function rotuloDoVoce(ctx: ContextoFigura, chave: string | undefined): string {
-  return chave && ctx.origem(chave) === 'calculado' ? `${ROTULO_VOCE} (calculado)` : ROTULO_VOCE;
+  const p = procedenciaDoVoce(ctx, chave);
+  return `${ROTULO_VOCE}${sufixoDeOrigem(p.origem, p.aproximado)}`;
+}
+
+/** A procedência do "Você" para `Barras` (nomes próprios: `produtorAproximado` e `casasProdutor`); digitado ou sem valor não leva nada. */
+export function procedenciaParaBarras(ctx: ContextoFigura, chave: string | undefined) {
+  const p = procedenciaDoVoce(ctx, chave);
+  return p.origem === 'calculado' ? { produtorAproximado: p.aproximado, casasProdutor: p.casasVoce } : {};
 }
 
 export interface OpcoesDesenho {
@@ -147,6 +155,7 @@ function barras(args: unknown[], ctx: ContextoFigura, op: OpcoesDesenho): ReactN
       ordenar={o.sort}
       valorProdutor={valorProdutor}
       rotuloProdutor={rotuloDoVoce(ctx, o.meKey)}
+      {...procedenciaParaBarras(ctx, o.meKey)}
       semNota={op.semNota}
     />
   );
@@ -242,7 +251,7 @@ function reguas(args: unknown[], ctx: ContextoFigura): ReactNode {
         casas={r.d}
         estatistica={estatistica}
         voce={r.k ? ctx.valor(r.k) : null}
-        origem={r.k ? ctx.origem(r.k) : null}
+        {...procedenciaDoVoce(ctx, r.k)}
       />
     );
   });
@@ -258,7 +267,7 @@ function faixas(args: unknown[], ctx: ContextoFigura): ReactNode {
     max: r.max,
     destaque: ehDestaque(r.uf, ctx.ufs),
   }));
-  return <Faixas linhas={linhas} unidade={o.u} casas={o.d} voce={o.k ? ctx.valor(o.k) : null} max={o.max} origem={o.k ? ctx.origem(o.k) : null} />;
+  return <Faixas linhas={linhas} unidade={o.u} casas={o.d} voce={o.k ? ctx.valor(o.k) : null} max={o.max} {...procedenciaDoVoce(ctx, o.k)} />;
 }
 
 /** Desenha uma chamada de motor do HTML do cliente (`figuras.json`) com o componente de gráfico equivalente. */

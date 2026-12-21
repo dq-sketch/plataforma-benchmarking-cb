@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
-import { casasParaExibir, comUnidade, formatarNumero } from '../../lib/formato';
+import { comUnidade, formatarNumero } from '../../lib/formato';
 import { valorProdutorValido } from '../../lib/graficos';
+import { numeroDoVoce, sufixoDeOrigem } from '../../lib/origem';
 import { geometriaFaixas, type LinhaFaixa } from '../../lib/regua';
 
 interface FaixasProps {
@@ -13,6 +14,10 @@ interface FaixasProps {
   max?: number;
   /** `calculado`: o "Você" veio do cálculo opcional e leva "(calculado)" em texto. */
   origem?: 'digitado' | 'calculado' | null;
+  /** Só vale com `origem` calculado: "(calculado, aproximado)" e "≈" antes do número, em texto. */
+  aproximado?: boolean;
+  /** Casas do calculado (`casasExibicao`); sem isto o número usa as casas do indicador. */
+  casasVoce?: number;
 }
 
 const posicao = (n: number) => n.toFixed(3);
@@ -22,12 +27,12 @@ const posicao = (n: number) => n.toFixed(3);
  * HTML do cliente). O eixo vai de 0 até o maior valor × 1,03 e se estica até o produtor, sem aviso. Linha de estado
  * selecionado: faixa na cor de destaque, fundo suave, rótulo em negrito e "selecionado" no nome acessível.
  */
-export function Faixas({ linhas, unidade, casas, voce, max, origem }: FaixasProps) {
+export function Faixas({ linhas, unidade, casas, voce, max, origem, aproximado = false, casasVoce }: FaixasProps) {
   if (linhas.length === 0) return null;
   const geo = geometriaFaixas(linhas, voce ?? null, max);
   const meu = valorProdutorValido(voce) ? voce : null;
   const n = (x: number) => comUnidade(formatarNumero(x, casas), unidade);
-  const meuTexto = meu === null ? null : comUnidade(formatarNumero(meu, casasParaExibir(meu, casas)), unidade);
+  const meuTexto = meu === null ? null : comUnidade(numeroDoVoce(meu, casas, { origem, aproximado, casasVoce }), unidade);
 
   return (
     <div className="area-clara @container">
@@ -43,7 +48,7 @@ export function Faixas({ linhas, unidade, casas, voce, max, origem }: FaixasProp
         {meuTexto !== null && (
           <span className="inline-flex items-center gap-1.5 font-bold">
             <i aria-hidden="true" className="legenda-faixa-voce" />
-            {origem === 'calculado' ? 'Você (calculado)' : 'Você'}: {meuTexto}
+            {`Você${sufixoDeOrigem(origem, aproximado)}`}: {meuTexto}
           </span>
         )}
       </p>
@@ -65,7 +70,7 @@ export function Faixas({ linhas, unidade, casas, voce, max, origem }: FaixasProp
               <span
                 data-faixa-linha=""
                 role="img"
-                aria-label={meuTexto === null ? nome : `${nome}; você${origem === 'calculado' ? ' (calculado)' : ''} ${meuTexto}`}
+                aria-label={meuTexto === null ? nome : `${nome}; você${sufixoDeOrigem(origem, aproximado)} ${meuTexto}`}
                 className="faixa-trilha @max-estreito:col-span-2 @max-estreito:row-start-2"
               >
                 <i

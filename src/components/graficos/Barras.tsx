@@ -20,6 +20,10 @@ interface BarrasProps {
   /** Número do produtor: insere a barra dele na ordem (depois dos iguais). `null`/ausente = nada. */
   valorProdutor?: number | null;
   rotuloProdutor?: string;
+  /** O número do produtor é um resultado aproximado: "≈" antes do valor (o rótulo já traz "(calculado, aproximado)" em texto). */
+  produtorAproximado?: boolean;
+  /** Casas do número do produtor quando é calculado (`casasExibicao`); sem isto vale `casas`. */
+  casasProdutor?: number;
   /** Não mostrar a nota de amostra reduzida (quando a figura já a traz no texto). */
   semNota?: boolean;
 }
@@ -40,6 +44,8 @@ export function Barras({
   ordenar,
   valorProdutor,
   rotuloProdutor,
+  produtorAproximado = false,
+  casasProdutor,
   semNota = false,
 }: BarrasProps) {
   const { linhas, max } = prepararBarras(itens, {
@@ -53,6 +59,7 @@ export function Barras({
   if (linhas.length === 0) return null;
 
   const texto = (v: number) => `${prefixo}${formatarNumero(v, casas)}${unidade}`;
+  const textoDoProdutor = (v: number) => `${prefixo}${produtorAproximado ? '≈ ' : ''}${formatarNumero(v, casasProdutor ?? casas)}${unidade}`;
   const temAsterisco = itens.some((i) => i.rotulo.includes('*'));
 
   return (
@@ -66,7 +73,7 @@ export function Barras({
       <div className="flex flex-col gap-1.5" style={{ '--lw': larguraRotulo } as CSSProperties}>
         {linhas.map((l, i) => {
           const fundo = l.voce ? 'bg-voce barra-voce' : l.destaque ? 'bg-destaque-estado' : fundoDaSerie(l.serie);
-          const valorImpresso = l.valorTexto ?? texto(l.valor);
+          const valorImpresso = l.valorTexto ?? (l.voce ? textoDoProdutor(l.valor) : texto(l.valor));
           const nomeAcessivel = `${rotuloAcessivel(l.rotulo)}: ${valorImpresso}${l.destaque ? ', selecionado' : ''}`;
           return (
             <div

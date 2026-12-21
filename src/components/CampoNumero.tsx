@@ -46,7 +46,7 @@ export default function CampoNumero({ campo, valor, aoMudar, calculado, distingu
   // O calculado só vale para campo vazio: o que foi digitado (mesmo inválido) nunca é trocado nem coberto.
   const textoCalculado =
     calculado && valor.trim() === ''
-      ? `Calculado pela plataforma: ${comUnidade(formatarNumero(calculado.valor, calculado.casasExibicao), campo.unidade)} (${DESCRICAO_REGRA[calculado.regra as RegraId]})`
+      ? `Calculado pela plataforma${calculado.aproximado ? ' (aproximado)' : ''}: ${calculado.aproximado ? '≈ ' : ''}${comUnidade(formatarNumero(calculado.valor, calculado.casasExibicao), campo.unidade)} (${DESCRICAO_REGRA[calculado.regra as RegraId]})`
       : null;
   const digitadoPorVoce = distinguirOrigem && resultado.estado === 'ok' && GRUPO_FALADO[campo.grupo] !== undefined;
 

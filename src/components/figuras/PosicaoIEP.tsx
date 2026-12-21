@@ -4,6 +4,7 @@ import { GRUPOS_IEP } from '../../data/iep';
 import { indicadorPorId } from '../../data/indicadores';
 import type { Grupo } from '../../data/tipos';
 import { marcasDoIndicador, posicionarNosGruposIep, type IndicadorIep } from '../../lib/posicaoIep';
+import { procedenciaDoVoce } from '../../lib/origem';
 import type { MarcaExtra } from '../../lib/regua';
 import type { ContextoFigura } from '../../lib/selecao';
 import { FraseVoce } from '../FraseVoce';
@@ -31,7 +32,7 @@ export function PosicaoIEP({ ctx }: { ctx: ContextoFigura }) {
   const itens = INDICADORES.map(({ id, grupo }) => {
     const indicador = indicadorPorId(id);
     const campo = `${grupo}.${id}`;
-    return { id, indicador, campo, estatistica: estatisticaDaAmostra(base2026, grupo, id), valor: ctx.valor(campo), origem: ctx.origem(campo) };
+    return { id, indicador, campo, estatistica: estatisticaDaAmostra(base2026, grupo, id), valor: ctx.valor(campo), ...procedenciaDoVoce(ctx, campo) };
   });
   const algumValor = itens.some((i) => i.valor !== null);
   return (
@@ -47,7 +48,7 @@ export function PosicaoIEP({ ctx }: { ctx: ContextoFigura }) {
         <p className="mt-1 text-base">Digite seus números em “Comece por você” para ver onde eles ficam em relação às médias dos grupos.</p>
       )}
       <div className="divide-y divide-trilha">
-        {itens.map(({ id, indicador, estatistica, valor, origem }) => {
+        {itens.map(({ id, indicador, estatistica, valor, origem, aproximado, casasVoce }) => {
           if (!estatistica) return null;
           const posicao = valor !== null ? posicionarNosGruposIep(valor, id) : null;
           const marcas: MarcaExtra[] = marcasDoIndicador(id).map((m) => ({
@@ -65,13 +66,15 @@ export function PosicaoIEP({ ctx }: { ctx: ContextoFigura }) {
                 estatistica={estatistica}
                 voce={valor}
                 origem={origem}
+                aproximado={aproximado}
+                casasVoce={casasVoce}
                 marcasExtras={marcas}
                 comoTitulo
               />
-              <FraseVoce indicador={indicador} valor={valor} estatistica={estatistica} origem={origem} />
+              <FraseVoce indicador={indicador} valor={valor} estatistica={estatistica} origem={origem} aproximado={aproximado} casasVoce={casasVoce} />
               {posicao && (
                 <>
-                  <p className="mt-1 text-sm">{origem === 'calculado' ? 'Valor calculado pela plataforma com os seus outros números.' : 'Valor digitado por você.'}</p>
+                  <p className="mt-1 text-sm">{origem === 'calculado' ? `Valor calculado pela plataforma${aproximado ? ' (aproximado)' : ''} com os seus outros números.` : 'Valor digitado por você.'}</p>
                   <p className="mt-1 text-base font-bold" data-ordem-iep="">
                     {posicao.ordem}
                   </p>

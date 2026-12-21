@@ -387,6 +387,23 @@ describe('IEP: tabelas como publicadas; na Tabela 24 o produtor aparece entre as
       expect(nosso.replaceAll(NOTA, '')).not.toMatch(PROIBIDO);
     });
 
+    it('valor calculado aproximado: só o rótulo de origem do próprio "Você" ganha "≈"/"aproximado"; as proibições de grupo, percentil e estimativa seguem valendo', () => {
+      const ctx = criarContexto({ ...ESTADO_INICIAL, calcularAuto: true, valores: { 'machos.cms': '10,4', 'machos.gmc': '1,06' } }, dados.D);
+      expect(ctx.detalhe('machos.eb')).toMatchObject({ origem: 'calculado', aproximado: true });
+      const nosso = textosDe(figura('iep', 'Tabela 24').grafico(ctx)).replaceAll(NOTA, '');
+      expect(nosso).toContain('Você (calculado, aproximado): ≈ 147 kg MS/@');
+      // a única relaxação: o rótulo de origem do número do produtor, o "≈" que o precede e o "≈" do percentual dele
+      const semRotuloDeOrigem = nosso
+        .replaceAll(/Você \(calculado, aproximado\): ≈ [\d.,]+ [^·]+/g, 'Você: ')
+        .replaceAll(/· ≈ (?:menos de 1|\d+)% (?:acima|abaixo) da média/g, '· ')
+        .replaceAll('você (calculado, aproximado) ≈', 'você')
+        .replaceAll('Valor calculado pela plataforma (aproximado) com', 'Valor calculado pela plataforma com');
+      expect(semRotuloDeOrigem).not.toMatch(PROIBIDO);
+      // fora desse rótulo, "≈" e "aproxima" continuam proibidos: um "≈" solto (como "percentil ≈ 50") é pego
+      expect(`${semRotuloDeOrigem} Percentil em GMC ≈ 50`).toMatch(PROIBIDO);
+      expect(`${semRotuloDeOrigem} valor aproximado do grupo`).toMatch(PROIBIDO);
+    });
+
     it('os três grupos: GMC, EB e R$ por @ com 2 casas, exatamente como a Tabela 24 do relatório, com título "Eficiência baixa/média/alta"', () => {
       const { container } = render(<>{figura('iep', 'Tabela 24').grafico(ctxCom([]))}</>);
       const cards = [...container.querySelectorAll('[data-grupos-iep] > div')];

@@ -3,8 +3,9 @@ import { base2026, mediaGeralEstados } from '../../data/base';
 import { indicadorPorId } from '../../data/indicadores';
 import type { IndicadorId } from '../../data/tipos';
 import { montarBarras } from '../../lib/estados';
-import { casasParaExibir, comUnidade, formatarNumero } from '../../lib/formato';
+import { comUnidade, formatarNumero } from '../../lib/formato';
 import { comFolgaDoEixo, type ItemBarra } from '../../lib/graficos';
+import { numeroDoVoce, procedenciaDoVoce, sufixoDeOrigem, type ProcedenciaVoce } from '../../lib/origem';
 import type { ContextoFigura } from '../../lib/selecao';
 import { Destaque, listaPt } from '../../lib/textos';
 import { Barras } from '../graficos/Barras';
@@ -105,8 +106,8 @@ export function conclusaoPorEstado(ctx: ContextoFigura, grupo: GrupoPorEstado, m
 }
 
 /** O número do produtor como ele digitou (nunca arredondado para as casas do relatório): "1,75" não vira "1,8". */
-function textoDoVoce(valor: number, m: MetricaPorEstado): string {
-  return `${formatarNumero(valor, casasParaExibir(valor, m.casas))}${m.unidade === '%' ? '%' : ''}`;
+function textoDoVoce(valor: number, m: MetricaPorEstado, p: ProcedenciaVoce): string {
+  return `${numeroDoVoce(valor, m.casas, p)}${m.unidade === '%' ? '%' : ''}`;
 }
 
 /** Barras por estado de um indicador e grupo: `montarBarras` (melhor no topo), "Você" só com o número do mesmo grupo. */
@@ -124,11 +125,12 @@ function BarrasPorEstado({
   const indicador = indicadorPorId(m.id);
   const chaveVoce = `${grupo}.${m.id}`;
   const voce = ctx.valor(chaveVoce);
-  const calculado = ctx.origem(chaveVoce) === 'calculado';
+  const procedencia = procedenciaDoVoce(ctx, chaveVoce);
+  const rotuloVoce = `Você${sufixoDeOrigem(procedencia.origem, procedencia.aproximado)}`;
   const { barras, mediaGeral, ufsSemDado } = montarBarras(base2026, grupo, indicador, voce, null);
   const itens: ItemBarra[] = barras.map((b) =>
     b.tipo === 'voce'
-      ? { rotulo: calculado ? 'Você (calculado)' : 'Você', valor: b.valor, voce: true, valorTexto: textoDoVoce(b.valor, m) }
+      ? { rotulo: rotuloVoce, valor: b.valor, voce: true, valorTexto: textoDoVoce(b.valor, m, procedencia) }
       : { rotulo: `${b.rotulo}${b.amostraReduzida ? '*' : ''}`, valor: b.valor, uf: b.rotulo },
   );
   // Como no HTML: o eixo vai do maior valor (com o do produtor) + 4%; a média geral não entra na conta.
@@ -150,7 +152,7 @@ function BarrasPorEstado({
           unidade={m.unidade === '%' ? '%' : ''}
           casas={m.casas}
           media={mediaGeral === null ? undefined : { valor: mediaGeral, rotulo: `Média geral (${m.unidade})` }}
-          larguraRotulo={calculado ? '7em' : '3.4em'}
+          larguraRotulo={procedencia.origem === 'calculado' ? (procedencia.aproximado ? '11em' : '7em') : '3.4em'}
           max={max}
           semNota
         />

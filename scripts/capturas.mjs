@@ -60,6 +60,12 @@ const CENAS = [
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
     capitulos: ['reposicao', 'venda'],
   },
+  {
+    // Gestão e nutrição com GO e TO, capacidade 8.000 (faixa "5 a 10 mil"), volumoso 18% e 3 tratos por dia digitados.
+    nome: 'gestao-nutricao',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
+    capitulos: ['gestao', 'nutricao'],
+  },
 ];
 
 if (!existsSync(resolve('dist', 'index.html'))) {

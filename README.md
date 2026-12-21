@@ -8,7 +8,7 @@ Quem vai publicar o site (TI): leia o [`GUIA-TI.md`](GUIA-TI.md). Este arquivo �
 
 ## Comandos
 
-Node 22 (testado com 22.23.5 / npm 10.9.9; o `jsdom` dos testes pede 22.22.2 ou mais novo).
+Node.js 22.22.2 ou mais novo da série 22, 24.15 ou mais novo da série 24, ou 26 ou mais novo (`engines` do `package.json`; testado com Node 22.23.5 / npm 10.9.9).
 
 | Comando | O que faz |
 | --- | --- |
@@ -70,9 +70,10 @@ vai para o aplicativo: só dados.
 
 ## Integridade dos dados
 
-Só o tópico 3.6 (indicadores técnicos e custos: réguas e tabelas por estado), exceto a mortalidade, foi conferido linha a linha
-contra o relatório oficial (`npm run conferir-dados`). Os demais capítulos e a mortalidade (Tabela 38, que o relatório oficial não traz
-no tópico 3.6) reproduzem a releitura em gráficos do cliente e são conferidos apenas contra esse HTML
-(`npm run extrair-html -- --conferir`). O cartão da mortalidade avisa isso dentro dele; a página (rodapé) e o `GUIA-TI.md` dizem o mesmo.
+O rodapé da página mostra este aviso, que vale também para o `GUIA-TI.md` (seção 9):
+
+> Sobre os dados: os indicadores técnicos e os custos (tópico 3.6), exceto a mortalidade, foram conferidos com o relatório oficial do Benchmarking Confina Brasil 2026. Os demais temas e a mortalidade reproduzem a releitura em gráficos do estudo e ainda serão conferidos com o relatório.
+
+Só o tópico 3.6 é conferido linha a linha contra o relatório oficial (`npm run conferir-dados`). Os demais capítulos e a mortalidade (Tabela 38, que o relatório oficial não traz no tópico 3.6) reproduzem a releitura em gráficos do cliente e são conferidos apenas contra esse HTML (`npm run extrair-html -- --conferir`). O cartão da mortalidade avisa isso dentro dele.
 
 Documentos de projeto: `docs/superpowers/specs/` (desenho e decisões do cliente) e `docs/superpowers/plans/`.

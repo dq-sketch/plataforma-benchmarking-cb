@@ -25,15 +25,15 @@ dist/
 └── assets/        (JavaScript, CSS, 4 fontes em .woff2 + 4 em .woff, 1 imagem .webp — 11 arquivos)
 ```
 
-Ao todo são 13 arquivos. Tamanho total: cerca de 571 KB (584.996 bytes; 604 KB pela contagem de disco do sistema). Numa primeira visita o navegador baixa 8 arquivos:
-o `index.html`, 1 JavaScript (382 KB; 119 KB comprimido), 1 CSS (26 KB; 6 KB comprimido), 4 fontes `.woff2` (cerca de 86 KB no total) e a
-imagem `.webp` do logotipo. O `LICENCAS-FONTES.txt` (10,7 KB) **não** é baixado pelo navegador: é só para constar no pacote. Não é preciso publicar mais nada: o código-fonte, a pasta `node_modules` e os documentos ficam de fora.
+Ao todo são 13 arquivos. Tamanho total: cerca de 571 KB (584.996 bytes; todos os KB deste guia são de 1.024 bytes). Numa primeira visita o navegador baixa 8 arquivos:
+o `index.html`, 1 JavaScript (373 KB; cerca de 114 KB comprimido com gzip), 1 CSS (26 KB; cerca de 6 KB comprimido), 4 fontes `.woff2` (cerca de 84 KB no total) e a
+imagem `.webp` do logotipo. O `LICENCAS-FONTES.txt` (10,4 KB) **não** é baixado pelo navegador: é só para constar no pacote. Não é preciso publicar mais nada: o código-fonte, a pasta `node_modules` e os documentos ficam de fora.
 
 ## 3. Como gerar a pasta `dist/`
 
 Se a equipe receber a pasta `dist/` pronta, pule para a seção 4. Para gerar do zero, a partir do código-fonte:
 
-1. Instale o **Node.js 22.22.2 ou mais novo** (foi testado com Node 22.23.5 e npm 10.9.9). O `package.json` declara em `engines`
+1. Instale o **Node.js 22.22.2 ou mais novo da série 22, 24.15 ou mais novo da série 24, ou 26 ou mais novo** (foi testado com Node 22.23.5 e npm 10.9.9). O `package.json` declara em `engines`
    `^22.22.2 || ^24.15.0 || >=26.0.0`, que é o que o Vite (gerar a pasta) e o jsdom (rodar os testes) aceitam ao mesmo tempo; as
    versões 24 e 26 não foram testadas aqui.
 2. Na pasta do projeto, rode:

@@ -1,0 +1,77 @@
+# Benchmarking Confina Brasil 2026 — "Onde estou?"
+
+Página única, estática, que mostra os resultados do Confina Brasil 2026 (11 capítulos, 64 figuras) e deixa o pecuarista
+digitar os próprios números para ver a posição dele em réguas e gráficos. React + TypeScript (strict) + Vite + Tailwind v4,
+sem servidor, sem login, sem chamadas externas. Os números digitados ficam só no navegador (`sessionStorage`).
+
+Quem vai publicar o site (TI): leia o [`GUIA-TI.md`](GUIA-TI.md). Este arquivo é para quem mexe no código.
+
+## Comandos
+
+Node 22 (testado com 22.23.5 / npm 10.9.9; o `jsdom` dos testes pede 22.22.2 ou mais novo).
+
+| Comando | O que faz |
+| --- | --- |
+| `npm ci` | instala as dependências exatamente como no `package-lock.json` |
+| `npm run dev` | servidor de desenvolvimento (Vite) |
+| `npm test` | todos os testes (Vitest + Testing Library + jsdom) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run conferir-dados` | confere `src/data/benchmarking-2026.json` com o relatório oficial (`docs/fonte/topico-3.6-…md`), linha a linha; deve dizer `0 divergências` |
+| `npm run extrair-html` | regenera `src/data/relatorio/figuras.json` e `tests/fixtures/html-textos.json` a partir do HTML do cliente (`docs/fonte/confina-brasil-2026-em-graficos.html`) |
+| `npm run extrair-html -- --conferir` | só compara os dois arquivos versionados com uma extração nova; falha se diferirem |
+| `npm run build` | `tsc --noEmit` + `vite build` → pasta `dist/` |
+| `npm run verificar-dist` | confere o `dist/`: nenhum endereço externo, nenhum caminho absoluto no `index.html` (aceita outra pasta: `node scripts/verificar-dist.mjs <pasta>`) |
+| `node scripts/capturas.mjs` | (depois do build) tira capturas de tela em 360, 768 e 1280 px na pasta `capturas/` e falha se houver rolagem horizontal, alvo de toque menor que 44 px ou barra do topo cobrindo título. Usa o Playwright, que **não** está no `package.json` (precisa estar instalado na máquina) |
+
+Antes de enviar uma mudança: `npm test && npm run typecheck && npm run conferir-dados && npm run extrair-html -- --conferir && npm run build && npm run verificar-dist`.
+
+`dist/`, `capturas/` e `.superpowers/` ficam fora do git (`.gitignore`).
+
+## Estrutura de `src/`
+
+```
+App.tsx, main.tsx        página única: cabeçalho, barra de temas, "Comece por você", 11 capítulos, rodapé
+index.css                ÚNICO lugar de cores, fontes e raios (nenhum hex/px/fonte em .tsx; tests/tema.test.ts confere)
+state/pagina.ts          estado da página (estados em destaque, números digitados, depreciação) + sessionStorage
+data/
+  benchmarking-2026.json   indicadores técnicos e custos (tópico 3.6), OFICIAL, conferido contra o relatório
+  base.ts, indicadores.ts, campos.ts, tipos.ts   leitura desse JSON, definição dos indicadores e dos 29 campos digitáveis
+  relatorio/
+    figuras.json           dados de todas as figuras, EXTRAÍDOS do HTML do cliente (não editar à mão)
+    correcoes-texto.ts     lista única de correções de português/escolhas sobre os textos do HTML
+    dados.ts               figuras.json já com as correções aplicadas (DADOS)
+lib/                     regras puras, sem React (numero, validacao, comparacao, regua, graficos, estados, porte, formato, textos, selecao…)
+components/
+  figuras/               uma definição por figura (conclusão em JSX + chamada ao motor de gráfico), por capítulo; Renderizador e registro
+  graficos/              motor de gráficos próprio em SVG/CSS (barras, grupos, empilhado, linha, rosca, faixas, régua)
+  (demais)               BarraTopo, Cabecalho, Capitulo, ComeceVoce, CampoNumero, LimparDados, Rodape…
+```
+
+### Fluxo dos dados
+
+```
+HTML do cliente ──npm run extrair-html──▶ figuras.json ──corrigirDados(correcoes-texto.ts)──▶ DADOS ──▶ components/figuras ──▶ components/graficos
+relatório oficial 3.6 ──(conferir-dados)── benchmarking-2026.json ──▶ data/base.ts ──▶ réguas, tabelas por estado, custos
+números digitados ──state/pagina.ts──▶ lib/selecao.ts (ContextoFigura) ──▶ as figuras (marca "Você")
+```
+
+As conclusões de cada figura são escritas à mão em JSX e **testadas por paridade** contra o texto que o próprio HTML do cliente
+gera (gabarito em `tests/fixtures/html-textos.json`, depois de aplicar `correcoes-texto.ts`). Nada do código do HTML do cliente
+vai para o aplicativo: só dados.
+
+### Onde estão as regras
+
+- Digitação: `lib/numero.ts` (formas aceitas, `1.250`, vírgula decimal) e `lib/validacao.ts` (bloqueia só não numérico, ≤ 0 e rendimento de carcaça > 100%; campo vazio ≠ zero; valor fora de mín–máx não gera aviso). Eco e dica do `1.250`: `components/CampoNumero.tsx`.
+- Comparação com a amostra e frase de apoio (mediana, tolerância de meia unidade da última casa): `lib/comparacao.ts`. Diferença percentual contra a média: único cálculo sobre o número do produtor.
+- Réguas (eixo esticado quando o valor sai de mín–máx): `lib/regua.ts`; barras: `lib/graficos.ts`; estados: `lib/estados.ts`.
+- Casas decimais (1 nos indicadores técnicos, 2 nos custos) e sentido (maior/menor/neutro) de cada indicador: `data/indicadores.ts`.
+- Correções de texto sobre o HTML do cliente: `data/relatorio/correcoes-texto.ts` (regra permanente: nunca uma exceção solta dentro de um teste).
+- Armazenamento: chave `confina-benchmarking-2026-pagina` em `sessionStorage` (`state/pagina.ts`); se o navegador bloquear o armazenamento, a página funciona só na memória.
+
+## Integridade dos dados
+
+Só o tópico 3.6 (indicadores técnicos e custos: réguas e tabelas por estado) foi conferido linha a linha contra o relatório oficial
+(`npm run conferir-dados`). Todos os demais capítulos reproduzem a releitura em gráficos do cliente e são conferidos apenas contra
+esse HTML (`npm run extrair-html -- --conferir`). A página (rodapé) e o `GUIA-TI.md` dizem isso.
+
+Documentos de projeto: `docs/superpowers/specs/` (desenho e decisões do cliente) e `docs/superpowers/plans/`.

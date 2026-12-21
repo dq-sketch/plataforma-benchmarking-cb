@@ -15,15 +15,50 @@ expansíveis**). Ao abrir, a pessoa vê:
   tema do resultado escolhido;
 - o painel "Comece por você": o item **"1. Estados"** (botões para destacar estados nos gráficos) fica **sempre visível**; já os
   números da propriedade ficam no recolhível opcional **"Quero comparar com o meu confinamento (opcional)"**, fechado ao abrir, onde
-  o pecuarista digita os indicadores dele; com isso os gráficos passam a mostrar onde ele fica em relação aos resultados do estudo;
+  o pecuarista digita os indicadores dele; com isso os gráficos passam a mostrar onde ele fica em relação aos resultados do estudo, e a
+  comparação com a média vem em **percentual** ("12% acima da média", "8% abaixo da média", "Igual à média"; "menos de 1% …" quando
+  o arredondamento dá zero), sem julgar se é melhor ou pior. Há ainda uma caixa opcional, **desmarcada por padrão**, para a
+  plataforma **calcular automaticamente** os indicadores que as fórmulas permitem e conferir se os números digitados fecham entre si
+  (seção "Cálculo automático opcional", logo abaixo);
 - os **cinco temas**, todos **fechados** ao carregar: Perfil e operação; Desempenho e custos; Reposição, venda e proteção de preços;
   Nutrição, sanidade e infraestrutura; Gestão, pessoas e perspectivas. Cada título é um botão que abre e fecha o tema; há também
   "Abrir todos" e "Fechar todos". Dentro de um tema aberto ficam os capítulos e as figuras. Um endereço com `#` (por exemplo
   `/benchmarking/#sanidade`) abre o tema certo e rola até o ponto.
 
+Visual: o fundo da página é **claro** (verde-acinzentado muito claro, `#F4F7F5`), com cartões brancos e texto preto; o **verde**
+(`#1f4836`/`#284e3c`) marca só a estrutura (cabeçalho, barra fixa, cabeça de cada tema, cartões de destaque, rodapé e a faixa de
+título do aviso). O "Você" (o produtor) é **dourado** (`#d39136`) com contorno preto, losango e rótulo em negrito (a cor nunca é o
+único sinal); os estados escolhidos vão em vermelho/coral. Um botão **"Topo"** ("Voltar para o topo da página") aparece no canto
+inferior direito depois de rolar um pouco, volta ao início e leva o foco ao título. Todas as cores ficam em `src/index.css`.
+
 No topo, uma barra fixa tem um chip por tema (título curto; ele abre o tema), o botão "Buscar" e o botão "Meus dados" (que vira
 "N estados" quando há estados escolhidos). Em tela estreita ou com a letra do sistema grande, os chips somem e entra um só link
 "Temas", que leva à linha "Abrir todos / Fechar todos". Os números que a pessoa digita ficam só no navegador dela (seção 8).
+
+### Cálculo automático opcional (e o que a página mostra por conta própria)
+
+Só com a caixa **"Quero que a plataforma calcule automaticamente os indicadores que forem possíveis com os dados informados"**
+marcada. O produtor continua digitando tudo o que quiser; o digitado nunca é apagado nem trocado sem ele escolher.
+
+- **Fórmulas** (por sexo, só em campo vazio, só quando todos os números da fórmula existem; a **arroba é de 15 kg**):
+  GMD = (peso de saída − peso de entrada) ÷ dias de cocho; dias de cocho = (peso de saída − peso de entrada) ÷ GMD; peso de saída =
+  peso de entrada + GMD × dias; peso de entrada = peso de saída − GMD × dias; conversão alimentar (CA) = CMS ÷ GMD; CMS = CA × GMD;
+  GMD = CMS ÷ CA; eficiência biológica (EB) = CMS × 15 ÷ GMC; GMC = CMS × 15 ÷ EB; CMS = EB × GMC ÷ 15 (são as regras R1 a R10, em `src/lib/derivados.ts`).
+- **O que NÃO é calculado**: o GMC a partir dos pesos (depende do rendimento de carcaça, critério de cada gestão), o rendimento de
+  carcaça, os **custos** (nutricional, operacional, diária) e o **custo por @ produzida** (o relatório não publica a fórmula).
+  **A arroba de 15 kg e a fórmula do custo por @ ainda precisam de confirmação da Scot.**
+- **Precisão e "aproximado"**: cada número digitado vale ± meia unidade da última casa que a pessoa escreveu; a incerteza se acumula na
+  conta, o resultado mostra só as casas que ela sustenta e, quando fica menos exato que a casa do relatório, vem com "≈" e a
+  palavra "aproximado" (sempre em texto).
+- **Conferência de consistência** (GMD, CA e EB, por sexo; só com a caixa marcada): diferença que o arredondamento explica = nenhum
+  aviso; diferença maior, até **2%** do valor calculado = nota discreta sob o campo; acima de 2% = um **aviso único** com todas as
+  divergências, aberto por "Conferir meus números" ou ao tocar em "Ver meus índices técnicos". Para cada uma a pessoa escolhe "Revisar os
+  dados", "Usar o valor calculado" ou "Manter o valor informado" (ou decide todas de uma vez). Sob cada campo há "Ver como foi calculado"
+  (fórmula e números usados) e, na caixa de cálculo, "Como a plataforma calcula". A decisão guarda o valor original, o calculado, a
+  fórmula e uma assinatura; se a pessoa mudar um número envolvido, a decisão deixa de valer. O limite de 2% é um parâmetro da
+  plataforma, ainda a confirmar com o cliente.
+- **IEP**: a Tabela 24 mostra onde o valor do produtor fica em relação às **médias** dos três grupos de eficiência (GMC e EB dos
+  machos; custo por @ com base única). **A ferramenta não diz em qual grupo ele está**: o relatório não publica os valores de corte.
 
 - É um **site estático**: só arquivos (HTML, JavaScript, CSS, fontes e uma imagem). **Não há servidor, banco de dados, login nem API.**
 - É **100% independente** de qualquer outra plataforma da empresa: não usa chaves, dados nem back-end compartilhados.
@@ -41,9 +76,9 @@ dist/
 └── assets/        (JavaScript, CSS, 4 fontes em .woff2 + 4 em .woff, 1 imagem .webp — 11 arquivos)
 ```
 
-Ao todo são 13 arquivos. Tamanho total: cerca de 584 KB (598.470 bytes; todos os KB deste guia são de 1.024 bytes). Com os temas
-fechados (como a página abre) o navegador baixa 7 arquivos: o `index.html`, 1 JavaScript (385 KB; cerca de 118 KB comprimido com
-gzip), 1 CSS (27 KB; cerca de 6 KB comprimido), 3 fontes `.woff2` e a imagem `.webp` do logotipo. Ao abrir os temas, a 4ª fonte
+Ao todo são 13 arquivos. Tamanho total: cerca de 621 KB (636.311 bytes; todos os KB deste guia são de 1.024 bytes). Com os temas
+fechados (como a página abre) o navegador baixa 7 arquivos: o `index.html`, 1 JavaScript (417 KB; cerca de 128 KB comprimido com
+gzip), 1 CSS (32 KB; cerca de 7 KB comprimido), 3 fontes `.woff2` e a imagem `.webp` do logotipo. Ao abrir os temas, a 4ª fonte
 (Barlow 500, `.woff2`) passa a ser baixada, e são 8 arquivos. As 4 fontes `.woff2` somam cerca de 84 KB. O `LICENCAS-FONTES.txt` (10,4 KB) **não** é baixado pelo navegador: é só para constar no pacote. Não é preciso publicar mais nada: o código-fonte, a pasta `node_modules` e os documentos ficam de fora.
 
 ## 3. Como gerar a pasta `dist/`
@@ -152,12 +187,13 @@ Abra a página publicada, com as Ferramentas do Desenvolvedor do navegador (tecl
 6. Aba **Rede (Network)**, recarregando a página: **todas** as requisições devem ser do seu próprio domínio
    (`confinabrasil.com/benchmarking/...`). Na primeira visita, com os temas fechados, são 7: `index.html`, 1 `.js`, 1 `.css`, 3 fontes
    `.woff2` e 1 imagem `.webp` (a 4ª fonte vem ao abrir os temas). Qualquer requisição para outro domínio indica que algo foi alterado nos arquivos.
-7. Recarregue a página: os números e os estados continuam lá. Clique em **Limpar meus dados** e depois em **Sim, apagar**: tudo
+7. Marque a caixa de cálculo automático, digite peso de entrada `380`, peso de saída `545` e dias de cocho `95` (machos): sob o campo do GMD aparece "Calculado pela plataforma: 1,74 …". Digite então GMD `1,9` (diferente do calculado) e toque em "Conferir meus números": abre o aviso com a divergência (informado 1,9, calculado 1,74). A comparação com a média vem em percentual ("N% acima/abaixo da média"). Role a página: o botão "Topo" aparece no canto e volta ao início.
+8. Recarregue a página: os números e os estados continuam lá. Clique em **Limpar meus dados** e depois em **Sim, apagar**: tudo
    volta a ficar vazio.
 
 Uma conferência automatizada (Chromium + Playwright, `dist/` servido pelo `vite preview`, na estrutura de cinco temas) deu: 0 mensagens
 de erro ou aviso no Console, 7 requisições com os temas fechados e 8 depois de "Abrir todos", todas para o próprio servidor, 64
-figuras na tela com todos os temas abertos e nenhum cookie. A guarda e a restauração do estado, a limpeza e o uso dentro de `iframe`
+figuras na tela com todos os temas abertos e nenhum cookie (rodada anterior a esta etapa; as cenas do cálculo automático, do aviso de divergências e do IEP foram acrescentadas ao `capturas.mjs`). A guarda e a restauração do estado, a limpeza e o uso dentro de `iframe`
 foram testados na estrutura anterior (11 capítulos sempre visíveis) e não foram refeitos nesta; os testes automáticos do projeto
 (`npm test`) continuam cobrindo o estado e a limpeza. `node scripts/capturas.mjs` confere em 360, 768 e 1280 px (e com a letra do
 sistema em 150% e 200%) que não há rolagem horizontal nem alvo de toque menor que 44 px.
@@ -327,6 +363,7 @@ a frase correspondente, e os testes avisam.
   atualizada ou retirada do ar sem afetar nenhum outro sistema.
 - **Não há pontuação composta** (nenhum "score"): a ferramenta só mostra a posição de cada número digitado em cada indicador.
 - **Os mapas** (Figuras 44, 46 e 53) e a conjuntura de mercado (tópico 2 do relatório) **não estão nesta versão**.
-- **Não calcula indicadores** do produtor: ele digita os valores; a única conta feita é a diferença percentual contra a média.
+- **Só calcula indicadores se o produtor marcar a caixa** de cálculo automático, e só os das fórmulas R1 a R10 (arroba de 15 kg, a confirmar com a Scot); **não calcula custos nem o custo por @**, e o digitado nunca é apagado. Fora a caixa, a única conta é a diferença percentual contra a média.
+- **Não diz em qual grupo do IEP o produtor está** (o relatório não publica os valores de corte), só a posição em relação às médias dos grupos.
 - **A ferramenta não tem estatísticas de uso** nem rastreamento (e a TI não deve acrescentá-los sem avisar o produtor: seção 8).
 - **Não está totalmente conferida contra o relatório oficial** (seção 9).

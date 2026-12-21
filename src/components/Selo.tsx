@@ -61,7 +61,7 @@ export default function Selo({ julgamento }: Props) {
   const forma = FORMA[julgamento];
   return (
     <span
-      className={`inline-flex min-h-8 items-center gap-2 rounded-chip border-2 px-3 text-base font-bold @max-estreito:px-2 @max-estreito:text-sm ${MOLDURA[julgamento]}`}
+      className={`inline-flex min-h-8 max-w-full items-center gap-2 rounded-chip border-2 px-3 text-base font-bold @max-estreito:px-2 @max-estreito:text-sm wrap-anywhere ${MOLDURA[julgamento]}`}
     >
       <svg viewBox="0 0 16 16" aria-hidden="true" data-forma={forma} className="size-4 shrink-0">
         {DESENHO[forma]}

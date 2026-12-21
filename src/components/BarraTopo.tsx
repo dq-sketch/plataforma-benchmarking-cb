@@ -61,7 +61,7 @@ export default function BarraTopo({ temas, ativo, ufs, aoAbrirTema, aoIrParaMeus
         <button
           type="button"
           onClick={aoBuscar}
-          className="inline-flex min-h-12 min-w-12 flex-none cursor-pointer items-center rounded-chip border border-linha px-3 text-base font-bold text-texto hover:bg-fundo-2"
+          className="inline-flex min-h-12 min-w-12 flex-none cursor-pointer items-center rounded-chip border border-linha px-3 text-base font-bold text-texto hover:bg-fundo-2 @max-estreito:px-2 @max-estreito:text-sm"
         >
           Buscar
         </button>

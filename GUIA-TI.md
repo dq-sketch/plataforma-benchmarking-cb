@@ -6,9 +6,22 @@ ser conferido (porque depende do servidor real da Hostinger) está marcado com *
 
 ## 1. O que é
 
-Uma página única, que rola, com os resultados do Confina Brasil 2026 em 11 temas (64 figuras). No topo há uma barra com um botão
-por tema. O pecuarista pode escolher estados para destacar e digitar os números da propriedade dele; a página mostra onde ele
-fica em relação aos resultados do estudo.
+Uma página única, que rola, com os resultados do Confina Brasil 2026 (11 capítulos e 64 figuras, organizados em **cinco temas
+expansíveis**). Ao abrir, a pessoa vê:
+
+- uma faixa de **cartões de destaque** com os números gerais do levantamento (amostra, ganho médio diário, eficiência biológica e
+  rendimento de carcaça dos machos, custo por arroba e diária);
+- uma **busca interna** ("Buscar nos resultados"), que acha temas, capítulos e figuras mesmo com os temas fechados e abre sozinha o
+  tema do resultado escolhido;
+- o painel opcional **"Quero comparar com o meu confinamento"** (recolhido): ali o pecuarista escolhe estados para destacar e digita
+  os números da propriedade dele; os gráficos passam a mostrar onde ele fica em relação aos resultados do estudo;
+- os **cinco temas**, todos **fechados** ao carregar: Perfil e operação; Desempenho e custos; Reposição, venda e proteção de preços;
+  Nutrição, sanidade e infraestrutura; Gestão, pessoas e perspectivas. Cada título é um botão que abre e fecha o tema; há também
+  "Abrir todos" e "Fechar todos". Dentro de um tema aberto ficam os capítulos e as figuras. Um endereço com `#` (por exemplo
+  `/benchmarking/#sanidade`) abre o tema certo e rola até o ponto.
+
+No topo, uma barra fixa tem um botão por tema (que abre o tema), o botão "Buscar" e o botão "Meus dados" (que vira "N estados"
+quando há estados escolhidos). Nada do que a pessoa digita sai do navegador.
 
 - É um **site estático**: só arquivos (HTML, JavaScript, CSS, fontes e uma imagem). **Não há servidor, banco de dados, login nem API.**
 - É **100% independente** de qualquer outra plataforma da empresa: não usa chaves, dados nem back-end compartilhados.
@@ -25,9 +38,10 @@ dist/
 └── assets/        (JavaScript, CSS, 4 fontes em .woff2 + 4 em .woff, 1 imagem .webp — 11 arquivos)
 ```
 
-Ao todo são 13 arquivos. Tamanho total: cerca de 571 KB (584.996 bytes; todos os KB deste guia são de 1.024 bytes). Numa primeira visita o navegador baixa 8 arquivos:
-o `index.html`, 1 JavaScript (373 KB; cerca de 114 KB comprimido com gzip), 1 CSS (26 KB; cerca de 6 KB comprimido), 4 fontes `.woff2` (cerca de 84 KB no total) e a
-imagem `.webp` do logotipo. O `LICENCAS-FONTES.txt` (10,4 KB) **não** é baixado pelo navegador: é só para constar no pacote. Não é preciso publicar mais nada: o código-fonte, a pasta `node_modules` e os documentos ficam de fora.
+Ao todo são 13 arquivos. Tamanho total: cerca de 584 KB (598.470 bytes; todos os KB deste guia são de 1.024 bytes). Com os temas
+fechados (como a página abre) o navegador baixa 7 arquivos: o `index.html`, 1 JavaScript (385 KB; cerca de 118 KB comprimido com
+gzip), 1 CSS (27 KB; cerca de 6 KB comprimido), 3 fontes `.woff2` e a imagem `.webp` do logotipo. Ao abrir os temas, a 4ª fonte
+(Barlow 500, `.woff2`) passa a ser baixada, e são 8 arquivos. As 4 fontes `.woff2` somam cerca de 84 KB. O `LICENCAS-FONTES.txt` (10,4 KB) **não** é baixado pelo navegador: é só para constar no pacote. Não é preciso publicar mais nada: o código-fonte, a pasta `node_modules` e os documentos ficam de fora.
 
 ## 3. Como gerar a pasta `dist/`
 
@@ -105,12 +119,13 @@ Elementor; é um link comum.)**
         style="width:100%;height:85vh;min-height:800px;border:0"></iframe>
 ```
 
-- A página é **muito longa** (milhares de pixels de altura: cerca de 45 mil px em tela larga e 59 mil px em celular). Dentro do
+- Com os temas fechados (como a página abre) ela tem cerca de 3 mil px de altura em tela larga e 4,8 mil px em celular; **com todos
+  os temas abertos fica muito longa** (cerca de 44 mil px em tela larga e 68 mil px em celular). Dentro do
   `iframe` ela rola **dentro da moldura**; por isso use uma altura grande (o teste usou 800 px de altura) e avise a equipe de design
   de que o `iframe` não "cresce" com o conteúdo. Em celulares, o link/botão costuma ser mais confortável.
 - **Não use o atributo `sandbox`** no `iframe`. Testado: com `sandbox="allow-scripts"` (sem `allow-same-origin`) a página fica em
   branco, com erro de CORS no Console (`from origin 'null'`).
-- Testado no Chromium, dentro de um `iframe`: a barra de temas e os botões funcionam, a rolagem acontece dentro da moldura,
+- Testado no Chromium, dentro de um `iframe` (na versão anterior da página, com os 11 capítulos sempre visíveis; não foi refeito para os cinco temas): a barra de temas e os botões funcionam, a rolagem acontece dentro da moldura,
   os números e os estados são guardados e nada aparece no Console, tanto com o `iframe` no mesmo endereço do site quanto em outro
   endereço (`localhost` contra `127.0.0.1`).
 - Se o navegador **bloquear o armazenamento** dentro do `iframe` (por exemplo, configuração "bloquear cookies de terceiros"), a ferramenta
@@ -123,20 +138,26 @@ Elementor; é um link comum.)**
 
 Abra a página publicada, com as Ferramentas do Desenvolvedor do navegador (tecla F12):
 
-1. A página abre, com o cabeçalho (logotipos), a barra de temas e o painel "Comece por você".
-2. Digite alguns números (por exemplo, machos: ganho médio diário `1,75`) e escolha dois estados (por exemplo, Goiás e Tocantins). Os
-   gráficos mostram o "Você" e os estados em destaque (vermelho).
-3. Clique em cada botão da barra de temas: os 11 temas aparecem, com o título logo abaixo da barra.
-4. Aba **Console**: nenhuma mensagem de erro (vermelha) nem aviso.
-5. Aba **Rede (Network)**, recarregando a página: **todas** as requisições devem ser do seu próprio domínio
-   (`confinabrasil.com/benchmarking/...`). Na primeira visita são 8: `index.html`, 1 `.js`, 1 `.css`, 4 fontes `.woff2` e 1 imagem `.webp`.
-   Qualquer requisição para outro domínio indica que algo foi alterado nos arquivos.
-6. Recarregue a página: os números e os estados continuam lá. Clique em **Limpar meus dados** e depois em **Sim, apagar**: tudo
+1. A página abre, com o cabeçalho (logotipos), os cartões de destaque, a busca, o painel "Quero comparar com o meu confinamento"
+   e os cinco temas **fechados**.
+2. Abra o painel "Quero comparar com o meu confinamento", digite alguns números (por exemplo, machos: ganho médio diário `1,75`) e
+   escolha dois estados (por exemplo, Goiás e Tocantins). Abra um tema: os gráficos mostram o "Você" e os estados em destaque (vermelho).
+3. Clique em cada um dos cinco botões da barra de temas: o tema abre e o título fica logo abaixo da barra. Clique em "Abrir todos":
+   aparecem os 11 capítulos e as 64 figuras.
+4. Digite `sanidade` na busca e escolha um resultado do tipo "Figura": o tema dela abre e a figura aparece abaixo da barra.
+5. Aba **Console**: nenhuma mensagem de erro (vermelha) nem aviso.
+6. Aba **Rede (Network)**, recarregando a página: **todas** as requisições devem ser do seu próprio domínio
+   (`confinabrasil.com/benchmarking/...`). Na primeira visita, com os temas fechados, são 7: `index.html`, 1 `.js`, 1 `.css`, 3 fontes
+   `.woff2` e 1 imagem `.webp` (a 4ª fonte vem ao abrir os temas). Qualquer requisição para outro domínio indica que algo foi alterado nos arquivos.
+7. Recarregue a página: os números e os estados continuam lá. Clique em **Limpar meus dados** e depois em **Sim, apagar**: tudo
    volta a ficar vazio.
 
-Foi exatamente isso que um teste automatizado fez (Chromium + Playwright) com o `dist/` servido de uma subpasta: 0 erros no
-Console, 8 requisições distintas, todas para o próprio servidor, 11 temas percorridos, 64 figuras presentes, estado guardado e
-restaurado, limpeza funcionando.
+Uma conferência automatizada (Chromium + Playwright, `dist/` servido pelo `vite preview`, na estrutura de cinco temas) deu: 0 mensagens
+de erro ou aviso no Console, 7 requisições com os temas fechados e 8 depois de "Abrir todos", todas para o próprio servidor, 64
+figuras na tela com todos os temas abertos e nenhum cookie. A guarda e a restauração do estado, a limpeza e o uso dentro de `iframe`
+foram testados na estrutura anterior (11 capítulos sempre visíveis) e não foram refeitos nesta; os testes automáticos do projeto
+(`npm test`) continuam cobrindo o estado e a limpeza. `node scripts/capturas.mjs` confere em 360, 768 e 1280 px (e com a letra do
+sistema em 150% e 200%) que não há rolagem horizontal nem alvo de toque menor que 44 px.
 
 ## 7. Atualizações e cache
 
@@ -229,7 +250,7 @@ a frase correspondente, e os testes avisam.
 | Página em branco; Console com erro de CORS / `origin 'null'` | `iframe` com atributo `sandbox` | Remova o `sandbox` (seção 5). |
 | Página em branco; Console diz que o módulo foi bloqueado por tipo MIME | O servidor entrega `.js` com tipo errado **(não verificado; possível em servidores mal configurados)** | O tipo correto é `text/javascript`; peça ao suporte da hospedagem ou ajuste no `.htaccess`. |
 | Aparece a versão antiga depois de atualizar | Cache do navegador, do plugin de cache ou da CDN | Limpe o cache; confirme que o `index.html` novo foi enviado (seção 7). |
-| Letras trocadas por uma fonte comum | Arquivos `.woff2` não enviados | Confira em Rede (Network) se as 4 fontes carregam (código 200). |
+| Letras trocadas por uma fonte comum | Arquivos `.woff2` não enviados | Confira em Rede (Network) se as fontes carregam (código 200; 3 na abertura e a 4ª ao abrir os temas). |
 | Números sumiram ao recarregar | Navegador bloqueando armazenamento (modo privado/`iframe` com cookies de terceiros bloqueados) | Comportamento esperado; a ferramenta continua funcionando só na memória. |
 | `npm run verificar-dist` falha | Alguém adicionou um endereço externo ou um caminho absoluto | A mensagem diz o arquivo e o endereço; remova a causa e gere de novo. |
 | Uma figura mostra "Não foi possível desenhar este gráfico." | Erro isolado naquela figura; a página continua funcionando | Avise o desenvolvimento, informando o tema e a figura. |
@@ -240,6 +261,8 @@ a frase correspondente, e os testes avisam.
 - **Não há servidor, banco de dados nem API**: nada do que o visitante digita é enviado, gravado ou contado.
 - **Não há ligação com a plataforma interna** da empresa (sem chaves, sem dados, sem back-end compartilhado). Ela pode ser publicada,
   atualizada ou retirada do ar sem afetar nenhum outro sistema.
+- **Não há pontuação composta** (nenhum "score"): a ferramenta só mostra a posição de cada número digitado em cada indicador.
+- **Os mapas** (Figuras 44, 46 e 53) e a conjuntura de mercado (tópico 2 do relatório) **não estão nesta versão**.
 - **Não calcula indicadores** do produtor: ele digita os valores; a única conta feita é a diferença percentual contra a média.
 - **Não há estatísticas de uso** nem rastreamento.
 - **Não está totalmente conferida contra o relatório oficial** (seção 9).

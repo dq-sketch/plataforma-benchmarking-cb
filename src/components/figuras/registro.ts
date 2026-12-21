@@ -2,6 +2,7 @@ import type { FiguraDef } from '../../lib/selecao';
 import { FIGURAS_CUSTOS } from './custos';
 import { FIGURAS_GESTAO } from './gestao';
 import { FIGURAS_INDICES } from './indices';
+import { FIGURAS_INFRA } from './infra';
 import { FIGURAS_MANEJO } from './manejo';
 import { FIGURAS_NUTRICAO } from './nutricao';
 import { FIGURAS_REPOSICAO } from './reposicao';
@@ -18,6 +19,7 @@ const REGISTRO: Readonly<Record<string, readonly FiguraDef[]>> = {
   gestao: FIGURAS_GESTAO,
   nutricao: FIGURAS_NUTRICAO,
   sanidade: FIGURAS_SANIDADE,
+  infra: FIGURAS_INFRA,
 };
 
 /** Figuras de um capítulo, na ordem do HTML; capítulo sem figuras registradas (ou inexistente) devolve lista vazia. */

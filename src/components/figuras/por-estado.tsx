@@ -53,7 +53,8 @@ const PADRAO = METRICAS_POR_ESTADO.find((m) => m.id === 'eb') ?? METRICAS_POR_ES
 
 const SENTIDO = { maior: 1, menor: -1, neutro: 0 } as const;
 
-const BOTAO =
+/** Botão de seletor (indicador, grupo, período): contorno, 48 px de altura mínima, preenchido quando pressionado. */
+export const BOTAO =
   'inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-chip border-2 border-fundo-2 px-4 text-base font-bold text-texto-escuro hover:bg-trilha aria-pressed:bg-fundo-2 aria-pressed:text-texto';
 
 /**

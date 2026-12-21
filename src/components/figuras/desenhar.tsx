@@ -280,14 +280,49 @@ export function desenharChamada(c: ChamadaMotor, ctx: ContextoFigura, op: Opcoes
 
 /**
  * Mapeador genérico: as chamadas de motor de uma figura (`figuras.json`) viram os componentes de gráfico, com os
- * estados em destaque de `ctx.ufs` e o número do produtor de `ctx.valor(meKey)` (só quando válido). Chamadas
- * `custom` não são desenhadas aqui. Uma figura que precise de algo mais passa o próprio `grafico` ao `definirFigura`.
+ * estados em destaque de `ctx.ufs` e o número do produtor de `ctx.valor(meKey)` (só quando válido). Uma figura que
+ * precise de algo mais passa o próprio `grafico` ao `definirFigura`.
+ *
+ * Chamadas `custom` (HTML escrito à mão no cartão do HTML do cliente) não viram nada sozinhas: a figura entrega as
+ * peças em JSX, na ordem em que as chamadas `custom` aparecem em `figuras.json` (`pecasCustom`). Com peças, cada uma
+ * abre um bloco que reúne os gráficos que vêm depois dela, até a próxima peça ("Cocho" + rosca, "Baia" + rosca).
  */
-export function desenharChamadas(chamadas: readonly ChamadaMotor[], ctx: ContextoFigura, op: OpcoesDesenho = {}): ReactNode {
+export function desenharChamadas(
+  chamadas: readonly ChamadaMotor[],
+  ctx: ContextoFigura,
+  op: OpcoesDesenho = {},
+  pecasCustom: readonly ReactNode[] = [],
+): ReactNode {
+  if (pecasCustom.length === 0) {
+    return (
+      <div className="flex flex-col gap-6">
+        {chamadas.map((c, i) => (
+          <Fragment key={i}>{desenharChamada(c, ctx, op)}</Fragment>
+        ))}
+      </div>
+    );
+  }
+  const blocos: { peca: ReactNode; graficos: ReactNode[] }[] = [];
+  let proxima = 0;
+  for (const c of chamadas) {
+    if (c.motor === 'custom') {
+      if (proxima >= pecasCustom.length) throw new Error('Faltam peças para as chamadas `custom` da figura');
+      blocos.push({ peca: pecasCustom[proxima++], graficos: [] });
+    } else {
+      if (blocos.length === 0) blocos.push({ peca: null, graficos: [] });
+      blocos[blocos.length - 1].graficos.push(desenharChamada(c, ctx, op));
+    }
+  }
+  if (proxima !== pecasCustom.length) throw new Error('Sobram peças para as chamadas `custom` da figura');
   return (
     <div className="flex flex-col gap-6">
-      {chamadas.map((c, i) => (
-        <Fragment key={i}>{desenharChamada(c, ctx, op)}</Fragment>
+      {blocos.map((b, i) => (
+        <div key={i} className="flex flex-col gap-2">
+          {b.peca}
+          {b.graficos.map((g, j) => (
+            <Fragment key={j}>{g}</Fragment>
+          ))}
+        </div>
       ))}
     </div>
   );

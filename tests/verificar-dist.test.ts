@@ -42,6 +42,25 @@ describe('verificar-dist', () => {
     expect(r.codigo).toBe(0);
   });
 
+  it('LICENCAS-FONTES.txt na raiz, com endereços, passa', () => {
+    writeFileSync(join(pasta, 'LICENCAS-FONTES.txt'), 'Copyright (https://github.com/jpt/barlow) http://scripts.sil.org/OFL');
+    const r = rodar();
+    expect(r.saida).toContain('dist ok');
+    expect(r.codigo).toBe(0);
+  });
+
+  it('outro .txt com endereço externo → falha', () => {
+    writeFileSync(join(pasta, 'OUTRO.txt'), 'http://scripts.sil.org/OFL');
+    const r = rodar();
+    expect(r.codigo).toBe(1);
+    expect(r.saida).toContain('OUTRO.txt');
+  });
+
+  it('LICENCAS-FONTES.txt em subpasta com endereço externo → falha', () => {
+    writeFileSync(join(pasta, 'assets', 'LICENCAS-FONTES.txt'), 'http://scripts.sil.org/OFL');
+    expect(rodar().codigo).toBe(1);
+  });
+
   it('endereço externo no JS → falha e mostra qual', () => {
     alterar('assets/app.js', 'fetch("https://analytics.example.com/x");');
     const r = rodar();

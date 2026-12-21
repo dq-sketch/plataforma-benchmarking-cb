@@ -20,7 +20,7 @@ Node 22 (testado com 22.23.5 / npm 10.9.9; o `jsdom` dos testes pede 22.22.2 ou 
 | `npm run extrair-html` | regenera `src/data/relatorio/figuras.json` e `tests/fixtures/html-textos.json` a partir do HTML do cliente (`docs/fonte/confina-brasil-2026-em-graficos.html`) |
 | `npm run extrair-html -- --conferir` | só compara os dois arquivos versionados com uma extração nova; falha se diferirem |
 | `npm run build` | `tsc --noEmit` + `vite build` → pasta `dist/` |
-| `npm run verificar-dist` | confere o `dist/`: nenhum endereço externo, nenhum caminho absoluto no `index.html` (aceita outra pasta: `node scripts/verificar-dist.mjs <pasta>`) |
+| `npm run verificar-dist` | confere o `dist/`: nenhum endereço externo (exceto o texto das licenças em `LICENCAS-FONTES.txt`, na raiz), nenhum caminho absoluto no `index.html` (aceita outra pasta: `node scripts/verificar-dist.mjs <pasta>`) |
 | `node scripts/capturas.mjs` | (depois do build) tira capturas de tela em 360, 768 e 1280 px na pasta `capturas/` e falha se houver rolagem horizontal, alvo de toque menor que 44 px ou barra do topo cobrindo título. Usa o Playwright, que **não** está no `package.json` (precisa estar instalado na máquina) |
 
 Antes de enviar uma mudança: `npm test && npm run typecheck && npm run conferir-dados && npm run extrair-html -- --conferir && npm run build && npm run verificar-dist`.

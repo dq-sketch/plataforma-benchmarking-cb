@@ -21,12 +21,13 @@ fica em relação aos resultados do estudo.
 ```
 dist/
 ├── index.html
+├── LICENCAS-FONTES.txt   (licenças das fontes Anton e Barlow; publique junto)
 └── assets/        (JavaScript, CSS, 4 fontes em .woff2 + 4 em .woff, 1 imagem .webp — 11 arquivos)
 ```
 
-Tamanho total: cerca de 570 KB em disco (588 KB pela contagem do sistema). Numa primeira visita o navegador baixa 8 arquivos:
-o `index.html`, 1 JavaScript (378 KB; 118 KB comprimido), 1 CSS (26 KB; 6 KB comprimido), 4 fontes `.woff2` (cerca de 86 KB no total) e a
-imagem `.webp` do logotipo. Não é preciso publicar mais nada: o código-fonte, a pasta `node_modules` e os documentos ficam de fora.
+Ao todo são 13 arquivos. Tamanho total: cerca de 572 KB (585.532 bytes; 604 KB pela contagem de disco do sistema). Numa primeira visita o navegador baixa 8 arquivos:
+o `index.html`, 1 JavaScript (382 KB; 119 KB comprimido), 1 CSS (26 KB; 6 KB comprimido), 4 fontes `.woff2` (cerca de 86 KB no total) e a
+imagem `.webp` do logotipo. O `LICENCAS-FONTES.txt` (10,7 KB) **não** é baixado pelo navegador: é só para constar no pacote. Não é preciso publicar mais nada: o código-fonte, a pasta `node_modules` e os documentos ficam de fora.
 
 ## 3. Como gerar a pasta `dist/`
 
@@ -168,6 +169,8 @@ não verificado na Hostinger)**:
 - **Sem cookies.** Verificado no teste: `document.cookie` vazio e nenhum cookie no navegador.
 - **Sem estatísticas, sem rastreadores, sem anúncios.**
 - **Sem chamadas externas.** As fontes (Anton e Barlow) e as imagens estão dentro do pacote. Não há Google Fonts, CDN nem API.
+  As licenças das fontes (SIL Open Font License 1.1) estão em `LICENCAS-FONTES.txt`, na raiz do `dist/`; o arquivo deve ser publicado junto com o resto.
+  (É o único arquivo que cita endereços de sites, só como texto da licença; o `verificar-dist` o ignora pelo nome exato, e só na raiz.)
   `npm run verificar-dist` e a aba Rede (seção 6) confirmam isso.
 - **Os números que o visitante digita e os estados que ele escolhe nunca saem do navegador.** Ficam na memória da página e no
   `sessionStorage` do navegador (chave `confina-benchmarking-2026-pagina`), que é **apagado quando a aba é fechada**. Recarregar a

@@ -57,7 +57,11 @@ export function verificarDist(pasta) {
     throw new Error(`${join(pasta, 'index.html')} não encontrado. Rode "npm run build" antes.`);
   }
   const problemas = [];
+  // Única exceção: o texto integral das licenças das fontes (OFL), que cita endereços de projetos. Comparação pelo
+  // caminho EXATO na raiz da pasta; outro .txt ou o mesmo nome em subpasta continuam sendo conferidos.
+  const licencas = join(pasta, 'LICENCAS-FONTES.txt');
   for (const arquivo of listar(pasta)) {
+    if (arquivo === licencas) continue;
     const ext = extname(arquivo).toLowerCase();
     if (BINARIAS.has(ext)) continue;
     let texto = readFileSync(arquivo, 'utf8');

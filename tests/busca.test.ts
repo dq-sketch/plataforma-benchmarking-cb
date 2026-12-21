@@ -60,13 +60,29 @@ describe('montarIndice', () => {
         expect(bruta, `${c.id}:${f.fig}`).toBeDefined();
         const rotulosDasChamadas = (bruta?.chamadas ?? []).flatMap((ch) => JSON.stringify(ch.args).match(/"l":"([^"]+)"/g) ?? []);
         // Rótulos com HTML escrito à mão (<br>, <small>) são lidos sem as marcas: fora desta conferência literal.
-        for (const r of rotulosDasChamadas.filter((x) => !/[<&\\]/.test(x))) expect(texto).toContain(normalizar(r.slice(5, -1)));
+        // (Tabela 18: as linhas de idade saíram da ferramenta e a busca não as lê; ver o teste próprio abaixo.)
+        const semIdade = (x: string) => !(c.id === 'indices' && f.fig === 'Tabela 18' && /^"l":"Idade de /.test(x));
+        for (const r of rotulosDasChamadas.filter((x) => !/[<&\\]/.test(x) && semIdade(x))) expect(texto).toContain(normalizar(r.slice(5, -1)));
       }
     }
   });
 
   it('não deixa marcas HTML no texto das figuras com HTML escrito à mão', () => {
     for (const e of indice) expect(e.texto, e.alvo).not.toMatch(/<[a-z/][^>]*>/i);
+  });
+
+  it('a Tabela 18 só é achada pelo que o cartão mostra (pesos); as idades que saíram da ferramenta não entram', () => {
+    const t18 = indice.find((e) => e.alvo === 'fig-indices-1') as EntradaBusca;
+    expect(t18.rotulo).toBe('Tabela 18');
+    expect(normalizar(t18.texto)).toContain('peso de entrada');
+    expect(normalizar(t18.texto)).toContain('peso de saida');
+    expect(normalizar(t18.texto)).not.toContain('idade de');
+    expect(normalizar(t18.texto)).not.toContain('meses');
+    for (const q of ['idade de entrada', 'idade de saída', 'meses']) {
+      expect(alvos(buscar(indice, q, 1000)).filter((a) => a.startsWith('fig-indices-')), q).not.toContain('fig-indices-1');
+    }
+    expect(alvos(buscar(indice, 'idade de entrada', 1000)).filter((a) => a.startsWith('fig-indices-'))).toEqual([]);
+    expect(alvos(buscar(indice, 'idade de saída', 1000)).filter((a) => a.startsWith('fig-indices-'))).toEqual([]);
   });
 
   it('os dois "Tabela por estado" (índices e infraestrutura) são entradas distintas, cada uma no seu capítulo', () => {
@@ -84,6 +100,12 @@ describe('buscar', () => {
     const r = buscar(indice, 'sanidade', 100);
     expect(alvos(r)).toContain('sanidade');
     expect(r.some((e) => e.alvo.startsWith('fig-sanidade-'))).toBe(true);
+  });
+
+  it('cada termo vale como começo de palavra: "idade" não acha "sanidade", "mortalidade" nem "qualidade"; "nutri" acha "nutrição"', () => {
+    for (const e of buscar(indice, 'idade', 1000)) expect(normalizar(`${e.titulo} ${e.texto}`)).toMatch(/(^|[^a-z0-9])idade/);
+    expect(alvos(buscar(indice, 'nutri', 1000))).toContain('nutricao');
+    expect(alvos(buscar(indice, 'bem estar', 1000))).toContain('sanidade'); // "bem-estar" é lido como duas palavras
   });
 
   it('maiúsculas e acentos não mudam o resultado', () => {

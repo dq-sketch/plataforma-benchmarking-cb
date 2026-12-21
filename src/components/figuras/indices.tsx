@@ -14,6 +14,9 @@ type LinhaMortalidade = readonly [string, number, number, number, number];
 
 const pc = (v: number, casas: number) => `${formatarNumero(v, casas)}%`;
 
+/** Réguas da Tabela 18 que a página mostra (pesos; as idades saíram da ferramenta). A busca usa a mesma lista. */
+export const CHAVES_TABELA_18: readonly string[] = ['pe', 'ps'];
+
 const TABELA_18 = definirFigura({
   capitulo: 'indices',
   fig: 'Tabela 18',
@@ -28,13 +31,13 @@ const TABELA_18 = definirFigura({
     <div className="flex flex-col gap-6">
       <BlocoReguas
         titulo="Machos"
-        itens={itensDaTabela(bruta, 'machos', ['pe', 'ps'])}
+        itens={itensDaTabela(bruta, 'machos', CHAVES_TABELA_18)}
         ctx={ctx}
         rodape="Pesos: Tabela 18 do relatório."
       />
       <BlocoReguas
         titulo="Fêmeas"
-        itens={itensDaTabela(bruta, 'femeas', ['pe', 'ps'])}
+        itens={itensDaTabela(bruta, 'femeas', CHAVES_TABELA_18)}
         ctx={ctx}
         rodape="Pesos: Tabela 19 do relatório."
       />

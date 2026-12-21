@@ -1,3 +1,4 @@
+import { CHAVES_TABELA_18 } from '../components/figuras/indices';
 import { figurasDoCapitulo } from '../components/figuras/registro';
 import { DADOS } from '../data/relatorio/dados';
 import { CAPITULOS } from './capitulos';
@@ -36,14 +37,25 @@ function textoSemMarcas(s: string): string {
     .trim();
 }
 
-/** Todas as strings (recursivo) de um valor do figuras.json, na ordem em que aparecem. */
-function strings(valor: unknown, saida: string[] = []): string[] {
+/**
+ * Réguas (`k`, chave do indicador no HTML) que o cartão da figura realmente mostra, quando o figuras.json tem mais linhas
+ * do que a página: o resultado da busca nunca pode apontar para um texto que o cartão não exibe. Figura fora da lista
+ * mostra tudo o que está no figuras.json. (Tabela 18: as idades de entrada e de saída saíram da ferramenta.)
+ */
+const REGUAS_MOSTRADAS: Readonly<Record<string, readonly string[]>> = {
+  'indices:Tabela 18': CHAVES_TABELA_18,
+};
+
+/** Todas as strings (recursivo) de um valor do figuras.json, na ordem em que aparecem; objetos com `k` fora de `permitidas` ficam de fora. */
+function strings(valor: unknown, saida: string[] = [], permitidas?: readonly string[]): string[] {
   if (typeof valor === 'string') {
     if (valor.trim() !== '') saida.push(valor.includes('<') ? textoSemMarcas(valor) : valor);
   } else if (Array.isArray(valor)) {
-    for (const v of valor) strings(v, saida);
+    for (const v of valor) strings(v, saida, permitidas);
   } else if (valor !== null && typeof valor === 'object') {
-    for (const v of Object.values(valor)) strings(v, saida);
+    const k = (valor as { k?: unknown }).k;
+    if (permitidas && typeof k === 'string' && !permitidas.includes(k)) return saida;
+    for (const v of Object.values(valor)) strings(v, saida, permitidas);
   }
   return saida;
 }
@@ -72,8 +84,9 @@ export function montarIndice(): readonly EntradaBusca[] {
       const bruta = DADOS.figuras.find((b) => b.capitulo === c.id && b.fig === f.fig);
       const partes = [f.fig, f.titulo, f.nota ?? '', c.titulo, c.abertura];
       if (bruta) {
-        for (const chamada of bruta.chamadas) strings(chamada.args, partes);
-        strings(bruta.meKeys ?? [], partes);
+        const permitidas = Object.hasOwn(REGUAS_MOSTRADAS, `${c.id}:${f.fig}`) ? REGUAS_MOSTRADAS[`${c.id}:${f.fig}`] : undefined;
+        for (const chamada of bruta.chamadas) strings(chamada.args, partes, permitidas);
+        strings((bruta.meKeys ?? []).filter((k) => !permitidas || permitidas.includes(k)), partes);
       }
       entradas.push({
         alvo: `fig-${c.id}-${i + 1}`,
@@ -89,31 +102,37 @@ export function montarIndice(): readonly EntradaBusca[] {
   return entradas;
 }
 
+/** Só palavras (letras e números, sem acento), cada uma cercada de espaços: " mortalidade anual ". */
+function palavras(texto: string): string {
+  const p = normalizar(texto).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return p === '' ? ' ' : ` ${p} `;
+}
+
 const normalizadas = new WeakMap<EntradaBusca, { titulo: string; tudo: string }>();
 
 function normalizada(e: EntradaBusca): { titulo: string; tudo: string } {
   let n = normalizadas.get(e);
   if (!n) {
-    const titulo = normalizar(`${e.rotulo} ${e.titulo}`);
-    n = { titulo, tudo: `${titulo} ${normalizar(e.texto)}` };
+    n = { titulo: palavras(`${e.rotulo} ${e.titulo}`), tudo: palavras(`${e.rotulo} ${e.titulo} ${e.texto}`) };
     normalizadas.set(e, n);
   }
   return n;
 }
 
 /**
- * Entradas em que todos os termos da consulta aparecem (no título ou no texto, sem importar acento nem caixa).
+ * Entradas em que todos os termos da consulta aparecem (no título ou no texto, sem importar acento nem caixa). Cada termo
+ * vale como começo de palavra: "nutri" acha "nutrição", mas "idade" não acha "mortalidade" nem "sanidade".
  * Primeiro vêm as que têm todos os termos no título, depois as que têm mais termos no título; o resto segue a ordem do índice.
  * Consulta vazia devolve lista vazia.
  */
 export function buscar(indice: readonly EntradaBusca[], consulta: string, limite = 12): EntradaBusca[] {
-  const termos = normalizar(consulta).split(' ').filter(Boolean);
+  const termos = palavras(consulta).split(' ').filter(Boolean);
   if (termos.length === 0) return [];
   const achados: { e: EntradaBusca; noTitulo: number; posicao: number }[] = [];
   indice.forEach((e, posicao) => {
     const n = normalizada(e);
-    if (!termos.every((t) => n.tudo.includes(t))) return;
-    achados.push({ e, noTitulo: termos.filter((t) => n.titulo.includes(t)).length, posicao });
+    if (!termos.every((t) => n.tudo.includes(` ${t}`))) return;
+    achados.push({ e, noTitulo: termos.filter((t) => n.titulo.includes(` ${t}`)).length, posicao });
   });
   achados.sort((a, b) => {
     const todosA = a.noTitulo === termos.length ? 1 : 0;

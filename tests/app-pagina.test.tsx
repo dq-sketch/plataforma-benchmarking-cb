@@ -1,9 +1,14 @@
+import { useState } from 'react';
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { figurasDoCapitulo } from '../src/components/figuras/registro';
+import Capitulo from '../src/components/Capitulo';
 import { CAPITULOS } from '../src/lib/capitulos';
+import { criarContexto } from '../src/lib/selecao';
+import { DADOS } from '../src/components/figuras/definir';
+import { ESTADO_INICIAL } from '../src/state/pagina';
 import { CHAVE_ARMAZENAMENTO, type EstadoPagina } from '../src/state/pagina';
 
 function guardar(estado: EstadoPagina) {
@@ -220,5 +225,46 @@ describe('App (página única)', () => {
       window.dispatchEvent(new Event('scroll'));
     });
     expect(within(nav).getByRole('link', { name: 'Custos' })).toHaveAttribute('aria-current', 'true');
+  });
+});
+
+describe('desempenho da digitação: capítulos em memo', () => {
+  it('o pai renderizar de novo com o mesmo capítulo e o mesmo ctx não refaz o capítulo (o que acontece a cada tecla na passada urgente)', async () => {
+    const user = userEvent.setup();
+    const base = criarContexto(ESTADO_INICIAL, DADOS.D);
+    const leituras = vi.fn();
+    // mesmo objeto de ctx a cada render do pai; cada figura que desenha lê o ctx, então `leituras` conta os desenhos
+    const ctx = { ...base, valor: (chave: string) => (leituras(), base.valor(chave)) };
+    function Pai() {
+      const [n, setN] = useState(0);
+      return (
+        <>
+          <button onClick={() => setN(n + 1)}>tecla {n}</button>
+          <Capitulo capitulo={CAPITULOS[0]} ctx={ctx} />
+        </>
+      );
+    }
+    render(<Pai />);
+    const naMontagem = leituras.mock.calls.length;
+    expect(naMontagem).toBeGreaterThan(0); // o capítulo desenhou e leu o ctx
+    const antes = document.getElementById(CAPITULOS[0].id)!.textContent;
+    await user.click(screen.getByRole('button', { name: /tecla 0/ }));
+    await user.click(screen.getByRole('button', { name: /tecla 1/ }));
+    expect(screen.getByRole('button', { name: /tecla 2/ })).toBeInTheDocument(); // o pai renderizou
+    expect(leituras).toHaveBeenCalledTimes(naMontagem); // o capítulo não desenhou de novo
+    expect(document.getElementById(CAPITULOS[0].id)!.textContent).toBe(antes);
+  });
+
+  it('um ctx novo (valor adiado mudou) refaz o capítulo, e o texto acompanha o número digitado', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const secaoIndices = () => document.getElementById('indices')!.textContent;
+    const antes = secaoIndices();
+    const campo = screen.getAllByRole('textbox')[0]; // primeiro campo: peso de entrada dos machos
+    await user.click(campo);
+    await user.type(campo, '420');
+    expect((campo as HTMLInputElement).value).toBe('420');
+    await vi.waitFor(() => expect(secaoIndices()).not.toBe(antes));
+    expect(secaoIndices()).toContain('Você: 420');
   });
 });

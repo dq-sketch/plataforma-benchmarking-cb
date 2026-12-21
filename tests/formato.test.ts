@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { casasParaExibir, comUnidade, formatarNumero } from '../src/lib/formato';
 
 describe('formatarNumero (valor, casas)', () => {
@@ -52,5 +52,21 @@ describe('comUnidade', () => {
     expect(comUnidade('1,7', 'kg/cab./dia')).toBe('1,7 kg/cab./dia');
     expect(comUnidade('1,7', ' m²')).toBe('1,7 m²');
     expect(comUnidade('1,7', '')).toBe('1,7');
+  });
+});
+
+describe('formatador em cache', () => {
+  it('cria um Intl.NumberFormat por quantidade de casas, não um por número formatado, e o resultado não muda', () => {
+    const criar = vi.spyOn(Intl, 'NumberFormat');
+    try {
+      const saidas = [1.25, 2.5, 3.75, 1234.5, 0.5].map((v) => formatarNumero(v, 7));
+      expect(saidas).toEqual(['1,2500000', '2,5000000', '3,7500000', '1.234,5000000', '0,5000000']);
+      expect(criar).toHaveBeenCalledTimes(1);
+      formatarNumero(9, 8);
+      formatarNumero(9, 8);
+      expect(criar).toHaveBeenCalledTimes(2);
+    } finally {
+      criar.mockRestore();
+    }
   });
 });

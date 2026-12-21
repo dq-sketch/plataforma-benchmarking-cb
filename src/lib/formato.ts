@@ -1,15 +1,24 @@
 const MAX_CASAS_EXIBIDAS = 6;
 
+// Criar um `Intl.NumberFormat` custa caro e a página formata milhares de números: um formatador por quantidade de casas.
+const FORMATADORES = new Map<number, Intl.NumberFormat>();
+
+function formatadorDe(casas: number): Intl.NumberFormat {
+  let f = FORMATADORES.get(casas);
+  if (!f) {
+    f = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+    FORMATADORES.set(casas, f);
+  }
+  return f;
+}
+
 /**
  * Número em português para exibição de resultados: vírgula decimal, casas fixas e ponto de milhar
  * (1234.5, 1 → "1.234,5"). Valor não finito vira "—" e "-0" nunca aparece.
  */
 export function formatarNumero(valor: number, casas: number): string {
   if (!Number.isFinite(valor)) return '—';
-  const texto = new Intl.NumberFormat('pt-BR', {
-    minimumFractionDigits: casas,
-    maximumFractionDigits: casas,
-  }).format(valor);
+  const texto = formatadorDe(casas).format(valor);
   // Valores que arredondam para zero (-0, -0,001) saem como "-0,0": tira o sinal.
   return /^-0(?:,0+)?$/.test(texto) ? texto.slice(1) : texto;
 }

@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { memo, useId } from 'react';
 import type { ContextoFigura } from '../lib/selecao';
 import type { CapituloInfo } from '../lib/capitulos';
 import { figurasDoCapitulo } from './figuras/registro';
@@ -10,8 +10,12 @@ type Props = {
   ctx: ContextoFigura;
 };
 
-/** Um capítulo: título, abertura e os cartões de figura. */
-export default function Capitulo({ capitulo, ctx }: Props) {
+/**
+ * Um capítulo: título, abertura e os cartões de figura.
+ * Vai em `memo`: enquanto o produtor digita, o `App` renderiza de novo a cada tecla (passada urgente), mas `capitulo` (constante
+ * do módulo) e `ctx` (só muda quando o valor adiado muda) continuam os mesmos, então os capítulos não são refeitos nessa passada.
+ */
+function CapituloBase({ capitulo, ctx }: Props) {
   const idTitulo = useId();
   const figuras = figurasDoCapitulo(capitulo.id);
   return (
@@ -28,3 +32,5 @@ export default function Capitulo({ capitulo, ctx }: Props) {
     </section>
   );
 }
+
+export default memo(CapituloBase);

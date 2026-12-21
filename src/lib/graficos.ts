@@ -35,6 +35,20 @@ export const ROTULO_PRODUTOR_PADRAO = 'Sua propriedade';
 /** Folga do eixo acima do maior valor (igual ao HTML do cliente: 4%). */
 const FOLGA_EIXO = 1.04;
 
+/** Maior valor com a folga do eixo (4%): é o máximo do eixo quando ele não é informado. */
+export function comFolgaDoEixo(maior: number): number {
+  return maior * FOLGA_EIXO;
+}
+
+/**
+ * Máximo do eixo quando há valor do produtor: o máximo informado, esticado até o valor do produtor (com a folga)
+ * se ele passar. Valor ausente ou inválido (≤ 0, NaN, infinito) não mexe no máximo; sem máximo, devolve `undefined`.
+ */
+export function maximoDoEixo(maximo: number | undefined, valorDoProdutor?: number | null): number | undefined {
+  if (maximo === undefined || !valorProdutorValido(valorDoProdutor)) return maximo;
+  return Math.max(maximo, comFolgaDoEixo(valorDoProdutor));
+}
+
 /** Sigla normalizada: sem asterisco de amostra reduzida, sem espaços, em maiúsculas ("ro* " → "RO"). */
 export function ufDoRotulo(r: string): string {
   return r.replace(/\*/g, '').trim().toUpperCase();
@@ -115,7 +129,7 @@ export function prepararBarras(
     linhas.sort((a, b) => sinal * (b.valor - a.valor));
   }
   const maior = Math.max(...linhas.map((l) => l.valor), op.media?.valor ?? 0);
-  const max = op.max ?? (Number.isFinite(maior) && maior > 0 ? maior * FOLGA_EIXO : 1);
+  const max = op.max ?? (Number.isFinite(maior) && maior > 0 ? comFolgaDoEixo(maior) : 1);
   return { linhas, max };
 }
 
@@ -123,7 +137,7 @@ export function prepararBarras(
 export function maximoGrupos(itens: readonly ItemGrupo[], max?: number): number {
   if (max !== undefined) return max;
   const maior = Math.max(...itens.flatMap((i) => i.valores.filter((v): v is number => v != null && Number.isFinite(v))));
-  return Number.isFinite(maior) && maior > 0 ? maior * FOLGA_EIXO : 1;
+  return Number.isFinite(maior) && maior > 0 ? comFolgaDoEixo(maior) : 1;
 }
 
 // ---------------------------------------------------------------------------------------------------------------

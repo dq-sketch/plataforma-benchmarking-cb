@@ -5,7 +5,7 @@ import {
   descricaoDaLinha,
   ehDestaque,
   textoDoRotulo,
-  valorProdutorValido,
+  maximoDoEixo,
   type ItemBarra,
   type ItemGrupo,
   type LinhaEmpilhada,
@@ -121,7 +121,7 @@ function barras(args: unknown[], ctx: ContextoFigura, op: OpcoesDesenho): ReactN
   const o = (args[1] ?? {}) as OpcoesBars;
   const valorProdutor = o.meKey ? ctx.valor(o.meKey) : null;
   // O HTML recalcula o máximo com o valor do produtor; um `max` já gravado no JSON (sem produtor) cresce junto.
-  const max = o.max !== undefined && valorProdutorValido(valorProdutor) ? Math.max(o.max, valorProdutor * 1.04) : o.max;
+  const max = maximoDoEixo(o.max, valorProdutor);
   const lista: ItemBarra[] = itens.map((i) => ({
     rotulo: rotulo(i.l, i.uf),
     valor: i.v as number,

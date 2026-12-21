@@ -4,7 +4,7 @@ import { indicadorPorId } from '../../data/indicadores';
 import type { IndicadorId } from '../../data/tipos';
 import { montarBarras } from '../../lib/estados';
 import { casasParaExibir, comUnidade, formatarNumero } from '../../lib/formato';
-import type { ItemBarra } from '../../lib/graficos';
+import { comFolgaDoEixo, type ItemBarra } from '../../lib/graficos';
 import type { ContextoFigura } from '../../lib/selecao';
 import { Destaque, listaPt } from '../../lib/textos';
 import { Barras } from '../graficos/Barras';
@@ -130,7 +130,7 @@ function BarrasPorEstado({
       : { rotulo: `${b.rotulo}${b.amostraReduzida ? '*' : ''}`, valor: b.valor, uf: b.rotulo },
   );
   // Como no HTML: o eixo vai do maior valor (com o do produtor) + 4%; a média geral não entra na conta.
-  const max = barras.length > 0 ? Math.max(...barras.map((b) => b.valor)) * 1.04 : undefined;
+  const max = barras.length > 0 ? comFolgaDoEixo(Math.max(...barras.map((b) => b.valor))) : undefined;
   const faltam = ctx.ufs.filter((u) => ufsSemDado.includes(u));
   return (
     <>

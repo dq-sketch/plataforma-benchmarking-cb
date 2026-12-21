@@ -3,6 +3,8 @@ import {
   absolutoValido,
   arcosRosca,
   caminhoSuave,
+  comFolgaDoEixo,
+  maximoDoEixo,
   descricaoDaLinha,
   ehDestaque,
   escalaLinha,
@@ -230,5 +232,33 @@ describe('rosca: arcos', () => {
     expect(z.total).toBe(0);
     expect(z.arcos[0].percentual).toBe(0);
     expect(Number.isFinite(z.arcos[0].comprimento)).toBe(true);
+  });
+});
+
+describe('maximoDoEixo e comFolgaDoEixo', () => {
+  it('comFolgaDoEixo aplica 4% de folga', () => {
+    expect(comFolgaDoEixo(10)).toBeCloseTo(10.4, 10);
+  });
+  it('sem valor do produtor, mantém o máximo', () => {
+    expect(maximoDoEixo(8)).toBe(8);
+    expect(maximoDoEixo(8, null)).toBe(8);
+  });
+  it('valor abaixo do máximo (já com a folga) não estica o eixo', () => {
+    expect(maximoDoEixo(8, 5)).toBe(8);
+    expect(maximoDoEixo(8, 7.6)).toBe(8);
+  });
+  it('valor igual ao máximo estica o eixo pela folga (comportamento atual)', () => {
+    expect(maximoDoEixo(8, 8)).toBeCloseTo(8.32, 10);
+  });
+  it('valor acima do máximo estica o eixo com a folga', () => {
+    expect(maximoDoEixo(8, 10)).toBeCloseTo(10.4, 10);
+    expect(maximoDoEixo(8, 8.5)).toBeCloseTo(8.84, 10);
+  });
+  it('valor inválido (≤ 0, NaN, infinito) não mexe no máximo', () => {
+    for (const v of [0, -3, Number.NaN, Number.POSITIVE_INFINITY]) expect(maximoDoEixo(8, v)).toBe(8);
+  });
+  it('sem máximo informado, devolve undefined', () => {
+    expect(maximoDoEixo(undefined, 10)).toBeUndefined();
+    expect(maximoDoEixo(undefined)).toBeUndefined();
   });
 });

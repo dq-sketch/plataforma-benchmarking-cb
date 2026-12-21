@@ -1,5 +1,5 @@
 import type { FiguraBruta } from '../../data/relatorio/tipos';
-import { textoDoRotulo, valorProdutorValido } from '../../lib/graficos';
+import { maximoDoEixo, textoDoRotulo } from '../../lib/graficos';
 import type { ContextoFigura } from '../../lib/selecao';
 import { Barras } from '../graficos/Barras';
 import { notaExplicaAsterisco, ROTULO_VOCE } from './desenhar';
@@ -31,7 +31,7 @@ export function barrasComDestaque(
   const [itens, opcoes] = bruta.chamadas[0].args as [{ l?: string; v: number; uf?: string; c?: number }[], OpcoesDaBarra?];
   const o = opcoes ?? {};
   const valorProdutor = valorCalculado !== undefined ? valorCalculado : o.meKey ? ctx.valor(o.meKey) : null;
-  const max = o.max !== undefined && valorProdutorValido(valorProdutor) ? Math.max(o.max, valorProdutor * 1.04) : o.max;
+  const max = maximoDoEixo(o.max, valorProdutor);
   return (
     <Barras
       itens={itens.map((i, n) => ({

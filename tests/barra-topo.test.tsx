@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import BarraTopo from '../src/components/BarraTopo';
 import { corrigirTexto } from '../src/data/relatorio/correcoes-texto';
 import figurasJson from '../src/data/relatorio/figuras.json';
@@ -103,5 +103,44 @@ describe('BarraTopo', () => {
   it('o botão do fim fica fora da lista de temas (a lista rola; ele não)', () => {
     const { nav } = montar({ ufs: ['GO'] });
     expect(within(nav).queryByRole('button')).toBeNull();
+  });
+});
+
+describe('BarraTopo: o capítulo atual é centrado só dentro da lista', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
+    delete (HTMLUListElement.prototype as Partial<HTMLUListElement>).scrollTo;
+  });
+  function medir(scrollLeftDaLista: number) {
+    const rolou = vi.fn();
+    const paginaRolou = vi.fn();
+    vi.stubGlobal('scrollTo', paginaRolou);
+    HTMLElement.prototype.scrollIntoView = paginaRolou;
+    const original = Element.prototype.getBoundingClientRect;
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      // lista: começa em x = 16 (recuo da barra), 300 de largura; botão atual: 120 de largura, 500 depois do começo do conteúdo
+      if (this.tagName === 'UL') return { ...original.call(this), left: 16, width: 300 } as DOMRect;
+      if (this.getAttribute('aria-current') === 'true') return { ...original.call(this), left: 16 + 500 - scrollLeftDaLista, width: 120 } as DOMRect;
+      return original.call(this);
+    });
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, 'scrollLeft', 'get').mockReturnValue(scrollLeftDaLista);
+    HTMLUListElement.prototype.scrollTo = rolou as unknown as typeof HTMLUListElement.prototype.scrollTo;
+    montar({ ativo: 'infra' });
+    return { rolou, paginaRolou };
+  }
+
+  it('usa a posição do botão relativa à lista (descontado o recuo da barra) para centralizá-lo', () => {
+    const { rolou, paginaRolou } = medir(0);
+    expect(rolou).toHaveBeenCalledTimes(1);
+    expect(rolou).toHaveBeenCalledWith({ left: 500 - 300 / 2 + 120 / 2 });
+    expect(paginaRolou).not.toHaveBeenCalled(); // a página nunca rola na vertical por causa disso
+  });
+
+  it('com a lista já rolada, o resultado é o mesmo (soma a rolagem atual)', () => {
+    const { rolou } = medir(180);
+    expect(rolou).toHaveBeenCalledWith({ left: 500 - 300 / 2 + 120 / 2 });
   });
 });

@@ -19,7 +19,7 @@ export function Rosca({ partes }: RoscaProps) {
   const nome = arcos.map((a) => `${rotuloAcessivel(a.rotulo)} ${pct(a.percentual)}`).join(', ');
 
   return (
-    <div className="area-clara flex flex-nowrap items-center gap-x-6 gap-y-3">
+    <div className="area-clara flex flex-nowrap items-center gap-x-6 gap-y-3 @max-estreito:flex-wrap">
       <svg
         viewBox="0 0 120 120"
         role="img"
@@ -45,7 +45,7 @@ export function Rosca({ partes }: RoscaProps) {
           ) : null,
         )}
       </svg>
-      <ul aria-hidden="true" className="m-0 flex min-w-0 flex-1 list-none flex-col gap-2 p-0">
+      <ul aria-hidden="true" className="m-0 flex min-w-0 flex-1 list-none flex-col gap-2 p-0 @max-estreito:basis-full">
         {arcos.map((a, i) => (
           <li key={`${i}-${a.rotulo}`} className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-tight">
             <span data-amostra className={`mt-0.5 inline-block size-3.5 rounded-sm ${fundoDaSerie(a.classe)}`} />

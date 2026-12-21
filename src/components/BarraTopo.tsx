@@ -24,7 +24,9 @@ export default function BarraTopo({ capitulos, ativo, ufs, aoIrParaMeusDados }: 
     const nav = lista.current;
     const atual = nav?.querySelector<HTMLElement>('[aria-current="true"]');
     if (!nav || !atual || typeof nav.scrollTo !== 'function') return;
-    nav.scrollTo({ left: atual.offsetLeft - nav.clientWidth / 2 + atual.clientWidth / 2 });
+    // Posição do botão dentro da lista (não `offsetLeft`, que conta a partir da barra e erra pelo recuo da lista).
+    const noConteudo = atual.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+    nav.scrollTo({ left: noConteudo - nav.clientWidth / 2 + atual.getBoundingClientRect().width / 2 });
   }, [ativo]);
 
   const rotuloEstados = ufs.length > 0 ? `${ufs.length} ${ufs.length === 1 ? 'estado' : 'estados'}` : 'Meus dados';
@@ -35,7 +37,7 @@ export default function BarraTopo({ capitulos, ativo, ufs, aoIrParaMeusDados }: 
 
   return (
     <div className="barra-topo sticky top-0 z-20 border-b border-linha bg-fundo-3">
-      <div className="mx-auto flex h-full max-w-5xl items-center gap-2 px-4">
+      <div className="mx-auto flex h-full max-w-5xl items-center gap-2 px-4 @container">
         <nav aria-label="Temas" className="min-w-0 flex-1">
           <ul ref={lista} className="barra-temas flex gap-2 overflow-x-auto">
             {capitulos.map((c) => (
@@ -56,9 +58,9 @@ export default function BarraTopo({ capitulos, ativo, ufs, aoIrParaMeusDados }: 
           onClick={aoIrParaMeusDados}
           title={descricao}
           aria-label={descricao}
-          className={`inline-flex min-h-12 max-w-2/5 flex-none cursor-pointer items-center rounded-chip border-2 px-3 text-base font-bold ${ufs.length > 0 ? 'border-destaque-estado bg-destaque-estado text-rotulo-claro' : 'border-dourado text-texto'}`}
+          className={`inline-flex min-h-12 max-w-2/5 flex-none cursor-pointer items-center rounded-chip border-2 px-3 text-base font-bold @max-estreito:max-w-1/2 @max-estreito:px-2 @max-estreito:text-sm @max-estreito:leading-tight ${ufs.length > 0 ? 'border-destaque-estado bg-destaque-estado text-rotulo-claro' : 'border-dourado text-texto'}`}
         >
-          <span className="truncate">{rotuloEstados}</span>
+          <span className="truncate @max-estreito:overflow-visible @max-estreito:text-center @max-estreito:whitespace-normal">{rotuloEstados}</span>
         </button>
       </div>
     </div>

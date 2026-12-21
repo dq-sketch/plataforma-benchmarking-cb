@@ -59,8 +59,8 @@ function eixoDe(valores: number[]): { eixoMin: number; eixoMax: number } {
 
 type Candidato = { chave: ChaveRotulo; texto: string; marco: number; contorno: boolean };
 
-function ocupacao(pos: number, texto: string): { alinhar: RotuloRegua['alinhar']; de: number; ate: number } {
-  const largura = texto.length * LARGURA_CARACTERE;
+function ocupacao(pos: number, texto: string, larguraCaractere: number): { alinhar: RotuloRegua['alinhar']; de: number; ate: number } {
+  const largura = texto.length * larguraCaractere;
   if (pos - largura / 2 < 0) return { alinhar: 'inicio', de: pos, ate: pos + largura };
   if (pos + largura / 2 > 100) return { alinhar: 'fim', de: pos - largura, ate: pos };
   return { alinhar: 'centro', de: pos - largura / 2, ate: pos + largura / 2 };
@@ -75,12 +75,14 @@ function ocupacao(pos: number, texto: string): { alinhar: RotuloRegua['alinhar']
  * 14% da largura da mediana (cobre média = mediana e média < mediana); o "você" desce se colidir com
  * qualquer rótulo já colocado. Em caso de choque (ex.: produtor muito além do máximo, que espreme a amostra
  * num canto), cada rótulo desce para a primeira linha livre; com 5 rótulos nunca passa da 5.
+ * `larguraCaractere` (% da régua por caractere) cresce quando a letra do aparelho está maior que a régua comporta.
  */
 export function montarRegua(
   est: Estatistica,
   casas: number,
   voce: number | null,
   destaqueFora = true,
+  larguraCaractere = LARGURA_CARACTERE,
 ): GeometriaRegua {
   const v = valorProdutorValido(voce) ? voce : null;
   const { min, mediana, media, max } = est;
@@ -119,7 +121,7 @@ export function montarRegua(
     const c = candidatos.find((x) => x.chave === chave);
     if (!c) continue;
     const posTexto = limitar(c.marco, POS_MIN, POS_MAX);
-    const { alinhar, de, ate } = ocupacao(posTexto, c.texto);
+    const { alinhar, de, ate } = ocupacao(posTexto, c.texto, larguraCaractere);
     const pertoDaMediana =
       chave === 'media' && marcoDaMediana !== undefined && Math.abs(c.marco - marcoDaMediana) < DISTANCIA_MEDIA_MEDIANA;
     let linha = pertoDaMediana ? 2 : 1;

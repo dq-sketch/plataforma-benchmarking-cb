@@ -20,7 +20,7 @@ function CapituloBase({ capitulo, ctx }: Props) {
   const figuras = figurasDoCapitulo(capitulo.id);
   return (
     <section id={capitulo.id} aria-labelledby={idTitulo} className="alvo-ancora mt-14">
-      <h2 id={idTitulo} className="text-3xl leading-tight sm:text-4xl">
+      <h2 id={idTitulo} className="text-3xl leading-tight break-words sm:text-4xl">
         {capitulo.titulo}
       </h2>
       <p className="mt-2 max-w-3xl text-lg">{capitulo.abertura}</p>

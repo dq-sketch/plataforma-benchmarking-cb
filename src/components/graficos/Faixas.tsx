@@ -28,7 +28,7 @@ export function Faixas({ linhas, unidade, casas, voce, max }: FaixasProps) {
   const meuTexto = meu === null ? null : comUnidade(formatarNumero(meu, casasParaExibir(meu, casas)), unidade);
 
   return (
-    <div className="area-clara">
+    <div className="area-clara @container">
       <p className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span className="inline-flex items-center gap-1.5">
           <i aria-hidden="true" className="inline-block h-2.5 w-5.5 rounded-full bg-serie-0" />
@@ -53,18 +53,18 @@ export function Faixas({ linhas, unidade, casas, voce, max }: FaixasProps) {
               key={`${i}-${l.rotulo}`}
               data-faixa-linha-externa=""
               data-destaque={l.destaque ? '' : undefined}
-              className={`faixa-linha grid min-h-8 grid-cols-[3.4rem_minmax(0,1fr)_5.5rem] items-center gap-2 rounded-chip px-1 ${
+              className={`faixa-linha grid min-h-8 grid-cols-[3.4rem_minmax(0,1fr)_5.5rem] @max-estreito:grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 rounded-chip px-1 ${
                 l.destaque ? 'bg-destaque-estado-suave' : ''
               }`}
             >
-              <span aria-hidden="true" className={`text-sm ${l.destaque ? 'font-bold text-destaque-estado' : ''}`}>
+              <span aria-hidden="true" className={`text-sm @max-estreito:col-start-1 @max-estreito:row-start-1 ${l.destaque ? 'font-bold text-destaque-estado' : ''}`}>
                 {l.rotulo}
               </span>
               <span
                 data-faixa-linha=""
                 role="img"
                 aria-label={meuTexto === null ? nome : `${nome}; você ${meuTexto}`}
-                className="faixa-trilha"
+                className="faixa-trilha @max-estreito:col-span-2 @max-estreito:row-start-2"
               >
                 <i
                   aria-hidden="true"
@@ -76,7 +76,7 @@ export function Faixas({ linhas, unidade, casas, voce, max }: FaixasProps) {
                   <i aria-hidden="true" data-voce-faixa="" className="faixa-voce" style={{ '--pos': posicao(geo.voce) } as CSSProperties} />
                 )}
               </span>
-              <span aria-hidden="true" className="text-right text-base font-semibold whitespace-nowrap tabular-nums">
+              <span aria-hidden="true" className="text-right text-base font-semibold whitespace-nowrap tabular-nums @max-estreito:col-start-2 @max-estreito:row-start-1">
                 {n(l.media)}
               </span>
             </div>

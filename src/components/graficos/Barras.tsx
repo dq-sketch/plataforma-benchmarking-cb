@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { formatarNumero } from '../../lib/formato';
 import { fracaoCss, prepararBarras, rotuloAcessivel, type ItemBarra } from '../../lib/graficos';
 import { fundoDaSerie, NotaAmostraReduzida } from './Legenda';
+import { GRAFICO_COM_LARGURA, LINHA_ROTULADA, ROTULO_DA_LINHA } from './linhas';
 
 export interface BarrasProps {
   itens: ItemBarra[];
@@ -55,7 +56,7 @@ export function Barras({
   const temAsterisco = itens.some((i) => i.rotulo.includes('*'));
 
   return (
-    <div className="area-clara grafico-barras">
+    <div className={`area-clara grafico-barras ${GRAFICO_COM_LARGURA}`}>
       {media && (
         <p className="mb-2 flex items-center gap-1.5 text-sm">
           <span className="traco-media" aria-hidden="true" />
@@ -70,14 +71,14 @@ export function Barras({
           return (
             <div
               key={`${i}-${l.rotulo}`}
-              className={`grid min-h-7 grid-cols-[var(--lw)_minmax(0,1fr)] items-center gap-2 rounded-chip py-0.5 ${
+              className={`${LINHA_ROTULADA} min-h-7 items-center gap-x-2 gap-y-0.5 rounded-chip py-0.5 ${
                 l.destaque ? 'bg-destaque-estado-suave' : ''
               }`}
             >
               <span
                 data-rotulo={l.rotulo}
                 aria-hidden="true"
-                className={`min-w-0 text-right text-sm leading-tight break-words whitespace-pre-line ${
+                className={`${ROTULO_DA_LINHA} ${
                   l.destaque ? 'font-bold text-destaque-estado' : l.voce ? 'font-bold' : ''
                 }`}
               >

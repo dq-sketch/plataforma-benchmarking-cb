@@ -83,6 +83,8 @@
   --font-titulo: 'Anton', Impact, sans-serif;
   --font-sans: Bahnschrift, 'Barlow', sans-serif;
   --radius-chip: 0.5rem;
+  /* Largura (em rem, logo acompanha o tamanho da letra do aparelho) abaixo da qual um gráfico empilha o rótulo sobre a barra: `@max-estreito:`. */
+  --container-estreito: 17rem;
 }
 
 @layer base {

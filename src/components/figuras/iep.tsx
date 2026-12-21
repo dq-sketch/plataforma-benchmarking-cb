@@ -22,7 +22,7 @@ const GRUPOS_DE_EFICIENCIA = [
 function GruposDeEficiencia() {
   return (
     <>
-      <div className="grid grid-cols-3 gap-2" data-grupos-iep="">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5.5rem),1fr))] gap-2" data-grupos-iep="">
         {GRUPOS_DE_EFICIENCIA.map((g) => (
           <div key={g.nome} className="flex flex-col gap-1.5 rounded-chip border-2 border-trilha p-2.5">
             <h4 className="text-base leading-tight font-bold">{`Eficiência ${g.nome}`}</h4>

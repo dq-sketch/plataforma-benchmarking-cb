@@ -12,6 +12,7 @@ import {
   type LinhaEmpilhada,
 } from '../../lib/graficos';
 import { fundoDaSerie, Legenda, NotaAmostraReduzida } from './Legenda';
+import { GRAFICO_COM_LARGURA, LINHA_ROTULADA, ROTULO_DA_LINHA } from './linhas';
 import { textoSobreSerie } from './Marcador';
 
 export interface EmpilhadoProps {
@@ -68,7 +69,7 @@ export function Empilhado({
   const temAsterisco = visiveis.some((l) => l.rotulo.includes('*'));
 
   return (
-    <div className="area-clara grafico-empilhado">
+    <div className={`area-clara grafico-empilhado ${GRAFICO_COM_LARGURA}`}>
       <Legenda series={series} classes={classes} />
       <div className="flex flex-col gap-2" style={{ '--lw': larguraRotulo } as CSSProperties}>
         {visiveis.map((l, i) => {
@@ -84,14 +85,14 @@ export function Empilhado({
           return (
             <div
               key={`${i}-${l.rotulo}`}
-              className={`grid grid-cols-[var(--lw)_minmax(0,1fr)] items-center gap-x-2 gap-y-1 rounded-chip py-0.5 ${
+              className={`${LINHA_ROTULADA} items-center gap-x-2 gap-y-1 rounded-chip py-0.5 ${
                 destaque ? 'bg-destaque-estado-suave' : ''
               }`}
             >
               <span
                 data-rotulo={l.rotulo}
                 aria-hidden="true"
-                className={`min-w-0 text-right text-sm leading-tight break-words whitespace-pre-line ${
+                className={`${ROTULO_DA_LINHA} ${
                   destaque ? 'font-bold text-destaque-estado' : l.voce ? 'font-bold' : ''
                 }`}
               >
@@ -136,7 +137,7 @@ export function Empilhado({
                 <p
                   data-detalhe=""
                   aria-hidden="true"
-                  className="col-start-2 m-0 flex flex-wrap gap-x-3 gap-y-0.5 text-sm"
+                  className="col-start-2 @max-estreito:col-start-1 m-0 flex flex-wrap gap-x-3 gap-y-0.5 text-sm"
                 >
                   {segmentos.map(({ v, s }) => (
                     <span key={s} className="inline-flex items-center gap-1.5">

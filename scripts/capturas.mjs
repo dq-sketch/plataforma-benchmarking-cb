@@ -37,7 +37,10 @@ const VALORES_INDICES = {
   'custos.custo_nutricional': '12,2', 'custos.custo_operacional': '2,6', 'custos.diaria': '14,8', 'custos.custo_arroba': '250',
   'extras.capacidade': '8000', 'extras.mortalidade': '0,6',
 };
-// Cada cena grava um arquivo por largura. `armazenado` pré-enche o sessionStorage; `ir` (id de capítulo) clica no botão da
+const TODOS_OS_CAPITULOS = ['manejo', 'indices', 'custos', 'reposicao', 'venda', 'gestao', 'nutricao', 'sanidade', 'infra', 'pessoas', 'iep'];
+// Cada cena grava um arquivo por largura (ou só pelas `larguras` dela). `fonte` (%) simula a letra do sistema aumentada: acrescenta
+// `html { font-size: N% }` depois de abrir a página (tudo no projeto é em rem, então é o que o aparelho faria).
+// `armazenado` pré-enche o sessionStorage; `ir` (id de capítulo) clica no botão da
 // barra e confere que o título do capítulo não fica atrás dela; `vista` grava também só o que cabe na tela naquele ponto.
 const CENAS = [
   { nome: 'topo', armazenado: null },
@@ -72,6 +75,25 @@ const CENAS = [
     nome: 'final',
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
     capitulos: ['sanidade', 'infra', 'pessoas', 'iep'],
+    periodo: true,
+  },
+  {
+    // Letra do sistema em 150% e 200% num celular de 360 px: nenhum capítulo, nem a tabela por estado, pode passar da tela.
+    nome: 'fonte-150',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES_INDICES },
+    larguras: [360],
+    fonte: 150,
+    capitulos: TODOS_OS_CAPITULOS,
+    porEstado: true,
+    periodo: true,
+  },
+  {
+    nome: 'fonte-200',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES_INDICES },
+    larguras: [360],
+    fonte: 200,
+    capitulos: TODOS_OS_CAPITULOS,
+    porEstado: true,
     periodo: true,
   },
 ];
@@ -136,7 +158,7 @@ try {
   mkdirSync(PASTA, { recursive: true });
   navegador = await chromium.launch();
   for (const cena of CENAS) {
-    for (const largura of LARGURAS) {
+    for (const largura of cena.larguras ?? LARGURAS) {
       const pagina = await navegador.newPage({ viewport: { width: largura, height: 800 }, deviceScaleFactor: 1 });
       if (cena.armazenado) {
         await pagina.addInitScript(
@@ -145,6 +167,7 @@ try {
         );
       }
       await pagina.goto(url, { waitUntil: 'networkidle' });
+      if (cena.fonte) await pagina.addStyleTag({ content: `html { font-size: ${cena.fonte}% !important; }` });
       await pagina.evaluate(() => document.fonts.ready);
       const { scrollWidth, innerWidth } = await pagina.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,

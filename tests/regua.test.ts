@@ -234,3 +234,32 @@ describe('geometriaFaixas: eixo de 0 até o maior valor (como o spans() do HTML)
     expect(Number.isFinite(z.pos(0))).toBe(true);
   });
 });
+
+describe('montarRegua: letra do aparelho maior (largura do caractere em % cresce)', () => {
+  const intervaloCom = (r: RotuloRegua, largura: number): [number, number] => {
+    const w = r.texto.length * largura;
+    return r.alinhar === 'inicio' ? [r.pos, r.pos + w] : r.alinhar === 'fim' ? [r.pos - w, r.pos] : [r.pos - w / 2, r.pos + w / 2];
+  };
+
+  it('com caractere 1,7x mais largo (letra em 150%), os rótulos descem de linha em vez de se sobrepor', () => {
+    const larg = LARGURA_CARACTERE * 1.7;
+    for (const v of [null, 1.75]) {
+      const g = montarRegua(estGmd, 1, v, true, larg);
+      for (const a of g.rotulos) {
+        for (const b of g.rotulos) {
+          if (a === b || a.linha !== b.linha) continue;
+          const [a1, a2] = intervaloCom(a, larg);
+          const [b1, b2] = intervaloCom(b, larg);
+          expect(a2 <= b1 || b2 <= a1, `${a.chave} x ${b.chave} na linha ${a.linha}`).toBe(true);
+        }
+      }
+    }
+    const normal = montarRegua(estPeso, 1, null);
+    const grande = montarRegua(estPeso, 1, null, true, larg);
+    expect(Math.max(...grande.rotulos.map((r) => r.linha))).toBeGreaterThan(Math.max(...normal.rotulos.map((r) => r.linha)));
+  });
+
+  it('sem o parâmetro nada muda (letra normal)', () => {
+    expect(montarRegua(estPeso, 1, 400).rotulos).toEqual(montarRegua(estPeso, 1, 400, true, LARGURA_CARACTERE).rotulos);
+  });
+});

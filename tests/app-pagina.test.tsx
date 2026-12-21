@@ -268,3 +268,19 @@ describe('desempenho da digitação: capítulos em memo', () => {
     expect(secaoIndices()).toContain('Você: 420');
   });
 });
+
+describe('letra grande do sistema (150% e 200% em 360 px): estrutura que evita rolagem horizontal', () => {
+  it('as duas logos do cabeçalho quebram de linha em vez de estourar a tela', () => {
+    render(<App />);
+    const logos = screen.getByRole('banner').querySelector('img')!.parentElement!;
+    expect(logos.className).toContain('flex-wrap');
+    expect(logos.querySelectorAll('img')).toHaveLength(2);
+  });
+
+  it('cada cartão de figura é um contêiner de largura (os gráficos empilham rótulo e barra quando ficam estreitos, em rem)', () => {
+    render(<App />);
+    const cartoes = document.querySelectorAll('main article');
+    expect(cartoes.length).toBeGreaterThan(40);
+    for (const c of cartoes) expect(c.className, c.querySelector('h3')?.textContent ?? '').toContain('@container');
+  });
+});

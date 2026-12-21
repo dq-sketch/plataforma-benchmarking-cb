@@ -4,7 +4,7 @@ import { GRUPOS_IEP } from '../../data/iep';
 import { indicadorPorId } from '../../data/indicadores';
 import type { Grupo } from '../../data/tipos';
 import { marcasDoIndicador, posicionarNosGruposIep, type IndicadorIep } from '../../lib/posicaoIep';
-import { procedenciaDoVoce } from '../../lib/origem';
+import { procedenciaDoVoce, type Origem } from '../../lib/origem';
 import type { MarcaExtra } from '../../lib/regua';
 import type { ContextoFigura } from '../../lib/selecao';
 import { FraseVoce } from '../FraseVoce';
@@ -13,6 +13,14 @@ import { Regua } from '../graficos/Regua';
 /** Aviso que acompanha a posição do produtor: o relatório não publica os cortes dos grupos, então não se diz em qual grupo ele está. */
 export const NOTA_IEP_DO_PRODUTOR =
   'O relatório não publica os valores de corte dos grupos do IEP; por isso não dizemos em qual grupo o seu confinamento está.';
+
+/** De onde veio o número do "Você" neste bloco, em texto (nunca só cor). */
+function textoDeOrigem(origem: Origem, aproximado: boolean): string {
+  const aprox = aproximado ? ' (aproximado)' : '';
+  if (origem === 'aceito') return `Valor calculado pela plataforma${aprox} e aceito por você no lugar do que você digitou.`;
+  if (origem === 'calculado') return `Valor calculado pela plataforma${aprox} com os seus outros números.`;
+  return 'Valor digitado por você.';
+}
 
 /** Os três indicadores do IEP: o IEP usa só os machos (GMC e EB); o custo por @ tem uma base única para todos os animais. */
 const INDICADORES: readonly { id: IndicadorIep; grupo: Grupo }[] = [
@@ -74,7 +82,7 @@ export function PosicaoIEP({ ctx }: { ctx: ContextoFigura }) {
               <FraseVoce indicador={indicador} valor={valor} estatistica={estatistica} origem={origem} aproximado={aproximado} casasVoce={casasVoce} />
               {posicao && (
                 <>
-                  <p className="mt-1 text-sm">{origem === 'calculado' ? `Valor calculado pela plataforma${aproximado ? ' (aproximado)' : ''} com os seus outros números.` : 'Valor digitado por você.'}</p>
+                  <p className="mt-1 text-sm">{textoDeOrigem(origem, aproximado)}</p>
                   <p className="mt-1 text-base font-bold" data-ordem-iep="">
                     {posicao.ordem}
                   </p>

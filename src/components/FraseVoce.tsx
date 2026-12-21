@@ -2,7 +2,7 @@ import type { Estatistica, Indicador } from '../data/tipos';
 import { compararComAmostra, descreverDiferenca } from '../lib/comparacao';
 import { comUnidade } from '../lib/formato';
 import { valorProdutorValido } from '../lib/graficos';
-import { marcaDeAproximado, numeroDoVoce, sufixoDeOrigem } from '../lib/origem';
+import { marcaDeAproximado, numeroDoVoce, sufixoDeOrigem, type Origem } from '../lib/origem';
 
 type Props = {
   /** Só o que a frase usa: unidade e casas (tolerância e exibição). A direção do indicador não muda a frase. */
@@ -11,7 +11,7 @@ type Props = {
   valor: number | null | undefined;
   estatistica: Estatistica | null;
   /** Só `calculado` muda a frase: "Você (calculado):" (o número veio do cálculo opcional, não foi digitado). */
-  origem?: 'digitado' | 'calculado' | null;
+  origem?: Origem;
   /** Só vale com `origem` calculado: a incerteza do cálculo passa de meia unidade da casa do relatório; a frase diz "aproximado" e põe "≈" antes do número e do percentual. */
   aproximado?: boolean;
   /** Casas do calculado (`casasExibicao`); sem isto o número usa as casas do indicador (ou as que o produtor digitou). */

@@ -12,7 +12,7 @@ import {
   type ParteRosca,
 } from '../../lib/graficos';
 import type { LinhaFaixa } from '../../lib/regua';
-import { procedenciaDoVoce, sufixoDeOrigem } from '../../lib/origem';
+import { ehCalculado, procedenciaDoVoce, sufixoDeOrigem } from '../../lib/origem';
 import type { ContextoFigura } from '../../lib/selecao';
 import { Barras } from '../graficos/Barras';
 import { Empilhado } from '../graficos/Empilhado';
@@ -34,7 +34,7 @@ export function rotuloDoVoce(ctx: ContextoFigura, chave: string | undefined): st
 /** A procedência do "Você" para `Barras` (nomes próprios: `produtorAproximado` e `casasProdutor`); digitado ou sem valor não leva nada. */
 export function procedenciaParaBarras(ctx: ContextoFigura, chave: string | undefined) {
   const p = procedenciaDoVoce(ctx, chave);
-  return p.origem === 'calculado' ? { produtorAproximado: p.aproximado, casasProdutor: p.casasVoce } : {};
+  return ehCalculado(p.origem) ? { produtorAproximado: p.aproximado, casasProdutor: p.casasVoce } : {};
 }
 
 export interface OpcoesDesenho {

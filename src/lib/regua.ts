@@ -1,7 +1,7 @@
 import type { Estatistica } from '../data/tipos';
 import { formatarNumero } from './formato';
 import { valorProdutorValido } from './graficos';
-import { numeroDoVoce, sufixoDeOrigem } from './origem';
+import { numeroDoVoce, sufixoDeOrigem, type Origem } from './origem';
 
 /**
  * Geometria pura das réguas (sem React), no desenho do motor `ranges()` do HTML do cliente
@@ -103,7 +103,7 @@ function ocupacao(pos: number, comprimento: number, larguraCaractere: number): {
  * 14% da largura da mediana (cobre média = mediana e média < mediana); o "você" desce se colidir com
  * qualquer rótulo já colocado. Em caso de choque (ex.: produtor muito além do máximo, que espreme a amostra
  * num canto), cada rótulo desce para a primeira linha livre; com 5 rótulos nunca passa da 5.
- * `voceCalculado` põe "(calculado)" no rótulo do produtor (número vindo do cálculo opcional); `voceAproximado` troca por
+ * `voceCalculado` põe "(calculado)" no rótulo do produtor (número vindo do cálculo opcional; `'aceito'` = "(calculado, aceito por você)"); `voceAproximado` troca por
  * "(calculado, aproximado)" e põe "≈" antes do número, que usa `casasVoce` casas (as que a incerteza sustenta).
  * `larguraCaractere` (% da régua por caractere) cresce quando a letra do aparelho está maior que a régua comporta.
  * `extras` acrescenta marcas (as médias dos grupos do IEP) entre a média e o "você" na ordem de prioridade; elas não
@@ -115,7 +115,7 @@ export function montarRegua(
   voce: number | null,
   destaqueFora = true,
   larguraCaractere = LARGURA_CARACTERE,
-  voceCalculado = false,
+  voceCalculado: boolean | 'aceito' = false,
   extras: readonly MarcaExtra[] = [],
   voceAproximado = false,
   casasVoce?: number,
@@ -139,9 +139,10 @@ export function montarRegua(
   if (finito(mediana)) candidatos.push({ chave: 'mediana', texto: `mediana ${n(mediana)}`, marco: pos(mediana), contorno: false });
   if (finito(media)) candidatos.push({ chave: 'media', texto: `média ${n(media)}`, marco: pos(media), contorno: false });
   if (v !== null) {
+    const origemVoce: Origem = voceCalculado === 'aceito' ? 'aceito' : voceCalculado ? 'calculado' : 'digitado';
     candidatos.push({
       chave: 'voce',
-      texto: `você${sufixoDeOrigem(voceCalculado ? 'calculado' : 'digitado', voceAproximado)} ${numeroDoVoce(v, casas, { origem: voceCalculado ? 'calculado' : 'digitado', aproximado: voceAproximado, casasVoce })}`,
+      texto: `você${sufixoDeOrigem(origemVoce, voceAproximado)} ${numeroDoVoce(v, casas, { origem: origemVoce, aproximado: voceAproximado, casasVoce })}`,
       marco: pos(v),
       contorno: false,
     });

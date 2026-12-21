@@ -105,6 +105,13 @@ export function conclusaoPorEstado(ctx: ContextoFigura, grupo: GrupoPorEstado, m
   );
 }
 
+/** Largura da coluna dos rótulos: o "Você" calculado (ou aceito) tem rótulo mais longo e quebra em duas linhas. */
+function larguraDoRotuloVoce(p: ProcedenciaVoce): string {
+  if (p.origem === 'aceito') return p.aproximado ? '15em' : '12em';
+  if (p.origem === 'calculado') return p.aproximado ? '11em' : '7em';
+  return '3.4em';
+}
+
 /** O número do produtor como ele digitou (nunca arredondado para as casas do relatório): "1,75" não vira "1,8". */
 function textoDoVoce(valor: number, m: MetricaPorEstado, p: ProcedenciaVoce): string {
   return `${numeroDoVoce(valor, m.casas, p)}${m.unidade === '%' ? '%' : ''}`;
@@ -152,7 +159,7 @@ function BarrasPorEstado({
           unidade={m.unidade === '%' ? '%' : ''}
           casas={m.casas}
           media={mediaGeral === null ? undefined : { valor: mediaGeral, rotulo: `Média geral (${m.unidade})` }}
-          larguraRotulo={procedencia.origem === 'calculado' ? (procedencia.aproximado ? '11em' : '7em') : '3.4em'}
+          larguraRotulo={larguraDoRotuloVoce(procedencia)}
           max={max}
           semNota
         />

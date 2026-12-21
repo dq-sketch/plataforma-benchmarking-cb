@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import type { Estatistica } from '../../data/tipos';
 import { comUnidade, formatarNumero } from '../../lib/formato';
 import { valorProdutorValido } from '../../lib/graficos';
-import { numeroDoVoce, sufixoDeOrigem } from '../../lib/origem';
+import { numeroDoVoce, sufixoDeOrigem, type Origem } from '../../lib/origem';
 import { LARGURA_CARACTERE, montarRegua, type MarcaExtra } from '../../lib/regua';
 import { useLargura } from './useLargura';
 
@@ -16,7 +16,7 @@ interface ReguaProps {
   /** Contorno no "mín."/"máx." do lado em que o produtor saiu da amostra (padrão: sim). Nunca é uma mensagem. */
   destaqueFora?: boolean;
   /** `calculado`: o "Você" veio do cálculo opcional e leva "(calculado)" em texto (rótulo e nome acessível). */
-  origem?: 'digitado' | 'calculado' | null;
+  origem?: Origem;
   /** Só vale com `origem` calculado: o "Você" é aproximado ("(calculado, aproximado)" e "≈" antes do número, em texto). */
   aproximado?: boolean;
   /** Casas do calculado (`casasExibicao`); sem isto o número usa as casas do indicador. */
@@ -46,7 +46,7 @@ export function Regua({ nome, unidade, casas, estatistica, voce, destaqueFora = 
   const [trilha, larguraDaTrilha] = useLargura<HTMLDivElement>(LARGURA_DA_TRILHA_CALIBRADA);
   const letra = parseFloat(globalThis.getComputedStyle?.(document.documentElement).fontSize ?? '') / 16 || 1;
   const larguraCaractere = LARGURA_CARACTERE * Math.max(1, (letra * LARGURA_DA_TRILHA_CALIBRADA) / larguraDaTrilha);
-  const calculado = origem === 'calculado';
+  const calculado = origem === 'aceito' ? 'aceito' : origem === 'calculado';
   const geo = montarRegua(estatistica, casas, meu, destaqueFora, larguraCaractere, calculado, marcasExtras, aproximado, casasVoce);
   if (geo.rotulos.length === 0) return null;
 

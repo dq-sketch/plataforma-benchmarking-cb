@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { comUnidade, formatarNumero } from '../../lib/formato';
 import { valorProdutorValido } from '../../lib/graficos';
-import { numeroDoVoce, sufixoDeOrigem } from '../../lib/origem';
+import { numeroDoVoce, sufixoDeOrigem, type Origem } from '../../lib/origem';
 import { geometriaFaixas, type LinhaFaixa } from '../../lib/regua';
 
 interface FaixasProps {
@@ -13,7 +13,7 @@ interface FaixasProps {
   /** Fixa o fim da escala (como o HTML do cliente faz em alguns gráficos); o eixo ainda cresce se algo passar dele. */
   max?: number;
   /** `calculado`: o "Você" veio do cálculo opcional e leva "(calculado)" em texto. */
-  origem?: 'digitado' | 'calculado' | null;
+  origem?: Origem;
   /** Só vale com `origem` calculado: "(calculado, aproximado)" e "≈" antes do número, em texto. */
   aproximado?: boolean;
   /** Casas do calculado (`casasExibicao`); sem isto o número usa as casas do indicador. */

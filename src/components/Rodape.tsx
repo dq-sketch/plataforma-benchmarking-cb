@@ -14,7 +14,7 @@ export const AVISO_DADOS =
 export default function Rodape() {
   return (
     <footer className="border-t border-linha">
-      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-8 text-base">
+      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 pt-8 pb-24 text-base">
         <p data-testid="aviso-dados">{AVISO_DADOS}</p>
         <p data-testid="credito">
           Releitura visual dos resultados do <strong>Confina Brasil 2026</strong>, levantamento elaborado pela{' '}

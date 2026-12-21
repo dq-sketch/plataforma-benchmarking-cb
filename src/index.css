@@ -52,6 +52,8 @@
   --cor-trilha: #E6ECE8; /* fundo decorativo da escala atrás das barras (o valor sempre vem impresso em texto) */
   --cor-linha: var(--cor-dourado); /* linhas finas douradas */
   --cor-foco-claro: var(--cor-texto-escuro); /* anel de foco em áreas claras (o dourado some no branco) */
+  --cor-botao-topo: var(--cor-dourado); /* botão "Voltar para o topo": dourado sobre o verde da página */
+  --cor-sobre-botao-topo: var(--cor-texto-escuro); /* texto e seta do botão (preto sobre dourado >= 4,5:1) */
 }
 
 @theme inline {
@@ -85,6 +87,8 @@
   --color-trilha: var(--cor-trilha);
   --color-linha: var(--cor-linha);
   --color-foco-claro: var(--cor-foco-claro);
+  --color-botao-topo: var(--cor-botao-topo);
+  --color-sobre-botao-topo: var(--cor-sobre-botao-topo);
 }
 
 @theme {
@@ -195,6 +199,45 @@
   /* Enquanto o aviso está aberto, a página atrás não rola. */
   html.aviso-aberto {
     overflow: hidden;
+  }
+
+  /*
+   * Botão "Voltar para o topo" (src/components/VoltarAoTopo.tsx): fixo no canto inferior direito, acima da área segura do aparelho
+   * (`env(safe-area-inset-bottom)`), com alvo de 3 rem. Camada 30: acima do conteúdo e da barra do topo (20), abaixo do aviso de
+   * divergências (50), que o cobre; com o aviso aberto some de vez. O anel de foco é duplo (branco por fora, tinta por dentro) para
+   * aparecer tanto sobre o verde da página quanto sobre as áreas brancas dos gráficos.
+   */
+  .botao-topo {
+    position: fixed;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: 3rem;
+    min-height: 3rem;
+    padding: 0 0.875rem;
+    border: 0.125rem solid var(--cor-tinta);
+    border-radius: var(--radius-chip);
+    background-color: var(--cor-botao-topo);
+    color: var(--cor-sobre-botao-topo);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 0.125rem 0.5rem color-mix(in srgb, var(--cor-tinta) 60%, transparent);
+  }
+  .botao-topo:hover {
+    background-color: var(--cor-ouro-escuro);
+  }
+  .botao-topo:focus-visible {
+    outline: 0.1875rem solid var(--cor-texto);
+    outline-offset: 0.1875rem;
+    box-shadow: 0 0 0 0.1875rem var(--cor-tinta);
+  }
+  html.aviso-aberto .botao-topo {
+    display: none;
   }
 
   /*

@@ -57,6 +57,8 @@ describe('contraste das cores do tema (src/index.css)', () => {
     ['texto branco sobre verde (opção marcada, botão)', 'texto', 'verde'],
     ['texto de erro sobre branco', 'erro', 'grafico'],
     ['texto preto sobre dourado (capítulo atual na barra)', 'texto-escuro', 'dourado'],
+    ['texto e seta do botão "Voltar para o topo" sobre o fundo do botão', 'sobre-botao-topo', 'botao-topo'],
+    ['texto e seta do botão "Voltar para o topo" sobre o fundo do botão ao passar o mouse (ouro-escuro)', 'sobre-botao-topo', 'ouro-escuro'],
     ['texto preto sobre o ouro do "Você" (rótulo "Você" nas réguas)', 'texto-escuro', 'ouro'],
     ['texto preto sobre o ouro-escuro', 'texto-escuro', 'ouro-escuro'],
     ['texto preto sobre a faixa suave do "Você"', 'texto-escuro', 'voce-fundo'],
@@ -76,6 +78,13 @@ describe('contraste das cores do tema (src/index.css)', () => {
 
   const graficos: Array<[string, string, string]> = [
     ['dourado (gráfico) sobre fundo verde', 'dourado', 'fundo'],
+    ['botão "Voltar para o topo" sobre o fundo verde da página', 'botao-topo', 'fundo'],
+    ['botão "Voltar para o topo" sobre o fundo verde 3 (rodapé)', 'botao-topo', 'fundo-3'],
+    ['contorno tinta do botão "Voltar para o topo" sobre o botão', 'tinta', 'botao-topo'],
+    ['contorno tinta do botão "Voltar para o topo" sobre áreas brancas (figuras)', 'tinta', 'grafico'],
+    ['anel de foco branco do botão "Voltar para o topo" sobre fundo verde', 'texto', 'fundo'],
+    ['anel de foco branco do botão "Voltar para o topo" sobre fundo verde 3', 'texto', 'fundo-3'],
+    ['anel de foco tinta do botão "Voltar para o topo" sobre o branco', 'tinta', 'grafico'],
     ['dourado (gráfico) sobre fundo verde 2', 'dourado', 'fundo-2'],
     ['dourado (gráfico) sobre fundo verde 3', 'dourado', 'fundo-3'],
     ['ouro do "Você" sobre fundo verde', 'ouro', 'fundo'],

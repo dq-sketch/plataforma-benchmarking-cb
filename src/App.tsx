@@ -6,6 +6,7 @@ import CartoesDestaque from './components/CartoesDestaque';
 import ComeceVoce from './components/ComeceVoce';
 import Rodape from './components/Rodape';
 import Tema from './components/Tema';
+import VoltarAoTopo, { ID_INICIO } from './components/VoltarAoTopo';
 import { DADOS } from './components/figuras/definir';
 import { criarContexto } from './lib/selecao';
 import { TEMAS, temaDoAlvo } from './lib/temas';
@@ -75,7 +76,7 @@ export default function App() {
         aoBuscar={irParaBusca}
       />
       <main className="mx-auto max-w-5xl px-4 pt-6 pb-16">
-        <h1 className="text-2xl leading-tight sm:text-4xl">
+        <h1 id={ID_INICIO} tabIndex={-1} className="text-2xl leading-tight outline-none sm:text-4xl">
           Onde minha propriedade está posicionada em relação aos resultados do Confina Brasil?
         </h1>
         <p className="mt-3 max-w-3xl text-lg">
@@ -99,6 +100,7 @@ export default function App() {
         ))}
       </main>
       <Rodape />
+      <VoltarAoTopo />
     </>
   );
 }

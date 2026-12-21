@@ -16,6 +16,13 @@ function Painel({ inicial = ESTADO_INICIAL, ver }: { inicial?: EstadoPagina; ver
   return <ComeceVoce estado={estado} despachar={despachar} />;
 }
 
+const TITULO_OPCIONAL = 'Quero comparar com o meu confinamento (opcional)';
+const botaoOpcional = () => screen.getByRole('button', { name: TITULO_OPCIONAL });
+/** Abre a parte opcional (os números do produtor) com um clique, como a pessoa faz. */
+async function abrirOpcional() {
+  await userEvent.setup().click(botaoOpcional());
+}
+
 describe('BotoesEstados', () => {
   it('tem 17 botões, um por estado, com aria-pressed e o nome completo em title e aria-label', () => {
     render(<BotoesEstados ufs={['GO']} aoAlternar={() => {}} />);
@@ -226,14 +233,44 @@ describe('CampoNumero', () => {
 });
 
 describe('ComeceVoce', () => {
-  it('seções na ordem: Estados, Seus índices; e Machos antes de Fêmeas antes de Custos antes de Operação', () => {
+  it('fechado ao carregar sem dados: só os Estados aparecem; o botão opcional diz aria-expanded="false" e nenhum campo está na tela', () => {
     render(<Painel />);
     expect(screen.getByRole('heading', { level: 2, name: 'Comece por você' })).toBeInTheDocument();
-    const titulos = screen.getAllByRole('heading').map((h) => `${h.tagName} ${h.textContent}`);
-    expect(titulos).toEqual([
+    expect(screen.getByRole('heading', { level: 3, name: '1. Estados' })).toBeInTheDocument();
+    expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'false');
+    expect(botaoOpcional()).toHaveClass('min-h-12');
+    expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(screen.queryByRole('link', { name: 'Ver meus índices técnicos' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Limpar meus dados' })).toBeNull();
+    expect(screen.getAllByRole('heading').map((h) => `${h.tagName} ${h.textContent}`)).toEqual([
       'H2 Comece por você',
       'H3 1. Estados',
-      'H3 2. Seus índices',
+      `H3 ${TITULO_OPCIONAL}+`, // o "+" é o sinal de fechado, desenhado ao lado do texto
+    ]);
+  });
+
+  it('o texto deixa claro que preencher é opcional, que campo vazio não entra e que nada sai do aparelho', () => {
+    render(<Painel />);
+    const painel = document.querySelector('section') as HTMLElement;
+    expect(painel.textContent).toMatch(/opcional/i);
+    expect(painel.textContent).toMatch(/Não é preciso preencher nada/);
+    expect(painel.textContent).toMatch(/Campo vazio não entra na comparação/);
+    expect(painel.textContent).toMatch(/Nada sai do seu aparelho/);
+    expect(botaoOpcional().getAttribute('aria-controls')).toBeTruthy();
+  });
+
+  it('clicar abre: seções na ordem Machos, Fêmeas, Custos e Operação, e o texto do campo vazio e do "Você"', async () => {
+    render(<Painel />);
+    await abrirOpcional();
+    expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'true');
+    const regiao = document.getElementById(botaoOpcional().getAttribute('aria-controls')!)!;
+    expect(regiao).not.toHaveAttribute('hidden');
+    expect(document.body.textContent).toMatch(/Campo vazio não entra na comparação/);
+    expect(screen.getAllByRole('heading').map((h) => `${h.tagName} ${h.textContent}`)).toEqual([
+      'H2 Comece por você',
+      'H3 1. Estados',
+      `H3 ${TITULO_OPCIONAL}−`, // o "−" é o sinal de aberto
       'H4 Machos',
       'H4 Fêmeas',
       'H4 Custos da operação',
@@ -241,8 +278,9 @@ describe('ComeceVoce', () => {
     ]);
   });
 
-  it('os 29 campos aparecem de uma vez, em Machos, Fêmeas, Custos e Operação, na ordem do DOM', () => {
+  it('aberto, os 29 campos aparecem de uma vez, em Machos, Fêmeas, Custos e Operação, na ordem do DOM', async () => {
     render(<Painel />);
+    await abrirOpcional();
     const campos = screen.getAllByRole('textbox');
     expect(campos).toHaveLength(CAMPOS.length);
     expect(CAMPOS).toHaveLength(29);
@@ -254,13 +292,59 @@ describe('ComeceVoce', () => {
     for (let i = 0; i < grupos.length - 1; i++) {
       expect(grupos[i].compareDocumentPosition(grupos[i + 1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
-    // fêmeas visíveis sem clicar em nada: nenhuma aba, nenhum "abrir"
+    // fêmeas visíveis sem clicar em nada além de abrir a parte opcional: nenhuma aba, nenhum "abrir" por grupo
     expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.queryByRole('button', { name: /fêmeas/i })).toBeNull();
   });
 
-  it('cada campo tem nome acessível único (machos e fêmeas não se confundem)', () => {
+  it('já abre quando o estado carregado tem número digitado ou depreciação respondida', () => {
+    const { unmount } = render(<Painel inicial={{ ...ESTADO_INICIAL, valores: { 'machos.gmd': '1,6' } }} />);
+    expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/)).toHaveValue('1,6');
+    unmount();
+    render(<Painel inicial={{ ...ESTADO_INICIAL, depreciacao: 'nao_sei' }} />);
+    expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('radio', { name: 'Não sei' })).toBeChecked();
+  });
+
+  it('só estados escolhidos (sem números nem depreciação) não abre a parte opcional', () => {
+    render(<Painel inicial={{ ...ESTADO_INICIAL, ufs: ['GO'] }} />);
+    expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+  });
+
+  it('abrir e fechar não apaga o que foi digitado, nem a depreciação, nem os estados', async () => {
+    const ver = vi.fn();
+    render(<Painel ver={ver} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Goiás (GO)' }));
+    await abrirOpcional();
+    await user.type(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/), '1,6');
+    await user.click(screen.getByRole('radio', { name: 'Sim' }));
+    await user.click(botaoOpcional()); // fecha
+    expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+    const fechado = ver.mock.calls.at(-1)![0] as EstadoPagina;
+    expect(fechado).toEqual({ ufs: ['GO'], depreciacao: 'sim', valores: { 'machos.gmd': '1,6' } });
+    await user.click(botaoOpcional()); // abre de novo
+    expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/)).toHaveValue('1,6');
+    expect(screen.getByRole('radio', { name: 'Sim' })).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Goiás (GO)' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('os estados ficam visíveis e selecionáveis com a parte opcional fechada', async () => {
+    const ver = vi.fn();
+    render(<Painel ver={ver} />);
+    expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Mato Grosso (MT)' }));
+    expect((ver.mock.calls.at(-1)![0] as EstadoPagina).ufs).toEqual(['MT']);
+    expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('Estados em destaque: MT')).toBeInTheDocument();
+  });
+
+  it('cada campo tem nome acessível único (machos e fêmeas não se confundem)', async () => {
     render(<Painel />);
+    await abrirOpcional();
     const nomes = screen.getAllByRole('textbox').map((c) => c.getAttribute('id'));
     expect(new Set(nomes).size).toBe(29);
     const gmdM = screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/);
@@ -272,6 +356,7 @@ describe('ComeceVoce', () => {
     const ver = vi.fn();
     render(<Painel ver={ver} />);
     const user = userEvent.setup();
+    await user.click(botaoOpcional());
     const machos = within(screen.getByRole('region', { name: 'Machos' }));
     const femeas = within(screen.getByRole('region', { name: 'Fêmeas' }));
     await user.type(femeas.getByLabelText(/Ganho médio diário \(GMD\)/), '1,4');
@@ -302,6 +387,7 @@ describe('ComeceVoce', () => {
   it('depreciação: Sim, Não e Não sei na pergunta dos custos; a escolha é guardada e mostra as médias', async () => {
     const ver = vi.fn();
     render(<Painel ver={ver} />);
+    await abrirOpcional();
     const grupo = screen.getByRole('group', { name: 'Seu custo operacional inclui depreciação?' });
     expect(within(grupo).getAllByRole('radio').map((r) => r.getAttribute('value'))).toEqual(['sim', 'nao', 'nao_sei']);
     await userEvent.setup().click(within(grupo).getByRole('radio', { name: 'Não' }));
@@ -311,8 +397,9 @@ describe('ComeceVoce', () => {
     expect(within(screen.getByRole('region', { name: 'Custos da operação' })).getByRole('group')).toBe(grupo);
   });
 
-  it('"Ver meus índices técnicos" leva ao primeiro capítulo', () => {
+  it('"Ver meus índices técnicos" leva ao primeiro capítulo', async () => {
     render(<Painel />);
+    await abrirOpcional();
     expect(screen.getByRole('link', { name: 'Ver meus índices técnicos' })).toHaveAttribute('href', '#indices');
   });
 
@@ -389,6 +476,20 @@ describe('ComeceVoce', () => {
       expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/)).toHaveValue('');
       expect(screen.getByRole('heading', { level: 2, name: 'Comece por você' })).toHaveFocus();
       expect(screen.getByRole('button', { name: 'Limpar meus dados' })).toBeInTheDocument();
+      expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'true'); // a parte opcional continua aberta, agora vazia
+    });
+
+    it('depois de fechar e abrir a parte opcional, o "Limpar meus dados" ainda funciona em duas etapas', async () => {
+      const ver = vi.fn();
+      render(<Painel inicial={preenchido} ver={ver} />);
+      const user = userEvent.setup();
+      await user.click(botaoOpcional());
+      await user.click(botaoOpcional());
+      await user.click(screen.getByRole('button', { name: 'Limpar meus dados' }));
+      expect((ver.mock.calls.at(-1)![0] as EstadoPagina).valores).toEqual(preenchido.valores);
+      await user.click(screen.getByRole('button', { name: 'Sim, apagar' }));
+      expect(ver.mock.calls.at(-1)![0]).toEqual(ESTADO_INICIAL);
+      expect(screen.getByRole('heading', { level: 2, name: 'Comece por você' })).toHaveFocus();
     });
   });
 

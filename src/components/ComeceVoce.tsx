@@ -1,4 +1,4 @@
-import { useId, useRef, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { CAMPOS, type GrupoCampo } from '../data/campos';
 import type { Acao, Depreciacao, EstadoPagina } from '../state/pagina';
 import BotoesEstados from './BotoesEstados';
@@ -7,6 +7,7 @@ import { BOTAO_PRINCIPAL } from './estilos';
 import LimparDados from './LimparDados';
 import NotaDepreciacao from './NotaDepreciacao';
 import OpcaoRadio from './OpcaoRadio';
+import Recolhivel from './Recolhivel';
 
 type Props = {
   estado: EstadoPagina;
@@ -19,11 +20,21 @@ const DEPRECIACOES: { valor: Depreciacao; rotulo: string }[] = [
   { valor: 'nao_sei', rotulo: 'Não sei' },
 ];
 
+/** Há algo do produtor já guardado (número digitado ou depreciação respondida)? Então a parte opcional já abre aberta. */
+function temDadosProprios(e: EstadoPagina): boolean {
+  return e.depreciacao !== null || Object.values(e.valores).some((texto) => texto !== '');
+}
+
 const GRADE = 'mt-4 grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3';
 
-/** Painel "Comece por você": 1) estados em destaque; 2) os números do produtor (machos, fêmeas, custos, operação). */
+/**
+ * Painel "Comece por você": 1) estados em destaque (sempre à vista: comparar estados é função dos resultados);
+ * 2) os números do produtor (machos, fêmeas, custos, operação), numa parte opcional que começa fechada, a menos que já
+ * haja dado guardado. Fechada, a parte opcional não é desenhada; os valores vivem no reducer da página e nada se perde.
+ */
 export default function ComeceVoce({ estado, despachar }: Props) {
   const prefixo = useId();
+  const [aberto, setAberto] = useState(() => temDadosProprios(estado));
   const titulo = useRef<HTMLHeadingElement>(null);
 
   function grupo(g: GrupoCampo, nome: string, ajuda: string, extra?: ReactNode) {
@@ -72,53 +83,62 @@ export default function ComeceVoce({ estado, despachar }: Props) {
         </p>
       </div>
 
-      <div className="mt-10">
-        <h3 className="text-2xl leading-tight font-bold">2. Seus índices</h3>
+      <div className="mt-10 border-t-2 border-trilha pt-6">
+        <h3 className="text-2xl leading-tight font-bold">
+          <Recolhivel aberto={aberto} aoAlternar={() => setAberto((a) => !a)} idRegiao={`${prefixo}-meus-indices`}>
+            Quero comparar com o meu confinamento (opcional)
+          </Recolhivel>
+        </h3>
         <p className="mt-1 max-w-3xl">
-          Preencha só o que souber. Campo vazio não entra na comparação. Cada número aparece marcado como &quot;Você&quot; no
-          gráfico correspondente.
+          Não é preciso preencher nada para ver os resultados. Se quiser, digite os seus números: eles aparecem marcados como
+          &quot;Você&quot; nos gráficos. Campo vazio não entra na comparação, e nada sai do seu aparelho.
         </p>
+        <div id={`${prefixo}-meus-indices`} hidden={!aberto}>
+          {aberto && (
+            <>
+              {grupo('machos', 'Machos', 'Indicadores do lote de machos.')}
+              {grupo(
+                'femeas',
+                'Fêmeas',
+                'Indicadores do lote de fêmeas. Machos e fêmeas nunca são misturados: cada um é comparado só com o seu grupo.',
+              )}
+              {grupo(
+                'custos',
+                'Custos da operação',
+                'Valem para toda a operação, sem separar machos e fêmeas.',
+                <fieldset className="mt-6">
+                  <legend className="text-base font-bold">Seu custo operacional inclui depreciação?</legend>
+                  <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                    {DEPRECIACOES.map((d) => (
+                      <OpcaoRadio
+                        key={d.valor}
+                        nome={`${prefixo}-depreciacao`}
+                        valor={d.valor}
+                        rotulo={d.rotulo}
+                        marcado={estado.depreciacao === d.valor}
+                        aoMarcar={() => despachar({ tipo: 'definirDepreciacao', valor: d.valor })}
+                      />
+                    ))}
+                  </div>
+                  <NotaDepreciacao resposta={estado.depreciacao} />
+                </fieldset>,
+              )}
+              {grupo('extras', 'Operação e outros', 'Dados gerais da sua operação (capacidade, giros, raio de reposição e outros). Aparecem marcados em alguns gráficos.')}
 
-        {grupo('machos', 'Machos', 'Indicadores do lote de machos.')}
-        {grupo(
-          'femeas',
-          'Fêmeas',
-          'Indicadores do lote de fêmeas. Machos e fêmeas nunca são misturados: cada um é comparado só com o seu grupo.',
-        )}
-        {grupo(
-          'custos',
-          'Custos da operação',
-          'Valem para toda a operação, sem separar machos e fêmeas.',
-          <fieldset className="mt-6">
-            <legend className="text-base font-bold">Seu custo operacional inclui depreciação?</legend>
-            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-              {DEPRECIACOES.map((d) => (
-                <OpcaoRadio
-                  key={d.valor}
-                  nome={`${prefixo}-depreciacao`}
-                  valor={d.valor}
-                  rotulo={d.rotulo}
-                  marcado={estado.depreciacao === d.valor}
-                  aoMarcar={() => despachar({ tipo: 'definirDepreciacao', valor: d.valor })}
+              <div className="mt-10 flex flex-wrap items-center gap-3 border-t-2 border-trilha pt-6">
+                <a href="#indices" className={BOTAO_PRINCIPAL}>
+                  Ver meus índices técnicos
+                </a>
+                <LimparDados
+                  aoConfirmar={() => {
+                    despachar({ tipo: 'limpar' });
+                    titulo.current?.focus();
+                  }}
                 />
-              ))}
-            </div>
-            <NotaDepreciacao resposta={estado.depreciacao} />
-          </fieldset>,
-        )}
-        {grupo('extras', 'Operação e outros', 'Dados gerais da sua operação (capacidade, giros, raio de reposição e outros). Aparecem marcados em alguns gráficos.')}
-      </div>
-
-      <div className="mt-10 flex flex-wrap items-center gap-3 border-t-2 border-trilha pt-6">
-        <a href="#indices" className={BOTAO_PRINCIPAL}>
-          Ver meus índices técnicos
-        </a>
-        <LimparDados
-          aoConfirmar={() => {
-            despachar({ tipo: 'limpar' });
-            titulo.current?.focus();
-          }}
-        />
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </section>
   );

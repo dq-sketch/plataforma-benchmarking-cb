@@ -27,6 +27,7 @@ import {
   textoCorrido,
   textosDoElemento,
   renderizarAppAberto,
+  abrirMeusIndices,
 } from './ajuda-figuras';
 
 const indices = figurasDoCapitulo('indices');
@@ -613,6 +614,7 @@ describe('na página inteira (App)', () => {
   it('digitar o GMD de machos 1,7 e escolher GO mostra "+6%" nos índices e o destaque na tabela por estado', async () => {
     window.sessionStorage.clear();
     renderizarAppAberto();
+    abrirMeusIndices();
     const user = userEvent.setup();
     const secao = within(document.getElementById('indices') as HTMLElement);
     expect(secao.queryByText(/Você:/)).toBeNull();

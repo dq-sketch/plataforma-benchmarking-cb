@@ -6,6 +6,7 @@ import Recolhivel from '../src/components/Recolhivel';
 import { useAbrirPeloEndereco, useTemasAbertos } from '../src/lib/useTemasAbertos';
 import { CAPITULOS } from '../src/lib/capitulos';
 import { TEMAS } from '../src/lib/temas';
+import { abrirMeusIndices } from './ajuda-figuras';
 
 const botaoDoTema = (titulo: string) => screen.getByRole('button', { name: new RegExp(`^${titulo}`) });
 const cartoes = () => screen.queryAllByRole('article');
@@ -178,6 +179,7 @@ describe('Temas expansíveis na página', () => {
     window.location.hash = '#indices';
     const user = userEvent.setup();
     render(<App />);
+    abrirMeusIndices(); // o link fica na parte opcional do painel
     await user.click(botaoDoTema('Desempenho e custos')); // a pessoa fecha o tema na mão
     expect(botaoDoTema('Desempenho e custos')).toHaveAttribute('aria-expanded', 'false');
     rolar.mockClear();
@@ -190,6 +192,7 @@ describe('Temas expansíveis na página', () => {
     render(<App />);
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Goiás (GO)' }));
+    abrirMeusIndices();
     await user.type(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/), '1,8');
     await user.click(botaoDoTema('Desempenho e custos'));
     const doGmd = () => screen.getByRole('article', { name: /Tabela 20/ });

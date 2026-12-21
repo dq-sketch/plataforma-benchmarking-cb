@@ -33,6 +33,12 @@ export function renderizarAppAberto(): ReturnType<typeof render> {
   return resultado;
 }
 
+/** Abre a parte opcional do painel ("Quero comparar com o meu confinamento") se estiver fechada, como a pessoa faz com um clique. */
+export function abrirMeusIndices(): void {
+  const botao = screen.getByRole('button', { name: 'Quero comparar com o meu confinamento (opcional)' });
+  if (botao.getAttribute('aria-expanded') !== 'true') fireEvent.click(botao);
+}
+
 export const normalizar = (t: string) => t.replace(/\s+/g, ' ').trim();
 
 /** Um texto por nó de texto, na ordem do documento (como o gabarito do HTML). */

@@ -7,7 +7,7 @@ import { figurasDoCapitulo } from '../src/components/figuras/registro';
 import Capitulo from '../src/components/Capitulo';
 import { CAPITULOS } from '../src/lib/capitulos';
 import { TEMAS } from '../src/lib/temas';
-import { renderizarAppAberto } from './ajuda-figuras';
+import { abrirMeusIndices, renderizarAppAberto } from './ajuda-figuras';
 import { criarContexto } from '../src/lib/selecao';
 import { DADOS } from '../src/components/figuras/definir';
 import { ESTADO_INICIAL } from '../src/state/pagina';
@@ -115,6 +115,7 @@ describe('App (página única)', () => {
 
   it('digitar um número grava no sessionStorage e faz o "Você" aparecer na figura que o usa', async () => {
     renderizarAppAberto();
+    abrirMeusIndices();
     const user = userEvent.setup();
     await user.type(screen.getByRole('textbox', { name: /Giros por ano/ }), '3,2');
     expect(guardado().valores).toEqual({ 'extras.giros': '3,2' });
@@ -123,6 +124,7 @@ describe('App (página única)', () => {
 
   it('digitar valor muito fora da amostra não gera aviso em lugar nenhum', async () => {
     renderizarAppAberto();
+    abrirMeusIndices();
     const user = userEvent.setup();
     await user.type(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/), '99999');
     expect(screen.queryByRole('alert')).toBeNull();
@@ -145,6 +147,7 @@ describe('App (página única)', () => {
       throw new Error('bloqueado');
     });
     render(<App />);
+    abrirMeusIndices();
     await userEvent.setup().type(screen.getByRole('textbox', { name: /Giros por ano/ }), '3');
     expect(screen.getByRole('textbox', { name: /Giros por ano/ })).toHaveValue('3');
   });
@@ -179,6 +182,47 @@ describe('App (página única)', () => {
     expect(rolar).toHaveBeenCalled();
     expect(rolar.mock.contexts.at(-1)).toBe(secao('comece'));
     expect(screen.getByRole('heading', { level: 2, name: 'Comece por você' })).toHaveFocus();
+  });
+
+  describe('parte opcional do painel ("Quero comparar com o meu confinamento")', () => {
+    const botaoOpcional = () => screen.getByRole('button', { name: 'Quero comparar com o meu confinamento (opcional)' });
+
+    it('sem dado guardado, a página abre com os estados à vista e os campos dos números fechados', () => {
+      render(<App />);
+      expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+      expect(screen.getAllByRole('button', { name: /\([A-Z]{2}\)$/ })).toHaveLength(17);
+    });
+
+    it('com número guardado, abre já com os campos; com só estados guardados, continua fechada', () => {
+      guardar({ ufs: ['GO'], depreciacao: null, valores: { 'machos.gmd': '1,6' } });
+      const { unmount } = render(<App />);
+      expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'true');
+      expect(screen.getAllByRole('textbox')).toHaveLength(29);
+      unmount();
+      guardar({ ufs: ['GO'], depreciacao: null, valores: {} });
+      render(<App />);
+      expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('fechar e abrir a parte opcional não apaga o que foi digitado nem o que foi gravado', async () => {
+      render(<App />);
+      const user = userEvent.setup();
+      await user.click(botaoOpcional());
+      await user.type(screen.getByRole('textbox', { name: /Giros por ano/ }), '3,2');
+      await user.click(botaoOpcional());
+      expect(guardado().valores).toEqual({ 'extras.giros': '3,2' });
+      await user.click(botaoOpcional());
+      expect(screen.getByRole('textbox', { name: /Giros por ano/ })).toHaveValue('3,2');
+    });
+
+    it('"Meus dados" na barra só leva ao painel (estados à vista) e não abre nem fecha a parte opcional', async () => {
+      Element.prototype.scrollIntoView = vi.fn();
+      render(<App />);
+      await userEvent.setup().click(screen.getByRole('button', { name: 'Meus dados' }));
+      expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'false');
+      expect(within(secao('comece')).getByRole('button', { name: 'Goiás (GO)' })).toBeVisible();
+    });
   });
 
   describe('capítulo atual da barra', () => {
@@ -280,6 +324,7 @@ describe('desempenho da digitação: capítulos em memo', () => {
   it('um ctx novo (valor adiado mudou) refaz o capítulo, e o texto acompanha o número digitado', async () => {
     const user = userEvent.setup();
     renderizarAppAberto();
+    abrirMeusIndices();
     const secaoIndices = () => document.getElementById('indices')!.textContent;
     const antes = secaoIndices();
     const campo = screen.getAllByRole('textbox')[0]; // primeiro campo: peso de entrada dos machos

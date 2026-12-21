@@ -135,6 +135,13 @@
   .recolhivel:hover .recolhivel-sinal {
     background-color: var(--cor-fundo-2);
   }
+  /* Dentro de uma área clara a borda dourada some no creme: o quadrado do sinal usa o verde-petróleo e o passar do mouse um fundo claro. */
+  .area-clara .recolhivel-sinal {
+    border-color: var(--cor-fundo-2);
+  }
+  .area-clara .recolhivel:hover .recolhivel-sinal {
+    background-color: var(--cor-trilha);
+  }
   /* Seção que é destino de âncora: a barra fixa não cobre o título. */
   .alvo-ancora {
     scroll-margin-top: calc(var(--altura-barra) + 0.75rem);

@@ -134,7 +134,8 @@ describe('figurasDoCapitulo', () => {
     expect(figurasDoCapitulo('nutricao')).toHaveLength(12);
     expect(figurasDoCapitulo('sanidade')).toHaveLength(6);
     expect(figurasDoCapitulo('infra')).toHaveLength(8);
-    for (const id of ['iep', 'pessoas', 'nao-existe']) {
+    expect(figurasDoCapitulo('pessoas')).toHaveLength(4);
+    for (const id of ['iep', 'nao-existe']) {
       expect(figurasDoCapitulo(id)).toEqual([]);
     }
   });

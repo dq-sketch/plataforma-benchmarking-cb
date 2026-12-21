@@ -5,6 +5,7 @@ import { FIGURAS_INDICES } from './indices';
 import { FIGURAS_INFRA } from './infra';
 import { FIGURAS_MANEJO } from './manejo';
 import { FIGURAS_NUTRICAO } from './nutricao';
+import { FIGURAS_PESSOAS } from './pessoas';
 import { FIGURAS_REPOSICAO } from './reposicao';
 import { FIGURAS_SANIDADE } from './sanidade';
 import { FIGURAS_VENDA } from './venda';
@@ -20,6 +21,7 @@ const REGISTRO: Readonly<Record<string, readonly FiguraDef[]>> = {
   nutricao: FIGURAS_NUTRICAO,
   sanidade: FIGURAS_SANIDADE,
   infra: FIGURAS_INFRA,
+  pessoas: FIGURAS_PESSOAS,
 };
 
 /** Figuras de um capítulo, na ordem do HTML; capítulo sem figuras registradas (ou inexistente) devolve lista vazia. */

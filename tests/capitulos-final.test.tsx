@@ -9,7 +9,8 @@ import { COMPLETOS, PARCIAIS, ctxCom, dados, dadosCorrigidos, doHtml, estadoDoCe
 /** Capítulos desta tarefa (os quatro últimos do HTML do cliente) e as figuras de cada um, na ordem do HTML. */
 const ORDEM_SANIDADE = ['Figura 91', 'Figura 94', 'Figura 95', 'Figura 97', 'Figura 100', 'Figura 103'];
 const ORDEM_INFRA = ['Tabela por estado', 'Figura 105', 'Figura 107', 'Figuras 109 e 111', 'Figura 113', 'Figuras 116 e 117', 'Figura 123', 'Figura 124'];
-const CAPITULOS: Record<string, string[]> = { sanidade: ORDEM_SANIDADE, infra: ORDEM_INFRA };
+const ORDEM_PESSOAS = ['Figura 127', 'Tabela 39', 'Figura 129', 'Figura 134'];
+const CAPITULOS: Record<string, string[]> = { sanidade: ORDEM_SANIDADE, infra: ORDEM_INFRA, pessoas: ORDEM_PESSOAS };
 
 const figura = (capitulo: string, nome: string) => {
   const f = figurasDoCapitulo(capitulo).find((x) => x.fig === nome);
@@ -182,5 +183,103 @@ describe('Infraestrutura: espaço por animal, botões Águas e Seca', () => {
     expect(t).toContain('Em GO, 19,9 m² nas águas e 12,3 m² na seca.');
     expect(t).toContain('Em PR, 5,0 m² nas águas e 9,1 m² na seca.');
     expect(t).not.toMatch(/\bNo [A-Z]{2}\b/);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Pessoas
+// ---------------------------------------------------------------------------------------------------------------
+
+describe('Pessoas: capacidade e colaboradores do produtor', () => {
+  const CAP = 'extras.capacidade';
+  const COLAB = 'extras.colaboradores';
+  const grafico = (nome: string, valores: Record<string, string> = {}, ufs: string[] = []) =>
+    render(<div>{figura('pessoas', nome).grafico(ctxCom(ufs, valores))}</div>).container;
+  const conclusao = (nome: string, valores: Record<string, string> = {}) => textoCorrido(figura('pessoas', nome).conclusao(ctxCom([], valores)));
+  const emDestaque = (c: HTMLElement) =>
+    [...c.querySelectorAll('[data-destaque]')].map((e) => e.closest('div.grid')?.querySelector('[data-rotulo]')?.getAttribute('data-rotulo'));
+  const rotulos = (c: HTMLElement) => [...c.querySelectorAll('[data-rotulo]')].map((e) => e.getAttribute('data-rotulo'));
+  const FAIXAS = ['Até 1.500', '1.501 a 3.000', '3.001 a 5.000', '5.001 a 10.000', '10.001 a 20.000', 'Acima de 20.000'];
+
+  it('Tabela 39 e Figura 129 estão marcadas como gráfico próprio (leem o produtor) e as outras duas não', () => {
+    expect(figura('pessoas', 'Tabela 39').graficoProprio).toBe(true);
+    expect(figura('pessoas', 'Figura 129').graficoProprio).toBe(true);
+    expect(figura('pessoas', 'Figura 127').graficoProprio).toBe(false);
+    expect(figura('pessoas', 'Figura 134').graficoProprio).toBe(false);
+    for (const nome of ['Tabela 39', 'Figura 129']) expect(bruta('pessoas', nome).meKeys).toEqual(['cap', 'colab']);
+  });
+
+  describe.each(['Tabela 39', 'Figura 129'])('%s: faixa de porte pela capacidade (limite pertence à faixa de baixo)', (nome) => {
+    it.each([
+      ['1', 0],
+      ['1500', 0],
+      ['1501', 1],
+      ['3000', 1],
+      ['3001', 2],
+      ['5000', 2],
+      ['5001', 3],
+      ['10000', 3],
+      ['10001', 4],
+      ['20000', 4],
+      ['20001', 5],
+      ['8000', 3],
+    ])('capacidade %s destaca só a faixa %i', (cap, i) => {
+      expect(emDestaque(grafico(nome, { [CAP]: cap }))).toEqual([FAIXAS[i]]);
+    });
+
+    it('sem capacidade válida (vazio, 0, negativo, texto) nenhuma faixa é destacada', () => {
+      for (const v of [undefined, '', '0', '-5', 'abc']) {
+        expect(emDestaque(grafico(nome, v === undefined ? {} : { [CAP]: v })), String(v)).toEqual([]);
+      }
+    });
+
+    it('colaboradores sozinhos não destacam faixa; estados selecionados não destacam as faixas (sem sigla)', () => {
+      expect(emDestaque(grafico(nome, { [COLAB]: '35' }))).toEqual([]);
+      expect(emDestaque(grafico(nome, {}, ['GO', 'TO']))).toEqual([]);
+    });
+  });
+
+  describe('Tabela 39: conclusão com os colaboradores', () => {
+    it('só com colaboradores válidos: "Você informou N colaboradores no confinamento."', () => {
+      expect(conclusao('Tabela 39', { [COLAB]: '35' })).toContain('Você informou 35 colaboradores no confinamento.');
+      expect(conclusao('Tabela 39', { [COLAB]: '1' })).toContain('Você informou 1 colaborador no confinamento.');
+      for (const v of [undefined, '', '0', '-2', 'xyz']) {
+        expect(conclusao('Tabela 39', v === undefined ? {} : { [COLAB]: v }), String(v)).not.toMatch(/Você/);
+      }
+    });
+    it('a capacidade sozinha destaca a faixa mas não escreve nada sobre o produtor', () => {
+      expect(conclusao('Tabela 39', { [CAP]: '8000' })).not.toMatch(/Você/);
+    });
+    it('nenhuma barra "Você" no gráfico (o HTML só destaca a faixa)', () => {
+      expect(grafico('Tabela 39', { [CAP]: '8000', [COLAB]: '35' }).textContent).not.toMatch(/Você/);
+    });
+  });
+
+  describe('Figura 129: bois confinados por colaborador', () => {
+    it('com capacidade e colaboradores: barra "Você" depois das 6 faixas, com capacidade ÷ colaboradores (8000 ÷ 35 = 229)', () => {
+      const c = grafico('Figura 129', { [CAP]: '8000', [COLAB]: '35' });
+      expect(rotulos(c)).toEqual([...FAIXAS, 'Você']);
+      expect(c.querySelector('[data-voce]')?.getAttribute('aria-label')).toBe('Você: 229');
+      expect(emDestaque(c)).toEqual(['5.001 a 10.000']);
+      expect(conclusao('Figura 129', { [CAP]: '8000', [COLAB]: '35' })).toContain('Você tem 229 cabeças por colaborador.');
+    });
+    it('os dois números são necessários: só um deles (ou nenhum) não desenha "Você" nem escreve a frase', () => {
+      for (const valores of [{ [CAP]: '8000' }, { [COLAB]: '35' }, {} as Record<string, string>, { [CAP]: '8000', [COLAB]: '0' }, { [CAP]: '0', [COLAB]: '35' }, { [CAP]: '-8000', [COLAB]: '35' }, { [CAP]: '8000', [COLAB]: 'abc' }]) {
+        const c = grafico('Figura 129', valores);
+        expect(rotulos(c), JSON.stringify(valores)).toEqual(FAIXAS);
+        expect(c.querySelector('[data-voce]')).toBeNull();
+        expect(conclusao('Figura 129', valores), JSON.stringify(valores)).not.toMatch(/Você/);
+      }
+    });
+    it('1 cabeça por colaborador usa o singular; o eixo cresce com valor acima de todas as faixas, sem aviso', () => {
+      expect(conclusao('Figura 129', { [CAP]: '10', [COLAB]: '10' })).toContain('Você tem 1 cabeça por colaborador.');
+      const c = grafico('Figura 129', { [CAP]: '300000', [COLAB]: '10' });
+      expect(c.querySelector('[data-voce]')?.getAttribute('aria-label')).toBe('Você: 30.000');
+      expect(c.textContent).not.toMatch(/confira|erro/i);
+    });
+    it('a barra do produtor mora sozinha entre as faixas e os estados, sem cálculo de percentual nem posição estimada', () => {
+      const c = grafico('Figura 129', { [CAP]: '8000', [COLAB]: '35' });
+      expect(c.textContent).not.toMatch(/melhor que|pior que|estimad|esperad/i);
+    });
   });
 });

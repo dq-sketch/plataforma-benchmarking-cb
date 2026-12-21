@@ -21,10 +21,16 @@ interface OpcoesDaBarra {
  * como no mapeador genérico: `meKey` vira a barra "Você" (só com número válido), a nota com asterisco dispensa a legenda
  * padrão e o máximo gravado cresce com o valor do produtor.
  */
-export function barrasComDestaque(bruta: FiguraBruta, ctx: ContextoFigura, destacar: (indice: number) => boolean) {
+export function barrasComDestaque(
+  bruta: FiguraBruta,
+  ctx: ContextoFigura,
+  destacar: (indice: number) => boolean,
+  /** Valor da barra "Você" quando a figura o calcula (Figura 129: capacidade ÷ colaboradores); sem isto vale o `meKey` do JSON. */
+  valorCalculado?: number | null,
+) {
   const [itens, opcoes] = bruta.chamadas[0].args as [{ l?: string; v: number; uf?: string; c?: number }[], OpcoesDaBarra?];
   const o = opcoes ?? {};
-  const valorProdutor = o.meKey ? ctx.valor(o.meKey) : null;
+  const valorProdutor = valorCalculado !== undefined ? valorCalculado : o.meKey ? ctx.valor(o.meKey) : null;
   const max = o.max !== undefined && valorProdutorValido(valorProdutor) ? Math.max(o.max, valorProdutor * 1.04) : o.max;
   return (
     <Barras

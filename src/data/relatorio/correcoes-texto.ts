@@ -113,6 +113,19 @@ export const CORRECOES_TEXTO: readonly CorrecaoTexto[] = [
     para: 'Machos e fêmeas confinados, cada grupo comparado só com o seu.',
     motivo: 'A figura traz machos e fêmeas em blocos separados.',
   },
+  // ---- gestão e nutrição (Task 11) ----
+  {
+    id: 'virgula-antes-do-e-figura-52',
+    de: 'estação meteorológica em 29%, e leitura de cocho',
+    para: 'estação meteorológica em 29% e leitura de cocho',
+    motivo: 'Vírgula errada antes do "e" que liga os dois itens da enumeração (Figura 52).',
+  },
+  {
+    id: 'dois-pontos-seguidos-figura-54',
+    de: 'automatizar já é a regra no estado: quem ainda',
+    para: 'automatizar já é a regra no estado; quem ainda',
+    motivo: 'Dois "dois-pontos" na mesma frase ("…a mistura: … no estado: quem…"): o segundo vira ponto e vírgula (Figura 54).',
+  },
   // ---- reposição: a "regra de bolso" não entra (revisão 1) ----
   {
     id: 'nota-figura-40-sem-regra-de-bolso',

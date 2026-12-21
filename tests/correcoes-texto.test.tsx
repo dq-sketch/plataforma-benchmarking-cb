@@ -21,6 +21,8 @@ const ERROS_CONHECIDOS: [string, RegExp][] = [
   ['"consumo de ms" minúsculo', /consumo de ms\b/],
   ['"No GO" com sigla de estado', /\bNo [A-Z]{2}\b/],
   ['percentual com espaço', /\d %/],
+  ['vírgula antes do "e" na Figura 52', /em 29%, e leitura/],
+  ['dois-pontos seguidos na Figura 54', /a regra no estado: quem/],
 ];
 
 const html = readFileSync('docs/fonte/confina-brasil-2026-em-graficos.html', 'utf8');
@@ -90,11 +92,11 @@ function textoDoApp(): string {
 
 describe('nenhum erro conhecido na tela (4 seleções x números do produtor vazios e preenchidos)', () => {
   for (const c of COMPLETOS) {
-    it(`${c.id}: capítulos de manejo, índices, custos, reposição e venda inteiros`, () => {
+    it(`${c.id}: capítulos de manejo, índices, custos, reposição, venda, gestão e nutrição inteiros`, () => {
       const e = estadoDoCenario(c);
       window.sessionStorage.setItem(CHAVE_ARMAZENAMENTO, JSON.stringify({ ...e, depreciacao: 'sim' }));
       render(<App />);
-      for (const id of ['manejo', 'indices', 'custos', 'reposicao', 'venda']) {
+      for (const id of ['manejo', 'indices', 'custos', 'reposicao', 'venda', 'gestao', 'nutricao']) {
         const t = document.getElementById(id)!.textContent ?? '';
         expect(t.length, id).toBeGreaterThan(200);
         for (const [nome, re] of ERROS_CONHECIDOS) expect(t, `${id}: ${nome}`).not.toMatch(re);

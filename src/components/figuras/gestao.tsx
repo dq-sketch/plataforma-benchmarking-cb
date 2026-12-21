@@ -26,7 +26,7 @@ const FIGURA_52 = definirFigura({
   conclusao: () => (
     <>
       A <strong>identificação eletrônica individual</strong> já é padrão (85%). Daí para frente, tudo é nicho: estação
-      meteorológica em 29%, e leitura de cocho por câmera em menos de 1%.
+      meteorológica em 29% e leitura de cocho por câmera em menos de 1%.
     </>
   ),
 });
@@ -49,7 +49,7 @@ const FIGURA_54 = definirFigura({
               frente de {pc(100 - r[1])} dos confinamentos
             </>
           ) : (
-            <>automatizar já é a regra no estado: quem ainda distribui o trato manualmente está atrás de {pc(r[1])} dos confinamentos</>
+            <>automatizar já é a regra no estado; quem ainda distribui o trato manualmente está atrás de {pc(r[1])} dos confinamentos</>
           )}
           .
         </Fragment>

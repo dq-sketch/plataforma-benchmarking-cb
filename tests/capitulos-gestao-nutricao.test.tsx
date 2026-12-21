@@ -83,7 +83,7 @@ describe('Figura 54: automação do trato por estado', () => {
     }
   });
   it('GO (71,4%): "automatizar já é a regra" e atrás de 71,4%; estado sem dado avisa', () => {
-    expect(conclusao(['GO'])).toContain('automatizar já é a regra no estado: quem ainda distribui o trato manualmente está atrás de 71,4% dos confinamentos.');
+    expect(conclusao(['GO'])).toContain('automatizar já é a regra no estado; quem ainda distribui o trato manualmente está atrás de 71,4% dos confinamentos.');
     expect(conclusao(['RJ'])).toContain('RJ não aparece neste recorte.');
   });
   it('nada nas frases fala do produtor', () => {
@@ -212,6 +212,14 @@ describe('estados em destaque nas figuras por estado (Figs 80, 87, 72, 54)', () 
 });
 
 describe('português e proibidos', () => {
+  it('correções conhecidas aplicadas (Fig 52: sem vírgula antes do "e"; Fig 54: um só "dois-pontos" por frase de estado)', () => {
+    const t52 = textoCorrido(figura('gestao', 'Figura 52').conclusao(ctxCom([])));
+    expect(t52).toContain('estação meteorológica em 29% e leitura de cocho por câmera em menos de 1%.');
+    expect(t52).not.toContain('29%, e');
+    const t54 = textoCorrido(figura('gestao', 'Figura 54').conclusao(ctxCom(['GO'])));
+    expect(t54.match(/:/g)).toHaveLength(1);
+  });
+
   it('nenhuma conclusão tem "No UF", "N %", estimativa, selo de posição ou acusação (8 cenários)', () => {
     for (const c of COMPLETOS) {
       const ctx = criarContexto(estadoDoCenario(c), dados.D);

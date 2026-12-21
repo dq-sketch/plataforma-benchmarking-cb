@@ -155,6 +155,53 @@ export const CORRECOES_TEXTO: readonly CorrecaoTexto[] = [
     para: 'Custo por @ considera custos nutricional e operacional.',
     motivo: 'A página não calcula o IEP do produtor nem estima percentis: a nota fala só da tabela publicada. O aviso de que a posição dele não é calculada fica no cartão.',
   },
+  // ---- números e frases conferidos com o relatório oficial (revisão final) ----
+  {
+    id: 'tabela-24-28-por-cento-a-mais',
+    de: 'no de baixa: 28,1% mais barato.',
+    para: 'no de baixa: o grupo de baixa eficiência paga 28,1% a mais.',
+    motivo: 'R$ 183,39 é 21,9% mais barato que R$ 234,86; os 28,1% do relatório (tópico 3.6, "uma diferença de 28,1%") são quanto o grupo de baixa eficiência paga A MAIS: (234,86 − 183,39) ÷ 183,39.',
+  },
+  {
+    id: 'tabela-24-custo-baixa-2-casas',
+    de: 'EB, kg MS/@ 235 R$ por @ produzida',
+    para: 'EB, kg MS/@ 234,86 R$ por @ produzida',
+    motivo: 'Custos com 2 casas, como no relatório (Tabela 24 imprime 234,86); o HTML arredondava para 235.',
+    provaNoHtml: '${nf(g[3],0)}</span><small>R$ por @ produzida',
+  },
+  {
+    id: 'tabela-24-custo-media-2-casas',
+    de: 'EB, kg MS/@ 204 R$ por @ produzida',
+    para: 'EB, kg MS/@ 203,68 R$ por @ produzida',
+    motivo: 'Custos com 2 casas, como no relatório (Tabela 24 imprime 203,68); o HTML arredondava para 204.',
+    provaNoHtml: '${nf(g[3],0)}</span><small>R$ por @ produzida',
+  },
+  {
+    id: 'tabela-24-custo-alta-2-casas',
+    de: 'EB, kg MS/@ 183 R$ por @ produzida',
+    para: 'EB, kg MS/@ 183,39 R$ por @ produzida',
+    motivo: 'Custos com 2 casas, como no relatório (Tabela 24 imprime 183,39); o HTML arredondava para 183.',
+    provaNoHtml: '${nf(g[3],0)}</span><small>R$ por @ produzida',
+  },
+  {
+    id: 'tabelas-26-27-dieta-melhor-eb',
+    de: 'dieta R$ 12,80/dia',
+    para: 'dieta R$ 12,81/dia',
+    motivo: 'O texto do relatório (tópico 3.6) dá R$12,81 para o grupo de melhor eficiência biológica; a tabela imprime 12,8 e o HTML completava com zero (12,80).',
+  },
+  {
+    id: 'tabelas-26-27-dieta-pior-eb',
+    de: 'R$ 12,60/dia',
+    para: 'R$ 12,61/dia',
+    motivo: 'O texto do relatório (tópico 3.6) dá R$12,61 para o grupo de pior eficiência biológica; a tabela imprime 12,6 e o HTML completava com zero (12,60).',
+  },
+  {
+    id: 'tabelas-26-27-faixa-da-dieta',
+    de: 'R$ 12,30 a 12,80)',
+    para: 'R$ 12,30 a 12,81)',
+    motivo: 'Mesmo ajuste: o maior custo diário da dieta é o R$12,81 do texto do relatório (e não 12,80), como na legenda da barra.',
+    provaNoHtml: 'R$ 12,30 a 12,80',
+  },
 ];
 
 /** Aplica a lista, na ordem, a um texto do HTML. */

@@ -35,7 +35,7 @@ function GruposDeEficiencia() {
               <small className="block text-sm leading-tight">EB, kg MS/@</small>
             </div>
             <div>
-              <span className={`font-titulo text-3xl whitespace-nowrap ${g.cor}`}>{formatarNumero(g.custo, 0)}</span>
+              <span className={`font-titulo text-3xl whitespace-nowrap ${g.cor}`}>{formatarNumero(g.custo, 2)}</span>
               <small className="block text-sm leading-tight">R$ por @ produzida</small>
             </div>
           </div>
@@ -56,7 +56,7 @@ const TABELA_24 = definirFigura({
       O IEP soma, com <strong>peso igual</strong>, duas perguntas: quão rápido o animal faz carcaça (<strong>GMC</strong>) e quanto
       alimento gasta por arroba (<strong>eficiência biológica</strong>). Cada propriedade recebe um percentil de 0 a 100 em cada
       indicador e o índice é a média. O grupo de alta eficiência produz a arroba por <strong>R$ 183,39</strong>, contra{' '}
-      <strong>R$ 234,86</strong> no de baixa: <strong>28,1% mais barato</strong>.
+      <strong>R$ 234,86</strong> no de baixa: o grupo de baixa eficiência paga <strong>28,1% a mais</strong>.
     </>
   ),
   grafico: () => <GruposDeEficiencia />,
@@ -82,7 +82,7 @@ const TABELAS_26_E_27 = definirFigura({
   fig: 'Tabelas 26 e 27',
   conclusao: () => (
     <>
-      O custo da dieta por dia é praticamente o mesmo em todas as faixas (R$ 12,30 a 12,80). O que muda é quanto dessa dieta vira
+      O custo da dieta por dia é praticamente o mesmo em todas as faixas (R$ 12,30 a 12,81). O que muda é quanto dessa dieta vira
       carcaça: a arroba sai <strong>R$ 30 mais barata</strong> no melhor terço de eficiência biológica e{' '}
       <strong>R$ 47 mais barata</strong> no melhor terço de GMC. Correlação entre custo da dieta e EB ou GMC: praticamente{' '}
       <strong>zero</strong> (−0,03 e 0,03). Compare dietas pelo <strong>custo por arroba</strong>, nunca pelo custo diário.

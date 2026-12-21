@@ -82,6 +82,8 @@ describe('lista única de correções de texto', () => {
       '.figuras[1].nota',
       '.figuras[3].nota', // Tabela por estado: a nota do "(–)"
       '.figuras[8].nota', // IEP, Tabela 24: sem a frase do "IEP pessoal" (exceção nomeada, Task 12)
+      '.figuras[10].chamadas[1].args[0][0].l', // Tabelas 26 e 27: dieta R$ 12,81/dia (texto do relatório, revisão final)
+      '.figuras[10].chamadas[1].args[0][2].l', // Tabelas 26 e 27: dieta R$ 12,61/dia
       '.figuras[23].nota', // Figura 40: a nota da "regra de bolso" (exceção nomeada, Task 10)
     ]);
   });

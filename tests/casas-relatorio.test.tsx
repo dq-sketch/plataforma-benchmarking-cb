@@ -153,6 +153,14 @@ describe('casas decimais: a tela mostra exatamente o que o relatório imprime', 
     expect([...container.querySelectorAll('[data-rotulo]')].map((r) => r.parentElement!.querySelector('b')!.textContent)).toEqual(impressos);
   });
 
+  it('Tabela 24 (IEP): o custo por @ aparece com as 2 casas do relatório; GMC e EB com 1', () => {
+    const { container } = render(<>{figurasDoCapitulo('iep').find((f) => f.fig === 'Tabela 24')!.grafico(ctxCom([]))}</>);
+    const cards = [...container.querySelectorAll('[data-grupos-iep] > div')];
+    const impressos = tabelaDoRelatorio('Tabela 24').map((l) => l.slice(1));
+    expect(cards.map((c) => [...c.querySelectorAll('span')].map((s) => s.textContent))).toEqual(impressos);
+    for (const l of impressos) expect(l.map(casasImpressas)).toEqual([1, 1, 2]);
+  });
+
   it('o número que o produtor digitou aparece como ele digitou (nunca arredondado): régua, frase e barra "Você"', async () => {
     const user = userEvent.setup();
     const ctx = ctxCom([], { 'machos.gmd': '1,75', 'machos.eb': '172', 'custos.diaria': '14,8' });

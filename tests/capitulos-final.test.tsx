@@ -12,6 +12,7 @@ import { Renderizador } from '../src/components/figuras/Renderizador';
 import { razaoContraste } from '../src/lib/contraste';
 import { FORCA_COM_TEXTO_CLARO, forcaDaCelula, NOTA_IEP_DO_PRODUTOR } from '../src/components/figuras/iep';
 import { criarContexto } from '../src/lib/selecao';
+import { tabelaDoRelatorio } from './ajuda-relatorio';
 import { COMPLETOS, PARCIAIS, ctxCom, dados, dadosCorrigidos, doHtml, estadoDoCenario, textoCorrido, textosDe, textosDoElemento } from './ajuda-figuras';
 
 /** Capítulos desta tarefa (os quatro últimos do HTML do cliente) e as figuras de cada um, na ordem do HTML. */
@@ -370,15 +371,28 @@ describe('IEP: tabelas como publicadas, sem a posição do produtor nos grupos',
       expect(textosDe(figura('iep', 'Tabela 24').grafico(ctxMe()))).toBe(`${html.slice(0, html.indexOf('Seu IEP estimado'))}${NOTA_IEP_DO_PRODUTOR}`);
     });
 
-    it('os três grupos: GMC, EB e R$ por @ (235, 204 e 183), com título "Eficiência baixa/média/alta"', () => {
+    it('os três grupos: GMC, EB e R$ por @ com 2 casas, exatamente como a Tabela 24 do relatório, com título "Eficiência baixa/média/alta"', () => {
       const { container } = render(<>{figura('iep', 'Tabela 24').grafico(ctxCom([]))}</>);
       const cards = [...container.querySelectorAll('[data-grupos-iep] > div')];
       expect(cards.map((c) => c.querySelector('h4')?.textContent)).toEqual(['Eficiência baixa', 'Eficiência média', 'Eficiência alta']);
       expect(cards.map((c) => [...c.querySelectorAll('span')].map((s) => s.textContent))).toEqual([
-        ['1,0', '156,5', '235'],
-        ['1,1', '143,0', '204'],
-        ['1,2', '136,2', '183'],
+        ['1,0', '156,5', '234,86'],
+        ['1,1', '143,0', '203,68'],
+        ['1,2', '136,2', '183,39'],
       ]);
+      // a verdade é o que o relatório imprime (revisão final): GMC e EB com 1 casa, custo por @ com 2
+      expect(tabelaDoRelatorio('Tabela 24').map((l) => l.slice(1))).toEqual(
+        cards.map((c) => [...c.querySelectorAll('span')].map((s) => s.textContent)),
+      );
+    });
+
+    it('a conclusão diz que o grupo de baixa eficiência paga 28,1% a mais (e não "28,1% mais barato", que seria conta errada)', () => {
+      const [alta, baixa] = [183.39, 234.86];
+      expect(((baixa - alta) / alta) * 100).toBeCloseTo(28.1, 1); // o que o relatório chama de "diferença de 28,1%"
+      expect(((baixa - alta) / baixa) * 100).toBeCloseTo(21.9, 1); // o custo da alta é 21,9% menor, não 28,1%
+      const t = textoCorrido(figura('iep', 'Tabela 24').conclusao(ctxCom([])));
+      expect(t).toContain('o grupo de baixa eficiência paga 28,1% a mais');
+      expect(t).not.toContain('mais barato');
     });
 
     it('a nota do cartão não fala do "IEP pessoal" (correção da lista) e as outras notas não mudaram', () => {
@@ -398,10 +412,14 @@ describe('IEP: tabelas como publicadas, sem a posição do produtor nos grupos',
       expect(blocos.map((b) => b.querySelector('h4')?.textContent)).toEqual(titulos);
       expect(blocos.map((b) => b.querySelectorAll('[data-rotulo]').length)).toEqual([3, 3]);
     });
-    it('cada barra mostra o terço e a dieta (duas linhas do rótulo) e o custo por @ com 1 casa', () => {
+    it('cada barra mostra o terço e a dieta (duas linhas do rótulo, com o custo diário do texto do relatório) e o custo por @ com 1 casa', () => {
+      const relatorio = readFileSync('docs/fonte/topico-3.6-benchmarking-confina-brasil-2026.md', 'utf8');
       const { container } = render(<>{figura('iep', 'Tabelas 26 e 27').grafico(ctxCom([]))}</>);
       const rotulos = [...container.querySelectorAll('[data-rotulo]')].map((e) => e.textContent);
-      expect(rotulos[0]).toBe('EB melhor · 133,6\ndieta R$ 12,80/dia');
+      expect(rotulos[0]).toBe('EB melhor · 133,6\ndieta R$ 12,81/dia');
+      expect(rotulos[2]).toBe('EB pior · 162,8\nR$ 12,61/dia');
+      // o texto do relatório (tópico 3.6) dá os custos da dieta das duas pontas com 2 casas: R$12,81 e R$12,61
+      expect(relatorio).toContain('(R$12,81, contra R$12,61 no grupo de pior eficiência)');
       expect(container.textContent).toContain('R$ 192,5');
       expect(container.textContent).toContain('R$ 232,0');
     });

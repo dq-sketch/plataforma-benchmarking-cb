@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { figurasDoCapitulo } from '../src/components/figuras/registro';
 import { Renderizador } from '../src/components/figuras/Renderizador';
+import { razaoContraste } from '../src/lib/contraste';
+import { FORCA_COM_TEXTO_CLARO, forcaDaCelula, NOTA_IEP_DO_PRODUTOR } from '../src/components/figuras/iep';
 import { criarContexto } from '../src/lib/selecao';
 import { COMPLETOS, PARCIAIS, ctxCom, dados, dadosCorrigidos, doHtml, estadoDoCenario, textoCorrido, textosDe, textosDoElemento } from './ajuda-figuras';
 
@@ -10,7 +13,10 @@ import { COMPLETOS, PARCIAIS, ctxCom, dados, dadosCorrigidos, doHtml, estadoDoCe
 const ORDEM_SANIDADE = ['Figura 91', 'Figura 94', 'Figura 95', 'Figura 97', 'Figura 100', 'Figura 103'];
 const ORDEM_INFRA = ['Tabela por estado', 'Figura 105', 'Figura 107', 'Figuras 109 e 111', 'Figura 113', 'Figuras 116 e 117', 'Figura 123', 'Figura 124'];
 const ORDEM_PESSOAS = ['Figura 127', 'Tabela 39', 'Figura 129', 'Figura 134'];
-const CAPITULOS: Record<string, string[]> = { sanidade: ORDEM_SANIDADE, infra: ORDEM_INFRA, pessoas: ORDEM_PESSOAS };
+const ORDEM_IEP = ['Tabela 24', 'Tabela 25', 'Tabelas 26 e 27', 'Tabela 28'];
+const CAPITULOS: Record<string, string[]> = { sanidade: ORDEM_SANIDADE, infra: ORDEM_INFRA, pessoas: ORDEM_PESSOAS, iep: ORDEM_IEP };
+/** Figuras do IEP cuja paridade tem exceção nomeada (enquadramento do produtor): testadas à parte, abaixo. */
+const EXCECAO_IEP = ['Tabela 24'];
 
 const figura = (capitulo: string, nome: string) => {
   const f = figurasDoCapitulo(capitulo).find((x) => x.fig === nome);
@@ -40,6 +46,7 @@ describe('paridade com o HTML (4 seleções x números do produtor vazios e pree
       const ctx = criarContexto(estadoDoCenario(c), dados.D);
       for (const [capitulo, ordem] of Object.entries(CAPITULOS)) {
         for (const nome of ordem) {
+          if (capitulo === 'iep' && EXCECAO_IEP.includes(nome)) continue;
           const alvo = c.cartoes[`${capitulo}:${nome}`];
           it(`${capitulo}:${nome}: conclusão igual ao texto do HTML`, () => {
             expect(textoCorrido(figura(capitulo, nome).conclusao(ctx))).toBe(doHtml(alvo.tk));
@@ -281,5 +288,156 @@ describe('Pessoas: capacidade e colaboradores do produtor', () => {
       const c = grafico('Figura 129', { [CAP]: '8000', [COLAB]: '35' });
       expect(c.textContent).not.toMatch(/melhor que|pior que|estimad|esperad/i);
     });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// IEP
+// ---------------------------------------------------------------------------------------------------------------
+
+describe('IEP: tabelas como publicadas, sem a posição do produtor nos grupos', () => {
+  const ctxMe = (ufs: string[] = []) => ctxCom(ufs, { 'machos.gmc': '1,1', 'machos.eb': '147,3', 'extras.capacidade': '8000' });
+  const cartao = (nome: string, ctx = ctxCom([])) => `${textoCorrido(figura('iep', nome).conclusao(ctx))} ${textosDe(figura('iep', nome).grafico(ctx))}`;
+  const gabarito = (id: string, nome: string) => COMPLETOS.find((c) => c.id === id)!.cartoes[`iep:${nome}`];
+
+  it('o aviso "A posição do seu confinamento nos grupos do IEP não é calculada aqui." aparece uma vez só no capítulo', () => {
+    expect(NOTA_IEP_DO_PRODUTOR).toBe('A posição do seu confinamento nos grupos do IEP não é calculada aqui.');
+    const { container } = render(
+      <>
+        {ORDEM_IEP.map((n) => (
+          <Renderizador key={n} figura={figura('iep', n)} ctx={ctxMe(['GO'])} />
+        ))}
+      </>,
+    );
+    expect(container.textContent!.split(NOTA_IEP_DO_PRODUTOR)).toHaveLength(2);
+    expect(container.querySelectorAll('[data-nota-iep]')).toHaveLength(1);
+  });
+
+  it('nenhum cartão fala com o produtor: sem "você", sem IEP estimado, sem percentil estimado, sem "Informe seu GMC"', () => {
+    for (const ufs of [[], ['GO'], ['GO', 'TO', 'MT'], ['AC', 'RJ']]) {
+      for (const ctx of [ctxCom(ufs), ctxMe(ufs)]) {
+        for (const nome of ORDEM_IEP) {
+          const f = figura('iep', nome);
+          const t = `${f.titulo} ${f.nota ?? ''} ${cartao(nome, ctx)}`.replaceAll(NOTA_IEP_DO_PRODUTOR, '');
+          expect(t, nome).not.toMatch(/você|voce|\bseu\b|\bsua\b|\bseus\b|estimad|percentil em|informe|aproxima|interpolad|confira/i);
+        }
+      }
+    }
+  });
+
+  it('GMC, eficiência biológica e capacidade digitados não mudam nada (cartão idêntico ao de campos vazios)', () => {
+    for (const nome of ORDEM_IEP) {
+      expect(cartao(nome, ctxMe(['GO', 'TO'])), nome).toBe(cartao(nome, ctxCom(['GO', 'TO'])));
+    }
+    const { container } = render(<>{figura('iep', 'Tabela 25').grafico(ctxMe())}</>);
+    expect(container.querySelector('[data-destaque]')).toBeNull();
+    expect(container.querySelector('[data-voce]')).toBeNull();
+  });
+
+  it('o JSON marca gmc e eb como campos lidos pelas Tabelas 24 e 25, e nenhuma delas os lê aqui (exceção explícita no guarda)', () => {
+    for (const nome of ['Tabela 24', 'Tabela 25']) {
+      expect(bruta('iep', nome).meKeys).toEqual(['gmc', 'eb']);
+      expect(figura('iep', nome).graficoProprio, nome).toBe(nome === 'Tabela 24' ? true : false);
+    }
+  });
+
+  describe('Tabela 24: exceção nomeada de paridade', () => {
+    const vazio = 'ufs=nenhum|me=vazio';
+    const cheio = 'ufs=nenhum|me=preenchido';
+
+    it('com campos vazios, a conclusão é a do HTML; o gráfico é o do HTML com o aviso no lugar da caixa "Informe seu GMC…"', () => {
+      const alvo = gabarito(vazio, 'Tabela 24');
+      expect(textoCorrido(figura('iep', 'Tabela 24').conclusao(ctxCom([])))).toBe(doHtml(alvo.tk));
+      const html = doHtml(alvo.grafico.join(' '));
+      const caixa = html.indexOf('Informe seu');
+      expect(caixa).toBeGreaterThan(0);
+      expect(html.slice(caixa)).toBe('Informe seu GMC e sua eficiência biológica em "Seus índices" para estimar seu IEP.');
+      expect(textosDe(figura('iep', 'Tabela 24').grafico(ctxCom([])))).toBe(`${html.slice(0, caixa)}${NOTA_IEP_DO_PRODUTOR}`);
+    });
+
+    it('com GMC e EB digitados o HTML dizia "você estaria no grupo de média eficiência (IEP estimado 49)" e a caixa "Seu IEP estimado: 49…"; aqui nada disso', () => {
+      const alvo = gabarito(cheio, 'Tabela 24');
+      expect(alvo.tk).toContain('Pelos seus números, você estaria no grupo de média eficiência (IEP estimado 49).');
+      const html = doHtml(alvo.grafico.join(' '));
+      expect(html).toContain('Seu IEP estimado: 49 de 100. Percentil em GMC ≈ 50; em eficiência biológica ≈ 48.');
+      const semProdutor = doHtml(alvo.tk).replace(/ Pelos seus números, você estaria no grupo de .*?\(IEP estimado \d+\)\./, '');
+      expect(textoCorrido(figura('iep', 'Tabela 24').conclusao(ctxMe()))).toBe(semProdutor);
+      expect(textosDe(figura('iep', 'Tabela 24').grafico(ctxMe()))).toBe(`${html.slice(0, html.indexOf('Seu IEP estimado'))}${NOTA_IEP_DO_PRODUTOR}`);
+    });
+
+    it('os três grupos: GMC, EB e R$ por @ (235, 204 e 183), com título "Eficiência baixa/média/alta"', () => {
+      const { container } = render(<>{figura('iep', 'Tabela 24').grafico(ctxCom([]))}</>);
+      const cards = [...container.querySelectorAll('[data-grupos-iep] > div')];
+      expect(cards.map((c) => c.querySelector('h4')?.textContent)).toEqual(['Eficiência baixa', 'Eficiência média', 'Eficiência alta']);
+      expect(cards.map((c) => [...c.querySelectorAll('span')].map((s) => s.textContent))).toEqual([
+        ['1,0', '156,5', '235'],
+        ['1,1', '143,0', '204'],
+        ['1,2', '136,2', '183'],
+      ]);
+    });
+
+    it('a nota do cartão não fala do "IEP pessoal" (correção da lista) e as outras notas não mudaram', () => {
+      expect(figura('iep', 'Tabela 24').nota).toBe('Custo por @ considera custos nutricional e operacional.');
+      expect(dados.figuras.find((x) => x.capitulo === 'iep' && x.fig === 'Tabela 24')?.nota).toContain('O IEP pessoal é uma aproximação desta página');
+    });
+  });
+
+  describe('Tabelas 26 e 27', () => {
+    it('as chamadas custom do JSON são os dois subtítulos, na ordem: custom, barras, custom, barras', () => {
+      const c = bruta('iep', 'Tabelas 26 e 27').chamadas;
+      expect(c.map((x) => x.motor)).toEqual(['custom', 'bars', 'custom', 'bars']);
+      const titulos = c.filter((x) => x.motor === 'custom').map((x) => textoDoCustom(x.args[0] as string));
+      expect(titulos).toEqual(['Por terço de eficiência biológica', 'Por terço de GMC']);
+      const { container } = render(<>{figura('iep', 'Tabelas 26 e 27').grafico(ctxCom([]))}</>);
+      const blocos = [...container.firstElementChild!.children];
+      expect(blocos.map((b) => b.querySelector('h4')?.textContent)).toEqual(titulos);
+      expect(blocos.map((b) => b.querySelectorAll('[data-rotulo]').length)).toEqual([3, 3]);
+    });
+    it('cada barra mostra o terço e a dieta (duas linhas do rótulo) e o custo por @ com 1 casa', () => {
+      const { container } = render(<>{figura('iep', 'Tabelas 26 e 27').grafico(ctxCom([]))}</>);
+      const rotulos = [...container.querySelectorAll('[data-rotulo]')].map((e) => e.textContent);
+      expect(rotulos[0]).toBe('EB melhor · 133,6\ndieta R$ 12,80/dia');
+      expect(container.textContent).toContain('R$ 192,5');
+      expect(container.textContent).toContain('R$ 232,0');
+    });
+  });
+
+  describe('Tabela 28: matriz', () => {
+    it('é uma tabela com cabeçalhos de coluna e de linha; cada linha soma 100%', () => {
+      render(<>{figura('iep', 'Tabela 28').grafico(ctxCom([]))}</>);
+      const tabela = screen.getByRole('table');
+      expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['GMC terço inferior', 'GMC intermediário', 'GMC terço superior']);
+      const linhas = screen.getAllByRole('row').slice(1);
+      expect(linhas).toHaveLength(3);
+      for (const l of linhas) {
+        const soma = [...l.querySelectorAll('td')].reduce((t, td) => t + Number(td.textContent!.replace('%', '').replace(',', '.')), 0);
+        expect(soma).toBeCloseTo(100, 0);
+        expect(l.querySelector('th[scope="row"]')).not.toBeNull();
+      }
+      expect(tabela).toHaveAttribute('aria-label');
+    });
+
+    it('contraste do número sobre o fundo de cada célula: ≥ 4,5:1 (branco nas fortes, escuro nas fracas)', () => {
+      const css = readFileSync('src/index.css', 'utf8');
+      const cor = (n: string) => new RegExp(`--cor-${n}\\s*:\\s*(#[0-9a-fA-F]{6})`).exec(css)![1];
+      const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+      const mistura = (a: string, b: string, f: number) => {
+        const [x, y] = [hex(a), hex(b)];
+        return `#${x.map((v, i) => Math.round(v * f + y[i] * (1 - f)).toString(16).padStart(2, '0')).join('')}`;
+      };
+      for (const v of [5.3, 31.6, 63.2, 36.8, 36.8, 26.3, 60, 30, 10]) {
+        const forca = forcaDaCelula(v);
+        const fundo = mistura(cor('serie-0'), cor('grafico'), forca / 100);
+        const texto = forca > FORCA_COM_TEXTO_CLARO ? cor('rotulo-claro') : cor('rotulo-escuro');
+        expect(razaoContraste(texto, fundo), `${v}% (força ${forca}%)`).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  });
+
+  it('os números por grupo (R$ por @) em erro/verde têm contraste de texto sobre o creme', () => {
+    const css = readFileSync('src/index.css', 'utf8');
+    const cor = (n: string) => new RegExp(`--cor-${n}\\s*:\\s*(#[0-9a-fA-F]{6})`).exec(css)![1];
+    expect(razaoContraste(cor('erro'), cor('grafico'))).toBeGreaterThanOrEqual(4.5);
+    expect(razaoContraste(cor('verde'), cor('grafico'))).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -21,12 +21,9 @@ export default function Capitulo({ capitulo, ctx }: Props) {
       </h2>
       <p className="mt-2 max-w-3xl text-lg">{capitulo.abertura}</p>
       <div className="mt-6 flex flex-col gap-6">
-        {figuras.length === 0 ? (
-          // Só durante o desenvolvimento: a Task 12 garante que nenhum capítulo fique assim.
-          <p className="rounded-chip border-2 border-dashed border-linha p-4 text-lg">Em preparação</p>
-        ) : (
-          figuras.map((f) => <Renderizador key={f.fig} figura={f} ctx={ctx} />)
-        )}
+        {figuras.map((f) => (
+          <Renderizador key={f.fig} figura={f} ctx={ctx} />
+        ))}
       </div>
     </section>
   );

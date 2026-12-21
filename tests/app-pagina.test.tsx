@@ -62,12 +62,15 @@ describe('App (página única)', () => {
     expect(screen.getByRole('button', { name: 'Meus dados' })).toBeInTheDocument();
   });
 
-  it('capítulo sem figuras registradas mostra "Em preparação"; o que tem figuras mostra os cartões', () => {
+  it('todos os 11 capítulos mostram os cartões do figuras.json; nenhum fica "Em preparação"', () => {
     render(<App />);
-    const semFiguras = CAPITULOS.filter((c) => figurasDoCapitulo(c.id).length === 0);
-    expect(semFiguras.length).toBeGreaterThan(0);
-    for (const c of semFiguras) expect(within(secao(c.id)).getByText('Em preparação')).toBeInTheDocument();
-    expect(within(secao('manejo')).queryByText('Em preparação')).toBeNull();
+    expect(CAPITULOS).toHaveLength(11);
+    for (const c of CAPITULOS) {
+      const esperadas = figurasDoCapitulo(c.id).length;
+      expect(esperadas, c.id).toBeGreaterThan(0);
+      expect(within(secao(c.id)).getAllByRole('article'), c.id).toHaveLength(esperadas);
+    }
+    expect(document.body.textContent).not.toMatch(/Em preparação/);
   });
 
   it('escolher estados atualiza o botão da barra e o destaque dos gráficos', async () => {

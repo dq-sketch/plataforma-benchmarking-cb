@@ -124,7 +124,7 @@ describe('Renderizador', () => {
 });
 
 describe('figurasDoCapitulo', () => {
-  it('manejo, índices técnicos, custos, reposição, venda, gestão e nutrição têm figuras registradas por enquanto; os outros capítulos devolvem lista vazia', () => {
+  it('todos os 11 capítulos têm figuras registradas; capítulo que não existe devolve lista vazia', () => {
     expect(figurasDoCapitulo('manejo')).toHaveLength(4);
     expect(figurasDoCapitulo('indices')).toHaveLength(8);
     expect(figurasDoCapitulo('custos')).toHaveLength(3);
@@ -135,7 +135,8 @@ describe('figurasDoCapitulo', () => {
     expect(figurasDoCapitulo('sanidade')).toHaveLength(6);
     expect(figurasDoCapitulo('infra')).toHaveLength(8);
     expect(figurasDoCapitulo('pessoas')).toHaveLength(4);
-    for (const id of ['iep', 'nao-existe']) {
+    expect(figurasDoCapitulo('iep')).toHaveLength(4);
+    for (const id of ['nao-existe']) {
       expect(figurasDoCapitulo(id)).toEqual([]);
     }
   });

@@ -345,3 +345,42 @@
     background-color: color-mix(in srgb, var(--cor-tinta) 7%, var(--cor-grafico)); /* opaco: creme com 7% de tinta (pares em tests/contraste.test.ts) */
   }
 }
+
+/*
+ * Matriz do IEP (Tabela 28, src/components/figuras/iep.tsx): percentual de cada linha por posição no GMC. A força da cor
+ * (`--forca`, 0 a 100%) vem do componente; o texto vira branco nas células fortes (`data-forte`). Os dois pares
+ * (texto escuro e branco sobre cada fundo possível da tabela) são conferidos em tests/capitulos-final.test.tsx.
+ */
+@layer components {
+  .matriz-iep {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0.25rem;
+    font-size: 0.875rem;
+  }
+  .matriz-iep th {
+    padding: 0.5rem 0.25rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .matriz-iep th[scope='row'] {
+    width: 5.6rem;
+    text-align: right;
+  }
+  .matriz-iep th[scope='col'] {
+    text-align: center;
+  }
+  .celula-matriz {
+    padding: 0.5rem 0.25rem;
+    border-radius: 0.375rem;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--cor-rotulo-escuro);
+    background-color: color-mix(in srgb, var(--cor-serie-0) var(--forca, 0%), var(--cor-grafico));
+  }
+  .celula-matriz[data-forte] {
+    color: var(--cor-rotulo-claro);
+  }
+}

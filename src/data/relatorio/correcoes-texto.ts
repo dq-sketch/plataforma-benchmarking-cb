@@ -133,6 +133,13 @@ export const CORRECOES_TEXTO: readonly CorrecaoTexto[] = [
     para: 'Raio médio por faixa de capacidade estática. Sua faixa, se informada, aparece em vermelho.',
     motivo: 'A página não reproduz a "regra de bolso" (regressão do raio por porte) nem estima o raio esperado: a nota fala só das barras por faixa.',
   },
+  // ---- IEP: o enquadramento do produtor nos grupos não entra (decisão do cliente, Task 12) ----
+  {
+    id: 'nota-tabela-24-sem-iep-pessoal',
+    de: 'Custo por @ considera custos nutricional e operacional. O IEP pessoal é uma aproximação desta página: o estudo usa os percentis reais da amostra, aqui eles são interpolados entre mínimo, mediana e máximo da Tabela 20.',
+    para: 'Custo por @ considera custos nutricional e operacional.',
+    motivo: 'A página não calcula o IEP do produtor nem estima percentis: a nota fala só da tabela publicada. O aviso de que a posição dele não é calculada fica no cartão.',
+  },
 ];
 
 /** Aplica a lista, na ordem, a um texto do HTML. */

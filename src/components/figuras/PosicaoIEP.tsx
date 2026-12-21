@@ -59,7 +59,7 @@ export function PosicaoIEP({ ctx }: { ctx: ContextoFigura }) {
           return (
             <div key={id} data-indicador-iep={id} className="py-1">
               <Regua
-                nome={`${indicador.nome} (${indicador.unidade})`}
+                nome={`${indicador.nome}, ${indicador.unidade}`}
                 unidade={indicador.unidade}
                 casas={indicador.casas}
                 estatistica={estatistica}

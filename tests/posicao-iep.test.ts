@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { base2026 } from '../src/data/base';
 import { GRUPOS_IEP } from '../src/data/iep';
+import { indicadorPorId } from '../src/data/indicadores';
+import { descreverDiferenca, relacionar } from '../src/lib/comparacao';
 import { posicionarNosGruposIep } from '../src/lib/posicaoIep';
 import { tabelaDoRelatorio } from './ajuda-relatorio';
 
@@ -22,10 +25,8 @@ describe('src/data/iep.ts: médias dos grupos da Tabela 24 conferidas contra o r
 });
 
 describe('posicionarNosGruposIep: a ordem factual, sem dizer em que grupo o produtor está', () => {
-  it('GMC 1,15 fica entre as médias dos grupos médio (1,1) e alto (1,2)', () => {
-    expect(posicionarNosGruposIep(1.15, 'gmc').ordem).toBe(
-      'Entre a média do grupo de eficiência média (1,1) e a do grupo de eficiência alta (1,2)',
-    );
+  it('GMC 1,15 é igual à média do grupo alto (1,2): a tolerância é a semiaberta de comparacao.ts, [ref − 0,05, ref + 0,05)', () => {
+    expect(posicionarNosGruposIep(1.15, 'gmc').ordem).toBe('Igual à média do grupo de eficiência alta (1,2)');
   });
 
   it('GMC 0,9 é "Abaixo de todas as médias de grupo" e GMC 1,3, "Acima de todas as médias de grupo"', () => {
@@ -60,11 +61,43 @@ describe('posicionarNosGruposIep: a ordem factual, sem dizer em que grupo o prod
     expect(posicionarNosGruposIep(203.69, 'custo_arroba').ordem).toMatch(/^Entre /);
   });
 
-  it('valor exatamente a meia unidade de duas médias vizinhas (GMC 1,05 e 1,15) não é igual a nenhuma: fica entre', () => {
-    expect(posicionarNosGruposIep(1.05, 'gmc').ordem).toBe(
-      'Entre a média do grupo de eficiência baixa (1,0) e a do grupo de eficiência média (1,1)',
-    );
-    expect(posicionarNosGruposIep(1.15, 'gmc').ordem).toMatch(/^Entre /);
+  it('GMC: os intervalos [ref − 0,05, ref + 0,05) são contíguos, então nunca sai "Entre"; as bordas caem no grupo de cima', () => {
+    const igual = (v: number) => posicionarNosGruposIep(v, 'gmc').ordem;
+    expect(igual(0.95)).toBe('Igual à média do grupo de eficiência baixa (1,0)');
+    expect(igual(1.0)).toBe('Igual à média do grupo de eficiência baixa (1,0)');
+    expect(igual(1.05)).toBe('Igual à média do grupo de eficiência média (1,1)');
+    expect(igual(1.1)).toBe('Igual à média do grupo de eficiência média (1,1)');
+    expect(igual(1.15)).toBe('Igual à média do grupo de eficiência alta (1,2)');
+    expect(igual(1.2)).toBe('Igual à média do grupo de eficiência alta (1,2)');
+    expect(igual(1.249)).toBe('Igual à média do grupo de eficiência alta (1,2)');
+    expect(igual(1.25)).toBe('Acima de todas as médias de grupo');
+    expect(igual(0.949)).toBe('Abaixo de todas as médias de grupo');
+    for (let v = 0.5; v < 2; v += 0.01) expect(igual(Math.round(v * 1000) / 1000), String(v)).not.toMatch(/^Entre /);
+  });
+
+  it('EB e custo continuam podendo sair "Entre" (as médias dos grupos ficam longe uma da outra)', () => {
+    expect(posicionarNosGruposIep(139, 'eb').ordem).toMatch(/^Entre /);
+    expect(posicionarNosGruposIep(193, 'custo_arroba').ordem).toMatch(/^Entre /);
+  });
+
+  it('coerência com a frase da página: valor igual à média da amostra (descreverDiferenca) nunca contradiz a ordem do IEP', () => {
+    // Quando a frase da página diz "Igual à média" a ordem do IEP é uma relação com as médias dos grupos, nunca "igual à média"
+    // da amostra; e as duas usam a mesma regra (`relacionar`): um valor "igual" ao grupo está a menos de meia unidade dele.
+    for (const ind of ['gmc', 'eb', 'custo_arroba'] as const) {
+      const indicador = indicadorPorId(ind);
+      const est = base2026.amostra[ind === 'custo_arroba' ? 'unica' : 'machos'][ind]!;
+      for (const v of [est.media!, est.mediana!, est.min!, est.max!, est.media! + 0.04, est.media! - 0.04]) {
+        const dif = descreverDiferenca(v, est.media, indicador.casas);
+        const ordem = posicionarNosGruposIep(v, ind).ordem;
+        for (const g of GRUPOS_IEP) {
+          const campo = ind === 'custo_arroba' ? g.custo : ind === 'gmc' ? g.gmc : g.eb;
+          const igualAoGrupo = ordem.startsWith(`Igual à média do grupo de ${g.nome} `);
+          expect(igualAoGrupo, `${ind} ${v} ${g.nome}`).toBe(relacionar(v, campo, indicador.casas) === 'igual');
+        }
+        // Se o valor é igual à média da amostra pela regra da página, o texto diz "Igual à média" e a ordem fala só de grupos
+        if (dif?.relacao === 'igual') expect(ordem).not.toMatch(/amostra/);
+      }
+    }
   });
 
   it('as marcas trazem as três médias do indicador, com rótulo "grupo baixa/média/alta"', () => {

@@ -1,5 +1,6 @@
 import { GRUPOS_IEP, type IdGrupoIep } from '../data/iep';
 import { indicadorPorId } from '../data/indicadores';
+import { relacionar } from './comparacao';
 import { formatarNumero } from './formato';
 
 /** Os três indicadores da Tabela 24: GMC e eficiência biológica (machos) e custo por @ produzida (base única). */
@@ -23,7 +24,6 @@ export interface PosicaoNosGrupos {
 }
 
 const CAMPO: Record<IndicadorIep, 'gmc' | 'eb' | 'custo'> = { gmc: 'gmc', eb: 'eb', custo_arroba: 'custo' };
-const EPSILON = 1e-6;
 
 /** As médias dos três grupos para o indicador, na ordem do relatório (baixa, média, alta). */
 export function marcasDoIndicador(indicador: IndicadorIep): MarcaIep[] {
@@ -36,9 +36,10 @@ export function marcasDoIndicador(indicador: IndicadorIep): MarcaIep[] {
 
 /**
  * Onde o número fica em relação às MÉDIAS dos grupos do IEP (as únicas que o relatório publica), em ordem crescente dos
- * números do indicador. "Igual" quando está a menos de meia unidade da última casa da média (GMC e EB: 0,05; custo: 0,005);
- * um número exatamente a meia unidade de duas médias vizinhas (GMC 1,05) não é igual a nenhuma e fica "entre". Não há
- * valor de corte publicado: isto NÃO é dizer em que grupo o produtor está e não é percentil.
+ * números do indicador. "Igual" usa a mesma regra de tolerância do resto da página (`relacionar`, em comparacao.ts):
+ * [média − meia unidade, média + meia unidade) da última casa do indicador. Em GMC (1 casa; 1,0 / 1,1 / 1,2) os
+ * intervalos são contíguos, então todo valor de 0,95 a 1,25 (exclusive) é "igual" à média de algum grupo. Não há valor
+ * de corte publicado: isto NÃO é dizer em que grupo o produtor está e não é percentil.
  */
 export function posicionarNosGruposIep(valor: number, indicador: IndicadorIep): PosicaoNosGrupos {
   const campo = CAMPO[indicador];
@@ -46,13 +47,13 @@ export function posicionarNosGruposIep(valor: number, indicador: IndicadorIep): 
   const marcas = marcasDoIndicador(indicador);
   const crescente = [...GRUPOS_IEP].sort((a, b) => a[campo] - b[campo]);
   const n = (x: number) => formatarNumero(x, casas);
-  const meiaUnidadeEmEscala = 2 * 10 ** casas;
+  const relacao = (g: (typeof crescente)[number]) => relacionar(valor, g[campo], casas);
 
-  const igual = crescente.find((g) => Math.abs((valor - g[campo]) * meiaUnidadeEmEscala) < 1 - EPSILON);
+  const igual = crescente.find((g) => relacao(g) === 'igual');
   if (igual) return { ordem: `Igual à média do grupo de ${igual.nome} (${n(igual[campo])})`, marcas };
-  if (valor < crescente[0][campo]) return { ordem: 'Abaixo de todas as médias de grupo', marcas };
-  if (valor > crescente[crescente.length - 1][campo]) return { ordem: 'Acima de todas as médias de grupo', marcas };
-  const i = crescente.findIndex((g, k) => valor > g[campo] && valor < crescente[k + 1][campo]);
+  if (relacao(crescente[0]) === 'abaixo') return { ordem: 'Abaixo de todas as médias de grupo', marcas };
+  if (relacao(crescente[crescente.length - 1]) === 'acima') return { ordem: 'Acima de todas as médias de grupo', marcas };
+  const i = crescente.findIndex((g, k) => relacao(g) === 'acima' && relacao(crescente[k + 1]) === 'abaixo');
   const [de, ate] = [crescente[i], crescente[i + 1]];
   return { ordem: `Entre a média do grupo de ${de.nome} (${n(de[campo])}) e a do grupo de ${ate.nome} (${n(ate[campo])})`, marcas };
 }

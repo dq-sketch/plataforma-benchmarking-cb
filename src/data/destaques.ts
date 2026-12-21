@@ -42,6 +42,6 @@ export const DESTAQUES: readonly Destaque[] = [
     origem: 'Tabela 20',
   },
   { id: 'rendimento', ...rc, legenda: 'rendimento de carcaça dos machos', origem: 'Tabela 20' },
-  { id: 'custo_arroba', ...arroba, legenda: 'custo total por arroba produzida', origem: 'Tabela 29' },
-  { id: 'diaria', ...diaria, legenda: 'diária média por cabeça', origem: 'Tabela 29' },
+  { id: 'custo_arroba', ...arroba, legenda: 'custo por arroba produzida (nutricional + operacional)', origem: 'Tabela 29' },
+  { id: 'diaria', ...diaria, legenda: 'diária média por cabeça por dia', origem: 'Tabela 29' },
 ];

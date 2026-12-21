@@ -67,6 +67,11 @@ describe('DESTAQUES', () => {
     expect(porId('gmd').origem).toBe('Tabela 20');
     expect(DESTAQUES.every((d) => ['Tabela 1', 'Tabela 20', 'Tabela 29'].includes(d.origem))).toBe(true);
   });
+  it('as legendas de custo dizem o que o relatório diz: arroba com custos nutricional e operacional (tópico 3.6, Tabela 24) e diária por cabeça por dia', () => {
+    expect(porId('custo_arroba').legenda).toBe('custo por arroba produzida (nutricional + operacional)');
+    expect(porId('diaria').legenda).toBe('diária média por cabeça por dia');
+  });
+
   it('legendas sem "GCM" nem "n ="', () => {
     for (const d of DESTAQUES) {
       expect(d.legenda).not.toMatch(/GCM/);

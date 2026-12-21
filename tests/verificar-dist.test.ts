@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, rmSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 // O verificador é chamado como o TI o chamaria (`node scripts/verificar-dist.mjs <pasta>`), numa cópia temporária de um
 // dist mínimo, para que o teste não dependa de "npm run build" e possa adulterar os arquivos à vontade.
 const SCRIPT = join(process.cwd(), 'scripts', 'verificar-dist.mjs');
+const DIST_REAL = join(process.cwd(), 'dist');
 const INDEX = '<!doctype html><html><head><script type="module" crossorigin src="./assets/app.js"></script><link rel="stylesheet" href="./assets/app.css"></head><body><div id="root"></div></body></html>';
 const BANNER_TAILWIND = '/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */\n';
 const JS_LIMPO = 'const a="http://www.w3.org/2000/svg",b=`https://react.dev/errors/${1}`;export{a,b};';
@@ -35,10 +36,8 @@ describe('verificar-dist', () => {
     expect(r.codigo).toBe(0);
   });
 
-  it('o dist de verdade (se existir) também passa quando passado por caminho', () => {
-    const r = rodar(join(process.cwd(), 'dist'));
-    // sem `npm run build` antes não há dist; o que importa é que, havendo, o verificador aceite
-    if (r.saida.includes('não encontrado')) return;
+  it.skipIf(!existsSync(DIST_REAL))('o dist de verdade (se existir) também passa quando passado por caminho', () => {
+    const r = rodar(DIST_REAL);
     expect(r.codigo).toBe(0);
   });
 
@@ -195,14 +194,9 @@ describe('verificar-dist', () => {
     expect(rodar().codigo).toBe(0);
   });
 
-  it('cópia do dist de verdade adulterada com um endereço externo falha', () => {
-    const real = join(process.cwd(), 'dist');
+  it.skipIf(!existsSync(DIST_REAL))('cópia do dist de verdade adulterada com um endereço externo falha', () => {
     const copia = join(pasta, 'copia');
-    try {
-      cpSync(real, copia, { recursive: true });
-    } catch {
-      return; // sem build
-    }
+    cpSync(DIST_REAL, copia, { recursive: true });
     const js = readdirSync(join(copia, 'assets')).find((f) => f.endsWith('.js'))!;
     appendFileSync(join(copia, 'assets', js), '\nfetch("https://analytics.example.com/x");');
     expect(rodar(copia).codigo).toBe(1);

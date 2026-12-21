@@ -33,8 +33,9 @@ imagem `.webp` do logotipo. O `LICENCAS-FONTES.txt` (10,7 KB) **não** é baixad
 
 Se a equipe receber a pasta `dist/` pronta, pule para a seção 4. Para gerar do zero, a partir do código-fonte:
 
-1. Instale o **Node.js 22** (foi testado com Node 22.23.5 e npm 10.9.9; os testes exigem Node 22.22.2 ou mais novo. Só para gerar a
-   pasta, as ferramentas pedem Node 20.19+ ou 22.12+, mas isso **não** foi testado aqui).
+1. Instale o **Node.js 22.22.2 ou mais novo** (foi testado com Node 22.23.5 e npm 10.9.9). O `package.json` declara em `engines`
+   `^22.22.2 || ^24.15.0 || >=26.0.0`, que é o que o Vite (gerar a pasta) e o jsdom (rodar os testes) aceitam ao mesmo tempo; as
+   versões 24 e 26 não foram testadas aqui.
 2. Na pasta do projeto, rode:
 
    ```

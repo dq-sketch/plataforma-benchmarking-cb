@@ -1,11 +1,14 @@
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CAMPOS, type GrupoCampo } from '../data/campos';
+import { resolverConferencia } from '../lib/decisoes';
 import { derivadosDoEstado, type Acao, type Depreciacao, type EstadoPagina } from '../state/pagina';
 import BotoesEstados from './BotoesEstados';
 import CaixaMarcar from './CaixaMarcar';
 import CampoNumero from './CampoNumero';
 import { BOTAO_PRINCIPAL } from './estilos';
 import LimparDados from './LimparDados';
+import MemoriaCalculo from './MemoriaCalculo';
+import MetodologiaCalculos from './MetodologiaCalculos';
 import NotaDepreciacao from './NotaDepreciacao';
 import OpcaoRadio from './OpcaoRadio';
 import Recolhivel from './Recolhivel';
@@ -39,6 +42,14 @@ export default function ComeceVoce({ estado, despachar }: Props) {
   const titulo = useRef<HTMLHeadingElement>(null);
   // Só com a caixa marcada; nunca vira texto de campo (os campos recebem o calculado só para mostrar sob eles).
   const calculados = useMemo(() => derivadosDoEstado(estado), [estado]);
+  // Conferência (GMD, CA, EB) e decisões, uma vez por mudança de estado; só com a caixa ligada.
+  const conferencia = useMemo(() => resolverConferencia(estado), [estado]);
+
+  function aceitoDe(chave: string) {
+    if (!Object.hasOwn(conferencia.aceitos, chave)) return undefined;
+    const { decisao, divergencia } = conferencia.aceitos[chave];
+    return { valor: decisao.calculado, casasExibicao: divergencia.casasExibicao, aproximado: divergencia.aproximado };
+  }
 
   function grupo(g: GrupoCampo, nome: string, ajuda: string, extra?: ReactNode) {
     const idNome = `${prefixo}-${g}`;
@@ -57,6 +68,8 @@ export default function ComeceVoce({ estado, despachar }: Props) {
               aoMudar={(texto) => despachar({ tipo: 'definirValor', chave: c.chave, texto })}
               calculado={Object.hasOwn(calculados, c.chave) ? calculados[c.chave] : undefined}
               distinguirOrigem={estado.calcularAuto}
+              aceito={aceitoDe(c.chave)}
+              memoria={<MemoriaCalculo chave={c.chave} estado={estado} despachar={despachar} conferencia={conferencia} calculados={calculados} />}
             />
           ))}
         </div>
@@ -108,6 +121,7 @@ export default function ComeceVoce({ estado, despachar }: Props) {
                   marcado={estado.calcularAuto}
                   aoMudar={(ligado) => despachar({ tipo: 'definirCalculoAuto', ligado })}
                 />
+                <MetodologiaCalculos />
               </div>
               {grupo('machos', 'Machos', 'Indicadores do lote de machos.')}
               {grupo(

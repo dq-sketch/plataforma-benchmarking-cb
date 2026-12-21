@@ -117,7 +117,7 @@
 ---
 
 ### Task 3: Temas expansíveis, barra fixa e links diretos
-**Files:** Create `src/components/Tema.tsx`, `src/lib/useTemasAbertos.ts`; Modify `src/App.tsx`, `src/components/BarraTopo.tsx`, `src/components/Capitulo.tsx`, `src/components/CartaoFigura.tsx`, `src/components/figuras/reguas.tsx` (níveis de título), `src/lib/useCapituloAtivo.ts` (só se necessário), `src/index.css`; Test `tests/temas-expansiveis.test.tsx`, `tests/barra-topo.test.tsx`, e ajustes em todos os testes que renderizam `App` e esperam figuras visíveis.
+**Files:** Create `src/components/Tema.tsx`, `src/components/Recolhivel.tsx` (botão-disclosure genérico `Recolhivel({ aberto, aoAlternar, idRegiao, children: ReactNode })` que `Tema` usa e a Tarefa 5 reutiliza), `src/lib/useTemasAbertos.ts`; Modify `src/App.tsx`, `src/components/BarraTopo.tsx`, `src/components/Capitulo.tsx`, `src/components/CartaoFigura.tsx`, `src/components/figuras/reguas.tsx` (níveis de título), `src/lib/useCapituloAtivo.ts` (só se necessário), `src/index.css`; Test `tests/temas-expansiveis.test.tsx`, `tests/barra-topo.test.tsx`, e ajustes em todos os testes que renderizam `App` e esperam figuras visíveis.
 
 **Interfaces:**
 - Consumes: `TEMAS`, `temaDoAlvo` (Tarefa 2); `figurasDoCapitulo`.
@@ -136,7 +136,7 @@
   // Tema.tsx
   export default function Tema(props: { tema: TemaInfo; aberto: boolean; aoAlternar: () => void; ctx: ContextoFigura }): JSX.Element;
   // BarraTopo.tsx — nova assinatura
-  type Props = { temas: readonly TemaInfo[]; ativo: string | null; ufs: readonly string[]; aoAbrirTema: (id: string) => void; aoIrParaMeusDados: () => void; aoBuscar: () => void };
+  type Props = { temas: readonly TemaInfo[]; ativo: string | null; ufs: readonly string[]; aoAbrirTema: (id: string) => void; aoIrParaMeusDados: () => void };   // `aoBuscar` entra só na Tarefa 6
   // Capitulo.tsx: cada figura fica num <div id="fig-<capitulo>-<n>"> (n a partir de 1, na ordem de figurasDoCapitulo) com a classe alvo-ancora.
   ```
 - Hierarquia de títulos: tema `h2`, capítulo `h3`, figura `h4`, régua `h5`.
@@ -172,7 +172,7 @@
 
 - [ ] **Step 1: Testes**: ao carregar sem dados, os campos numéricos não estão na tela e o botão do recolhível tem `aria-expanded="false"`; clicar abre e mostra os 29 campos; com dado guardado, carrega aberto; abrir/fechar não apaga valores; "Ver meus índices técnicos" continua levando a `#indices` (abrindo o tema); "Limpar meus dados" mantém as duas etapas e o Esc; estados continuam visíveis e selecionáveis com o recolhível fechado; o texto do painel deixa claro que preencher é opcional e que nada sai do aparelho.
 - [ ] **Step 2: Rodar** — FALHA.
-- [ ] **Step 3: Implementar** reutilizando o padrão de botão-disclosure de `Tema.tsx` (extrair um componente `Recolhivel` pequeno, **só se** ficar em dois usos; caso contrário, duplicar com cuidado e anotar no ledger como minor).
+- [ ] **Step 3: Implementar** reutilizando o padrão de botão-disclosure de `Tema.tsx` (reutilizar o componente `Recolhivel` criado na Tarefa 3).
 - [ ] **Step 4: Rodar** `npm test` + typecheck — verdes.
 - [ ] **Step 5: Commit** `feat: Comece por você discreto e opcional`.
 

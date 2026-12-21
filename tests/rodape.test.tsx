@@ -3,6 +3,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import App from '../src/App';
 import { AVISO_DADOS } from '../src/components/Rodape';
+import { renderizarAppAberto } from './ajuda-figuras';
 
 const AVISO_EXATO =
   'Sobre os dados: os indicadores técnicos e os custos (tópico 3.6), exceto a mortalidade, foram conferidos com o ' +
@@ -13,7 +14,7 @@ const norm = (t: string) => t.replace(/\s+/g, ' ').trim();
 
 describe('rodapé: aviso de integridade dos dados e crédito', () => {
   it('há um só rodapé, no fim da página, e o aviso aparece uma única vez com o texto exato', () => {
-    const { container } = render(<App />);
+    const { container } = renderizarAppAberto(); // com as figuras na tela, o aviso continua sendo só o do rodapé
     const rodapes = container.querySelectorAll('footer');
     expect(rodapes).toHaveLength(1);
     expect(AVISO_DADOS).toBe(AVISO_EXATO);

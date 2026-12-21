@@ -122,7 +122,7 @@ describe('App (página única)', () => {
   });
 
   it('digitar valor muito fora da amostra não gera aviso em lugar nenhum', async () => {
-    render(<App />);
+    renderizarAppAberto();
     const user = userEvent.setup();
     await user.type(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/), '99999');
     expect(screen.queryByRole('alert')).toBeNull();

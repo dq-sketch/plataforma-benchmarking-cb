@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { campoPorChave } from '../data/campos';
 import type { Divergencia } from '../lib/consistencia';
-import { decisaoVigente, type Conferencia, type TipoDecisao } from '../lib/decisoes';
+import { decisaoVigente, divergenciasPendentes, type Conferencia, type TipoDecisao } from '../lib/decisoes';
 import { comUnidade, formatarNumero } from '../lib/formato';
 import type { Acao, EstadoPagina } from '../state/pagina';
 import { ACAO_PRINCIPAL, ACAO_SECUNDARIA, BOTAO_SECUNDARIO } from './estilos';
@@ -18,8 +18,11 @@ type Props = {
   estado: EstadoPagina;
   despachar: (a: Acao) => void;
   conferencia: Conferencia;
-  /** Registra a escolha do produtor para uma ou várias divergências (não fecha o aviso). */
-  aoDecidir: (itens: ReadonlyArray<{ divergencia: Divergencia; tipo: TipoDecisao }>) => void;
+  /**
+   * Registra a escolha do produtor para uma ou várias divergências (não fecha o aviso). Devolve `true` se, com as escolhas
+   * aplicadas, ainda resta divergência relevante pendente (por exemplo, o CA que só passou a divergir depois de usar o GMD calculado).
+   */
+  aoDecidir: (itens: ReadonlyArray<{ divergencia: Divergencia; tipo: TipoDecisao }>) => boolean;
   /** "Revisar os dados" / "Revisar todos": o painel fecha o aviso e leva o produtor aos campos da fórmula. */
   aoRevisar: (divergencias: readonly Divergencia[]) => void;
   /** Fecha sem decidir (Esc, "Decidir depois") ou depois de uma ação geral. */
@@ -139,9 +142,13 @@ export default function AvisoDivergencias({ divergencias, estado, despachar, con
     return () => document.documentElement.classList.remove('aviso-aberto');
   }, []);
 
-  // A lista é a do momento em que o aviso abriu; os números de cada bloco são os de agora (aceitar o GMD calculado muda o
-  // cálculo do CA, e a decisão sobre o CA só vale para o cálculo que o produtor viu).
-  const vivos = divergencias.map((s) => conferencia.divergencias.find((d) => d.chave === s.chave) ?? s);
+  // A lista é a do momento em que o aviso abriu MAIS o que passou a pendente depois: decidir o GMD muda o cálculo do CA, e uma
+  // divergência nova do CA entra neste mesmo aviso (nunca num segundo). Os já decididos continuam à vista, com a escolha em
+  // texto; os números de cada bloco são os de agora, e a ordem é a da conferência (por sexo: GMD, CA, EB).
+  const chaves = new Set(divergencias.map((d) => d.chave));
+  for (const d of divergenciasPendentes(estado, conferencia)) chaves.add(d.chave);
+  const vivos = conferencia.divergencias.filter((d) => chaves.has(d.chave));
+  for (const s of divergencias) if (!vivos.some((d) => d.chave === s.chave)) vivos.push(s);
   const pendentes = vivos.filter((d) => d.gravidade === 'relevante' && decisaoVigente(estado, d.chave, d.assinatura) === null);
 
   const temCadeia = vivos.some((d) => d.regra === 'R5' && pendentes.some((p) => p.chave === `${d.sexo}.gmd`));
@@ -178,8 +185,9 @@ export default function AvisoDivergencias({ divergencias, estado, despachar, con
   }, []);
 
   function decidirTodos(tipo: TipoDecisao) {
-    aoDecidir(pendentes.map((divergencia) => ({ divergencia, tipo })));
-    aoFechar();
+    // Só fecha se nada ficou pendente; uma divergência nova entra neste mesmo aviso e pede nova escolha.
+    const restam = aoDecidir(pendentes.map((divergencia) => ({ divergencia, tipo })));
+    if (!restam) aoFechar();
   }
 
   const botaoGeral = ACAO_PRINCIPAL;

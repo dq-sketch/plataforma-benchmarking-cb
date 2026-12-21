@@ -109,7 +109,7 @@ export default function ComeceVoce({ estado, despachar }: Props) {
 
   // As escolhas são aplicadas em ordem, cada uma sobre o resultado da anterior: aceitar o GMD calculado muda o cálculo do CA,
   // e a decisão sobre o CA tem de valer para o cálculo que passa a existir (senão o aviso voltaria na conferência seguinte).
-  function decidir(itens: ReadonlyArray<{ divergencia: Divergencia; tipo: TipoDecisao }>) {
+  function decidir(itens: ReadonlyArray<{ divergencia: Divergencia; tipo: TipoDecisao }>): boolean {
     let simulado = estado;
     const decididos: Array<{ chave: string; decisao: Decisao }> = [];
     for (const { divergencia, tipo } of itens) {
@@ -121,6 +121,7 @@ export default function ComeceVoce({ estado, despachar }: Props) {
     }
     if (decididos.length === 1) despachar({ tipo: 'decidir', ...decididos[0] });
     else if (decididos.length > 1) despachar({ tipo: 'decidirVarias', itens: decididos });
+    return divergenciasPendentes(simulado).length > 0;
   }
 
   function aceitoDe(chave: string) {

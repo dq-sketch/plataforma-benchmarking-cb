@@ -572,3 +572,80 @@ describe('aviso consolidado: cadeia GMD → CA visível em texto (Ruling 15)', (
     expect(divergenciasPendentes(e)).toEqual([]);
   });
 });
+
+describe('aviso consolidado: divergência que nasce de uma decisão entra no mesmo aviso (I-1)', () => {
+  /** Machos: GMD calculado 2,0 (500 − 300 ÷ 100), informado 1,5 (relevante); CA 8 fecha com o GMD informado (12 ÷ 1,5), mas não com o calculado (12 ÷ 2,0 = 6). */
+  const NASCE = {
+    'machos.peso_entrada': '300',
+    'machos.peso_saida': '500',
+    'machos.dias_cocho': '100',
+    'machos.gmd': '1,5',
+    'machos.cms': '12',
+    'machos.ca': '8',
+  };
+  const blocos = () => [...screen.getByRole('dialog').querySelectorAll('[data-divergencia]')].map((b) => b.getAttribute('data-divergencia'));
+
+  it('o aviso abre só com o GMD; ao usar o valor calculado, o bloco do CA aparece no MESMO diálogo e o rodapé segue ativo', async () => {
+    guardar(NASCE);
+    render(<App />);
+    const usuario = userEvent.setup();
+    await usuario.click(conferir());
+    expect(blocos()).toEqual(['machos.gmd']);
+    await usuario.click(within(bloco('machos.gmd')).getByRole('button', { name: 'Usar o valor calculado' }));
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(blocos()).toEqual(['machos.gmd', 'machos.ca']);
+    expect(texto(bloco('machos.gmd'))).toContain('Você escolheu usar o valor calculado.'); // o decidido continua à vista
+    expect(texto(bloco('machos.ca'))).toContain('Calculado pela plataforma ≈ 6,0 kg MS/kg PV');
+    expect(emDialogo().getByRole('button', { name: 'Utilizar todos os calculados' })).toBeEnabled();
+    expect(emDialogo().getByRole('button', { name: 'Decidir depois' })).toBeInTheDocument();
+    expect(emDialogo().queryByRole('button', { name: 'Fechar' })).toBeNull();
+    await usuario.click(within(bloco('machos.ca')).getByRole('button', { name: 'Manter o valor informado' }));
+    expect(emDialogo().getByRole('button', { name: 'Fechar' })).toBeInTheDocument();
+    await usuario.click(emDialogo().getByRole('button', { name: 'Fechar' }));
+    await usuario.click(conferir());
+    expect(dialogo()).toBeNull(); // nada de segundo aviso
+  });
+
+  it('"Utilizar todos os calculados" não fecha enquanto há pendência nova; a segunda vez vale para o CA e fecha', async () => {
+    guardar(NASCE);
+    render(<App />);
+    const usuario = userEvent.setup();
+    await usuario.click(conferir());
+    await usuario.click(emDialogo().getByRole('button', { name: 'Utilizar todos os calculados' }));
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(blocos()).toEqual(['machos.gmd', 'machos.ca']);
+    expect(Object.keys(guardado().decisoes)).toEqual(['machos.gmd']);
+    await usuario.click(emDialogo().getByRole('button', { name: 'Utilizar todos os calculados' }));
+    expect(dialogo()).toBeNull();
+    const e = guardado();
+    expect(Object.keys(e.decisoes).sort()).toEqual(['machos.ca', 'machos.gmd']);
+    expect(e.decisoes['machos.ca'].calculado).toBeCloseTo(6, 1);
+    expect(divergenciasPendentes(e)).toEqual([]);
+    await usuario.click(conferir());
+    expect(dialogo()).toBeNull();
+  });
+
+  it('"Manter todos os informados" não cria pendência nova e fecha de uma vez', async () => {
+    guardar(NASCE);
+    render(<App />);
+    const usuario = userEvent.setup();
+    await usuario.click(conferir());
+    await usuario.click(emDialogo().getByRole('button', { name: 'Manter todos os informados' }));
+    expect(dialogo()).toBeNull();
+    expect(Object.keys(guardado().decisoes)).toEqual(['machos.gmd']);
+  });
+
+  it('"Ver meus índices técnicos" só segue depois de resolvido ou de "Decidir depois", e nunca abre um segundo aviso', async () => {
+    guardar(NASCE);
+    window.location.hash = '';
+    render(<App />);
+    const usuario = userEvent.setup();
+    await usuario.click(screen.getByRole('link', { name: 'Ver meus índices técnicos' }));
+    await usuario.click(within(bloco('machos.gmd')).getByRole('button', { name: 'Usar o valor calculado' }));
+    expect(window.location.hash).toBe('');
+    expect(blocos()).toEqual(['machos.gmd', 'machos.ca']);
+    await usuario.click(emDialogo().getByRole('button', { name: 'Decidir depois' }));
+    expect(dialogo()).toBeNull();
+    await waitFor(() => expect(window.location.hash).toBe('#indices'));
+  });
+});

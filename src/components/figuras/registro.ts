@@ -5,6 +5,7 @@ import { FIGURAS_INDICES } from './indices';
 import { FIGURAS_MANEJO } from './manejo';
 import { FIGURAS_NUTRICAO } from './nutricao';
 import { FIGURAS_REPOSICAO } from './reposicao';
+import { FIGURAS_SANIDADE } from './sanidade';
 import { FIGURAS_VENDA } from './venda';
 
 /** Figuras já portadas do HTML do cliente, por capítulo. A Task 12 acrescenta os outros capítulos aqui. */
@@ -16,6 +17,7 @@ const REGISTRO: Readonly<Record<string, readonly FiguraDef[]>> = {
   venda: FIGURAS_VENDA,
   gestao: FIGURAS_GESTAO,
   nutricao: FIGURAS_NUTRICAO,
+  sanidade: FIGURAS_SANIDADE,
 };
 
 /** Figuras de um capítulo, na ordem do HTML; capítulo sem figuras registradas (ou inexistente) devolve lista vazia. */

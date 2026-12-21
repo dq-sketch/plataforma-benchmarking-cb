@@ -23,7 +23,7 @@ Node.js 22.22.2 ou mais novo da série 22, 24.15 ou mais novo da série 24, ou 2
 | `npm run extrair-html -- --conferir` | só compara os dois arquivos versionados com uma extração nova; falha se diferirem |
 | `npm run build` | `tsc --noEmit` + `vite build` → pasta `dist/` |
 | `npm run verificar-dist` | confere o `dist/`: nenhum endereço externo (exceto o texto das licenças em `LICENCAS-FONTES.txt`, na raiz), nenhum caminho absoluto no `index.html` (aceita outra pasta: `node scripts/verificar-dist.mjs <pasta>`) |
-| `node scripts/capturas.mjs` | (depois do build) tira capturas de tela em 360, 768 e 1280 px na pasta `capturas/` (ou na de `CAPTURAS_PASTA`), abrindo todos os temas antes das cenas por capítulo; inclui a página inicial fechada, a busca e a letra do sistema em 150% e 200%. Falha se houver rolagem horizontal, alvo de toque menor que 44 px, barra do topo cobrindo título, tema atual da barra errado ou busca que não abre o tema do resultado. Usa o Playwright, que **não** está no `package.json` (precisa estar instalado na máquina) |
+| `node scripts/capturas.mjs` | (depois do build) tira capturas de tela em 360, 768 e 1280 px na pasta `capturas/` (ou na de `CAPTURAS_PASTA`), abrindo todos os temas antes das cenas por capítulo; inclui a página inicial fechada, a busca e a letra do sistema em 150% e 200%. Falha se houver rolagem horizontal, alvo de toque menor que 44 px, barra do topo cobrindo título, tema atual da barra errado, barra sem acesso aos temas (chip inteiro ou link "Temas") ou busca que não abre o tema do resultado. Usa o Playwright, que **não** está no `package.json` (precisa estar instalado na máquina) |
 
 Antes de enviar uma mudança: `npm test && npm run typecheck && npm run conferir-dados && npm run extrair-html -- --conferir && npm run build && npm run verificar-dist`.
 
@@ -32,7 +32,7 @@ Antes de enviar uma mudança: `npm test && npm run typecheck && npm run conferir
 ## Estrutura de `src/`
 
 ```
-App.tsx, main.tsx        página única: cabeçalho, barra fixa (5 temas, Buscar, estados), cartões de destaque, busca, "Comece por você" (recolhível), 5 temas expansíveis com os 11 capítulos, rodapé
+App.tsx, main.tsx        página única: cabeçalho, barra fixa (5 chips curtos ou o link "Temas" em barra estreita, Buscar, estados), cartões de destaque, busca, "Comece por você" (estados sempre visíveis; números no recolhível opcional), 5 temas expansíveis com os 11 capítulos, rodapé
 index.css                ÚNICO lugar de cores, fontes e raios (nenhum hex/px/fonte em .tsx; tests/tema.test.ts confere)
 state/pagina.ts          estado da página (estados em destaque, números digitados, depreciação) + sessionStorage
 data/

@@ -13,15 +13,17 @@ expansíveis**). Ao abrir, a pessoa vê:
   rendimento de carcaça dos machos, custo por arroba e diária);
 - uma **busca interna** ("Buscar nos resultados"), que acha temas, capítulos e figuras mesmo com os temas fechados e abre sozinha o
   tema do resultado escolhido;
-- o painel opcional **"Quero comparar com o meu confinamento"** (recolhido): ali o pecuarista escolhe estados para destacar e digita
-  os números da propriedade dele; os gráficos passam a mostrar onde ele fica em relação aos resultados do estudo;
+- o painel "Comece por você": o item **"1. Estados"** (botões para destacar estados nos gráficos) fica **sempre visível**; já os
+  números da propriedade ficam no recolhível opcional **"Quero comparar com o meu confinamento (opcional)"**, fechado ao abrir, onde
+  o pecuarista digita os indicadores dele; com isso os gráficos passam a mostrar onde ele fica em relação aos resultados do estudo;
 - os **cinco temas**, todos **fechados** ao carregar: Perfil e operação; Desempenho e custos; Reposição, venda e proteção de preços;
   Nutrição, sanidade e infraestrutura; Gestão, pessoas e perspectivas. Cada título é um botão que abre e fecha o tema; há também
   "Abrir todos" e "Fechar todos". Dentro de um tema aberto ficam os capítulos e as figuras. Um endereço com `#` (por exemplo
   `/benchmarking/#sanidade`) abre o tema certo e rola até o ponto.
 
-No topo, uma barra fixa tem um botão por tema (que abre o tema), o botão "Buscar" e o botão "Meus dados" (que vira "N estados"
-quando há estados escolhidos). Nada do que a pessoa digita sai do navegador.
+No topo, uma barra fixa tem um chip por tema (título curto; ele abre o tema), o botão "Buscar" e o botão "Meus dados" (que vira
+"N estados" quando há estados escolhidos). Em tela estreita ou com a letra do sistema grande, os chips somem e entra um só link
+"Temas", que leva à linha "Abrir todos / Fechar todos". Nada do que a pessoa digita sai do navegador.
 
 - É um **site estático**: só arquivos (HTML, JavaScript, CSS, fontes e uma imagem). **Não há servidor, banco de dados, login nem API.**
 - É **100% independente** de qualquer outra plataforma da empresa: não usa chaves, dados nem back-end compartilhados.
@@ -140,8 +142,8 @@ Abra a página publicada, com as Ferramentas do Desenvolvedor do navegador (tecl
 
 1. A página abre, com o cabeçalho (logotipos), os cartões de destaque, a busca, o painel "Quero comparar com o meu confinamento"
    e os cinco temas **fechados**.
-2. Abra o painel "Quero comparar com o meu confinamento", digite alguns números (por exemplo, machos: ganho médio diário `1,75`) e
-   escolha dois estados (por exemplo, Goiás e Tocantins). Abra um tema: os gráficos mostram o "Você" e os estados em destaque (vermelho).
+2. Escolha dois estados (por exemplo, Goiás e Tocantins) em "1. Estados"; abra o recolhível "Quero comparar com o meu confinamento"
+   e digite alguns números (por exemplo, machos: ganho médio diário `1,75`). Abra um tema: os gráficos mostram o "Você" e os estados em destaque (vermelho).
 3. Clique em cada um dos cinco botões da barra de temas: o tema abre e o título fica logo abaixo da barra. Clique em "Abrir todos":
    aparecem os 11 capítulos e as 64 figuras.
 4. Digite `sanidade` na busca e escolha um resultado do tipo "Figura": o tema dela abre e a figura aparece abaixo da barra.

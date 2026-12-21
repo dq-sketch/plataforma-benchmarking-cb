@@ -1,7 +1,10 @@
-// Tira capturas de tela de dist/ em 360, 768 e 1280 px (pasta capturas/, ignorada no git).
+// Tira capturas de tela de dist/ em 360, 768 e 1280 px (pasta capturas/, ignorada no git; `CAPTURAS_PASTA` troca a pasta).
 // Cada cena grava um arquivo por largura; as cenas com `armazenado` pré-enchem o sessionStorage antes de abrir a página.
+// A página nasce com os cinco temas FECHADOS: as cenas com `fechada` ficam assim (página inicial, busca); todas as outras clicam em
+// "Abrir todos" antes das fotos de capítulo.
 // Falha (código 1) se houver rolagem horizontal ou alvo de toque (botão, link, campo) menor que 44 px em qualquer largura,
-// se a barra fixa sair do topo ou cobrir o título do capítulo, ou se o capítulo atual da barra não for o certo.
+// se a barra fixa sair do topo ou cobrir o título do tema, se o tema atual da barra não for o certo, se a página fechada
+// desenhar figuras, ou se a busca não achar nada / não abrir o tema do resultado.
 // Uso: npm run build && node scripts/capturas.mjs
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -13,7 +16,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
 const LARGURAS = [360, 768, 1280];
-const PASTA = resolve('capturas');
+const PASTA = resolve(process.env.CAPTURAS_PASTA ?? 'capturas');
 const CHAVE = 'confina-benchmarking-2026-pagina';
 const ALVO_MINIMO = 44;
 
@@ -37,17 +40,31 @@ const VALORES_INDICES = {
   'custos.custo_nutricional': '12,2', 'custos.custo_operacional': '2,6', 'custos.diaria': '14,8', 'custos.custo_arroba': '250',
   'extras.capacidade': '8000', 'extras.mortalidade': '0,6',
 };
+// Ids dos cinco temas da barra fixa (ver `src/lib/temas.ts`) e dos 11 capítulos que ficam dentro deles.
+const TEMAS = ['perfil', 'desempenho', 'cadeia', 'manejo-nutricao', 'gestao-pessoas'];
 const TODOS_OS_CAPITULOS = ['manejo', 'indices', 'custos', 'reposicao', 'venda', 'gestao', 'nutricao', 'sanidade', 'infra', 'pessoas', 'iep'];
 // Cada cena grava um arquivo por largura (ou só pelas `larguras` dela). `fonte` (%) simula a letra do sistema aumentada: acrescenta
 // `html { font-size: N% }` depois de abrir a página (tudo no projeto é em rem, então é o que o aparelho faria).
-// `armazenado` pré-enche o sessionStorage; `ir` (id de capítulo) clica no botão da
-// barra e confere que o título do capítulo não fica atrás dela; `vista` grava também só o que cabe na tela naquele ponto.
+// `armazenado` pré-enche o sessionStorage; `fechada` deixa os temas fechados (como a página nasce); `busca` digita a consulta no campo
+// de busca antes das conferências; `ir` (id de tema) clica no link da barra e confere que o título do tema não fica atrás dela;
+// `vista` grava também só o que cabe na tela naquele ponto.
 const CENAS = [
+  // Página inicial como o visitante a encontra: cartões de destaque, busca, "Comece por você" e os cinco temas fechados.
+  { nome: 'inicio-fechado', armazenado: null, fechada: true },
+  {
+    // A mesma página com dois estados e valores já digitados: o botão da barra passa a dizer "2 estados".
+    nome: 'inicio-fechado-preenchido',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
+    fechada: true,
+  },
+  // Busca com resultados (temas fechados): ao escolher uma figura, o tema dela abre e ela fica abaixo da barra.
+  { nome: 'busca', armazenado: null, fechada: true, busca: 'sanidade' },
+  // Tudo aberto, sem dados: confere rolagem horizontal e alvos de toque nos 64 cartões.
   { nome: 'topo', armazenado: null },
   {
     nome: 'preenchido',
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
-    ir: 'manejo',
+    ir: 'perfil',
     vista: true,
   },
   {
@@ -82,7 +99,7 @@ const CENAS = [
     nome: 'barra-temas',
     armazenado: null,
     larguras: [360],
-    centrar: ['sanidade', 'infra', 'pessoas', 'iep'],
+    centrar: ['desempenho', 'cadeia', 'manejo-nutricao', 'gestao-pessoas'],
   },
   {
     // Letra do sistema em 150% e 200% num celular de 360 px: nenhum capítulo, nem a tabela por estado, pode passar da tela.
@@ -174,8 +191,38 @@ try {
         );
       }
       await pagina.goto(url, { waitUntil: 'networkidle' });
+      // A barra fixa tem um link por tema, na ordem da página, mais "Buscar" e o botão de estados (nada de links de capítulo).
+      const hrefs = await pagina.evaluate(() => [...document.querySelectorAll('nav[aria-label="Temas"] a')].map((a) => a.getAttribute('href')));
+      if (JSON.stringify(hrefs) !== JSON.stringify(TEMAS.map((t) => `#${t}`))) {
+        estourou = true;
+        console.error(`ERRO: links da barra errados em ${cena.nome} ${largura}px: ${JSON.stringify(hrefs)}`);
+      }
+      if (cena.fechada) {
+        // A página inicial só tem os títulos dos temas: nenhum capítulo nem figura pode estar desenhado.
+        const aberto = await pagina.evaluate((temas) => ({
+          expandidos: temas.filter((id) => document.querySelector(`#${id} > h2 button`)?.getAttribute('aria-expanded') !== 'false').length,
+          capitulos: document.querySelectorAll('main section section[id]').length,
+          cartoes: document.querySelectorAll('main article').length,
+        }), TEMAS);
+        if (aberto.expandidos !== 0 || aberto.capitulos !== 0 || aberto.cartoes !== 0) {
+          estourou = true;
+          console.error(`ERRO: a página devia nascer com os temas fechados em ${cena.nome} ${largura}px: ${JSON.stringify(aberto)}`);
+        }
+      } else {
+        await pagina.getByRole('button', { name: 'Abrir todos', exact: true }).click();
+        await pagina.waitForSelector('section#iep h3');
+      }
       if (cena.fonte) await pagina.addStyleTag({ content: `html { font-size: ${cena.fonte}% !important; }` });
       await pagina.evaluate(() => document.fonts.ready);
+      if (cena.busca) {
+        await pagina.getByRole('searchbox').fill(cena.busca);
+        await pagina.waitForSelector('#busca ul a');
+        const achados = await pagina.locator('#busca ul a').count();
+        if (achados < 1) {
+          estourou = true;
+          console.error(`ERRO: a busca por "${cena.busca}" não achou nada em ${cena.nome} ${largura}px`);
+        }
+      }
       const { scrollWidth, innerWidth } = await pagina.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
@@ -220,9 +267,47 @@ try {
         estourou = true;
         console.error(`ERRO: alvo de toque menor que ${ALVO_MINIMO}px em ${cena.nome} ${largura}px: ${p}`);
       }
+      if (cena.busca) {
+        // Escolhe a primeira figura da lista: o tema dela (fechado) abre sozinho e a figura fica à vista, abaixo da barra.
+        const link = pagina.locator('#busca ul a[href^="#fig-"]').first();
+        const alvo = (await link.getAttribute('href')).slice(1);
+        await link.click();
+        let anterior = -1;
+        for (let i = 0; i < 40; i++) {
+          const y = await pagina.evaluate(() => window.scrollY);
+          if (y === anterior) break;
+          anterior = y;
+          await pagina.waitForTimeout(150);
+        }
+        await pagina.waitForTimeout(300);
+        const pos = await pagina.evaluate(([id, temas]) => {
+          const el = document.getElementById(id);
+          const barra = document.querySelector('.barra-topo').getBoundingClientRect();
+          return {
+            existe: el !== null,
+            topo: el?.getBoundingClientRect().top ?? null,
+            barraFundo: barra.bottom,
+            abertos: temas.filter((t) => document.querySelector(`#${t} > h2 button`)?.getAttribute('aria-expanded') === 'true').length,
+          };
+        }, [alvo, TEMAS]);
+        if (!pos.existe || pos.abertos !== 1 || pos.topo < pos.barraFundo - 1) {
+          estourou = true;
+          console.error(`ERRO: escolher "${alvo}" na busca não abriu só o tema dele ou a barra cobre a figura em ${cena.nome} ${largura}px: ${JSON.stringify(pos)}`);
+        }
+        const destino = resolve(PASTA, `${cena.nome}-destino-${largura}.png`);
+        await pagina.screenshot({ path: destino });
+        console.log(`${cena.nome} (depois de escolher ${alvo}) ${largura}px: ${destino}`);
+        const larguraDepoisBusca = await pagina.evaluate(() => document.documentElement.scrollWidth);
+        if (larguraDepoisBusca > innerWidth) {
+          estourou = true;
+          console.error(`ERRO: rolagem horizontal depois de escolher "${alvo}" na busca em ${cena.nome} ${largura}px`);
+        }
+      }
       if (cena.ir) {
-        // Clica no botão do capítulo na barra fixa, espera a rolagem parar e confere o resultado.
-        await pagina.getByRole('navigation', { name: 'Temas' }).getByRole('link', { name: /Manejo do lote/ }).click();
+        // Clica no link do tema na barra fixa, espera a rolagem parar e confere o resultado.
+        const link = pagina.locator(`nav[aria-label="Temas"] a[href="#${cena.ir}"]`);
+        const rotuloEsperado = (await link.textContent()).trim();
+        await link.click();
         let anterior = -1;
         for (let i = 0; i < 40; i++) {
           const y = await pagina.evaluate(() => window.scrollY);
@@ -234,7 +319,7 @@ try {
         const pos = await pagina.evaluate((id) => {
           const barra = document.querySelector('.barra-topo').getBoundingClientRect();
           const titulo = document.querySelector(`#${id} h2`).getBoundingClientRect();
-          const atual = [...document.querySelectorAll('nav[aria-label="Temas"] a[aria-current="true"]')].map((a) => a.textContent);
+          const atual = [...document.querySelectorAll('nav[aria-label="Temas"] a[aria-current="true"]')].map((a) => a.textContent.trim());
           return { barraTopo: barra.top, barraFundo: barra.bottom, tituloTopo: titulo.top, atual };
         }, cena.ir);
         if (pos.barraTopo !== 0) {
@@ -245,9 +330,9 @@ try {
           estourou = true;
           console.error(`ERRO: a barra cobre o título de "${cena.ir}" em ${cena.nome} ${largura}px (${pos.tituloTopo} < ${pos.barraFundo})`);
         }
-        if (pos.atual.length !== 1 || !/Manejo do lote/.test(pos.atual[0])) {
+        if (pos.atual.length !== 1 || pos.atual[0] !== rotuloEsperado) {
           estourou = true;
-          console.error(`ERRO: capítulo atual da barra errado em ${cena.nome} ${largura}px: ${JSON.stringify(pos.atual)}`);
+          console.error(`ERRO: tema atual da barra errado em ${cena.nome} ${largura}px: ${JSON.stringify(pos.atual)} (esperado "${rotuloEsperado}")`);
         }
         const larguraDepois = await pagina.evaluate(() => document.documentElement.scrollWidth);
         if (larguraDepois > innerWidth) {
@@ -260,7 +345,7 @@ try {
           console.log(`${cena.nome} (vista em ${cena.ir}) ${largura}px: ${vista}`);
           // Gráfico por estado com estados em destaque e a barra "Você" (Figura 34), nas fontes reais.
           await pagina.evaluate(() => {
-            const cartao = [...document.querySelectorAll('#manejo article')].find((a) => /Figura 34/.test(a.textContent));
+            const cartao = [...document.querySelectorAll('#perfil article')].find((a) => /Figura 34/.test(a.textContent));
             cartao?.scrollIntoView({ behavior: 'instant', block: 'start' });
             window.scrollBy({ top: -80, behavior: 'instant' });
           });

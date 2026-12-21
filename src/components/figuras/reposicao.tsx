@@ -1,13 +1,11 @@
 import { Fragment } from 'react';
-import type { FiguraBruta } from '../../data/relatorio/tipos';
 import { formatarNumero } from '../../lib/formato';
 import { textoDoRotulo } from '../../lib/graficos';
 import { faixaDePorte, LIMITES_DE_PORTE_5 } from '../../lib/porte';
-import type { ContextoFigura, FiguraDef } from '../../lib/selecao';
+import type { FiguraDef } from '../../lib/selecao';
 import { Destaque, porEstado } from '../../lib/textos';
-import { Barras } from '../graficos/Barras';
 import { definirFigura, figuraBruta } from './definir';
-import { notaExplicaAsterisco, ROTULO_VOCE } from './desenhar';
+import { barrasComDestaque } from './barras-proprias';
 
 /** Linha de `D.vias` do HTML: estado, % boi magro, % bezerro, % boitel. */
 type LinhaVias = readonly [string, number, number, number];
@@ -83,37 +81,6 @@ function comparacaoDoRaio(raio: number, media: number): string {
   return `${formatarNumero(Math.abs(raio - media), 0)} km ${raio > media ? 'acima' : 'abaixo'} da média nacional`;
 }
 
-/**
- * Barras do raio de reposição (Figuras 39 e 40): o raio digitado pelo produtor entra como barra "Você" (só se válido),
- * no rótulo curto "Você" porque a coluna dos rótulos é estreita. `faixaEmDestaque` marca a barra da faixa de porte.
- */
-function barrasDoRaio(bruta: FiguraBruta, ctx: ContextoFigura, faixaEmDestaque?: number) {
-  const [itens, opcoes] = bruta.chamadas[0].args as [
-    { l?: string; v: number; uf?: string; c?: number }[],
-    { unit: string; dec: number; avg?: { v: number; l: string }; lw: string; sort?: 1 | -1; meKey: string },
-  ];
-  return (
-    <Barras
-      itens={itens.map((i, n) => ({
-        rotulo: textoDoRotulo(i.l ?? i.uf ?? ''),
-        valor: i.v,
-        uf: i.uf,
-        serie: i.c,
-        destaque: n === faixaEmDestaque,
-      }))}
-      ufsDestaque={ctx.ufs}
-      unidade={opcoes.unit}
-      casas={opcoes.dec}
-      media={opcoes.avg ? { valor: opcoes.avg.v, rotulo: textoDoRotulo(opcoes.avg.l, ' ') } : undefined}
-      larguraRotulo={opcoes.lw}
-      ordenar={opcoes.sort}
-      valorProdutor={ctx.valor(opcoes.meKey)}
-      rotuloProdutor={ROTULO_VOCE}
-      semNota={notaExplicaAsterisco(bruta.nota)}
-    />
-  );
-}
-
 const FIGURA_39 = definirFigura({
   capitulo: 'reposicao',
   fig: 'Figura 39',
@@ -137,7 +104,7 @@ const FIGURA_39 = definirFigura({
       </>
     );
   },
-  grafico: (ctx, bruta) => barrasDoRaio(bruta, ctx),
+  grafico: (ctx, bruta) => barrasComDestaque(bruta, ctx, () => false),
 });
 
 const FIGURA_40 = definirFigura({
@@ -173,7 +140,11 @@ const FIGURA_40 = definirFigura({
       </>
     );
   },
-  grafico: (ctx, bruta) => barrasDoRaio(bruta, ctx, faixaDePorte(ctx.valor('cap'), LIMITES_DE_PORTE_5)),
+  // A faixa de porte do produtor (pela capacidade digitada) sai em destaque; o raio dele, como barra "Você".
+  grafico: (ctx, bruta) => {
+    const faixa = faixaDePorte(ctx.valor('cap'), LIMITES_DE_PORTE_5);
+    return barrasComDestaque(bruta, ctx, (i) => i === faixa);
+  },
 });
 
 const FIGURA_41 = definirFigura({

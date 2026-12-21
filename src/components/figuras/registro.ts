@@ -1,17 +1,21 @@
 import type { FiguraDef } from '../../lib/selecao';
 import { FIGURAS_CUSTOS } from './custos';
+import { FIGURAS_GESTAO } from './gestao';
 import { FIGURAS_INDICES } from './indices';
 import { FIGURAS_MANEJO } from './manejo';
+import { FIGURAS_NUTRICAO } from './nutricao';
 import { FIGURAS_REPOSICAO } from './reposicao';
 import { FIGURAS_VENDA } from './venda';
 
-/** Figuras já portadas do HTML do cliente, por capítulo. As Tasks 11 e 12 acrescentam os outros capítulos aqui. */
+/** Figuras já portadas do HTML do cliente, por capítulo. A Task 12 acrescenta os outros capítulos aqui. */
 const REGISTRO: Readonly<Record<string, readonly FiguraDef[]>> = {
   indices: FIGURAS_INDICES,
   custos: FIGURAS_CUSTOS,
   manejo: FIGURAS_MANEJO,
   reposicao: FIGURAS_REPOSICAO,
   venda: FIGURAS_VENDA,
+  gestao: FIGURAS_GESTAO,
+  nutricao: FIGURAS_NUTRICAO,
 };
 
 /** Figuras de um capítulo, na ordem do HTML; capítulo sem figuras registradas (ou inexistente) devolve lista vazia. */

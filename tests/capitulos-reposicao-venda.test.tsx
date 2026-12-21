@@ -258,7 +258,7 @@ describe('nenhum cartão exibe erro (sem estado, os 17 estados, números do prod
 
 describe('figuras que precisam do próprio gráfico (o mapeador genérico não as desenha por completo)', () => {
   // Chaves `capitulo:fig`. Entram aqui as figuras que leem o número do produtor além do que o mapeador sabe (linha "Você"
-  // montada no código do cartão, destaque da faixa de porte pela capacidade). As Tasks 11 e 12 completam a lista.
+  // montada no código do cartão, destaque da faixa de porte pela capacidade). A Task 12 completa a lista (Task 11: 72, 85 e 89 já registradas).
   const PRECISAM_DE_GRAFICO_PROPRIO = [
     'custos:Figura 60',
     'custos:Figura 65',
@@ -266,6 +266,7 @@ describe('figuras que precisam do próprio gráfico (o mapeador genérico não a
     'reposicao:Figura 40',
     'nutricao:Figura 72',
     'nutricao:Figura 85',
+    'nutricao:Figura 89',
     'pessoas:Tabela 39',
     'pessoas:Figura 129',
   ];

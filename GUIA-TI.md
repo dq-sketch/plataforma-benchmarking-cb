@@ -195,7 +195,9 @@ não verificado na Hostinger)**:
 
 No início do painel "Comece por você" (sempre à vista, sem abrir nada), a página mostra:
 
-> Seus números ficam só no seu aparelho. Eles não são enviados à Scot nem a ninguém, e a Scot não tem como consultá-los. A ferramenta não pede nome, e-mail nem login. Ao fechar esta aba, eles somem.
+> Seus números ficam só no seu aparelho. Eles não são enviados à Scot nem a ninguém, e a Scot não tem como consultá-los. A ferramenta não pede nome, e-mail nem login. Ficam só nesta aba do navegador, que os descarta ao fechá-la. Para apagá-los agora, use Limpar meus dados.
+
+Em computador compartilhado, use Limpar meus dados antes de sair; reabrir a aba fechada ou restaurar a sessão do navegador pode trazer os números de volta.
 
 Junto ao botão **Limpar meus dados** há uma versão curta da mesma ideia. O texto não usa as palavras "anônimo", "criptografado" ou
 "seguro" de propósito: não há envio nem processamento de dados que pudessem ser anonimizados, e a ferramenta não protege os dados
@@ -258,7 +260,7 @@ todas essas conferências.
 - **Sem chamadas externas.** As fontes (Anton e Barlow) e as imagens estão dentro do pacote. Não há Google Fonts, CDN nem API.
   As licenças das fontes (SIL Open Font License 1.1) estão em `LICENCAS-FONTES.txt`, na raiz do `dist/`; o arquivo deve ser publicado junto com o resto.
   (É o único arquivo que cita endereços de sites, só como texto da licença; o `verificar-dist` o ignora pelo nome exato, e só na raiz.)
-- Recarregar a página mantém os dados; fechar a aba apaga. O botão **Limpar meus dados** (com confirmação) apaga tudo na hora; depois
+- Recarregar a página mantém os dados; fechar a aba faz o navegador descartá-los (mas reabrir a aba fechada ou restaurar a sessão pode trazê-los de volta). O botão **Limpar meus dados** (com confirmação) apaga tudo na hora; depois
   dele, o armazenamento fica com o estado vazio
   (`{"ufs":[],"depreciacao":null,"valores":{},"calcularAuto":false,"decisoes":{}}`).
 

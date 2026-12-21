@@ -255,7 +255,7 @@ describe('ComeceVoce', () => {
     expect(painel.textContent).toMatch(/opcional/i);
     expect(painel.textContent).toMatch(/Não é preciso preencher nada/);
     expect(painel.textContent).toMatch(/Campo vazio não entra na comparação/);
-    expect(painel.textContent).toMatch(/Seus números ficam só no seu aparelho\. Eles não são enviados à Scot nem a ninguém, e a Scot não tem como consultá-los\. A ferramenta não pede nome, e-mail nem login\. Ao fechar esta aba, eles somem\./);
+    expect(painel.textContent).toMatch(/Seus números ficam só no seu aparelho\. Eles não são enviados à Scot nem a ninguém, e a Scot não tem como consultá-los\. A ferramenta não pede nome, e-mail nem login\. Ficam só nesta aba do navegador, que os descarta ao fechá-la\. Para apagá-los agora, use Limpar meus dados\./);
     expect(painel.textContent).not.toMatch(/Nada sai do seu aparelho/);
     expect(botaoOpcional().getAttribute('aria-controls')).toBeTruthy();
   });

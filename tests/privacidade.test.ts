@@ -238,7 +238,8 @@ describe('o texto mostrado ao produtor', () => {
     'Seus números ficam só no seu aparelho.',
     'Eles não são enviados à Scot nem a ninguém, e a Scot não tem como consultá-los.',
     'A ferramenta não pede nome, e-mail nem login.',
-    'Ao fechar esta aba, eles somem.',
+    'Ficam só nesta aba do navegador, que os descarta ao fechá-la.',
+    'Para apagá-los agora, use Limpar meus dados.',
   ];
 
   it('as quatro afirmações verdadeiras estão no texto, na ordem', () => {
@@ -271,7 +272,7 @@ describe('o texto mostrado ao produtor', () => {
 
   it('nenhum texto da página promete o que a arquitetura não sustenta', () => {
     render(createElement(App));
-    const proibidas = [/criptograf/i, /servidor seguro/i, /armazenad[oa]s? com seguran/i, /anonimiz/i, /an[ôo]nim/i, /100% (?:seguro|privad)/i, /ninguém consegue consultá/i];
+    const proibidas = [/criptograf/i, /servidor seguro/i, /armazenad[oa]s? com seguran/i, /anonimiz/i, /an[ôo]nim/i, /100% (?:seguro|privad)/i, /ninguém consegue consultá/i, /eles somem/i, /somem ao fechar/i, /apagad[oa]s? para sempre/i];
     const textoDaPagina = document.body.textContent ?? '';
     for (const re of proibidas) expect(textoDaPagina, String(re)).not.toMatch(re);
     for (const a of ARQUIVOS.filter((x) => x.nome.endsWith('.tsx') || x.nome.endsWith('.ts'))) {

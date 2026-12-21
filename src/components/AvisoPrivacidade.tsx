@@ -5,18 +5,19 @@
  * - "não são enviados à Scot nem a ninguém, e a Scot não tem como consultá-los": não há nenhuma chamada de rede, formulário,
  *   cookie nem rastreador, e nenhum dado digitado vai para o endereço da página; sem servidor próprio, não há onde a Scot consultá-los;
  * - "não pede nome, e-mail nem login": os únicos campos são os números dos indicadores, a busca interna e botões;
- * - "ao fechar esta aba, eles somem": `sessionStorage` é por aba e nada é guardado fora dela.
+ * - "ficam só nesta aba, que os descarta ao fechá-la": `sessionStorage` é por aba e nada é guardado fora dela. A frase não promete
+ *   que sumam para sempre: reabrir a aba fechada ou restaurar a sessão do navegador pode trazê-los de volta (GUIA-TI.md, seção 8).
  * Fora do alcance da ferramenta (por isso não é prometido aqui): registros de acesso e rastreadores do site que hospeda a página e do
  * navegador (GUIA-TI.md, seção 8). Não acrescente termos de segurança que a arquitetura não sustente: a guarda
  * automática barra os mais comuns.
  */
 export const TEXTO_PRIVACIDADE =
   'Seus números ficam só no seu aparelho. Eles não são enviados à Scot nem a ninguém, e a Scot não tem como consultá-los. ' +
-  'A ferramenta não pede nome, e-mail nem login. Ao fechar esta aba, eles somem.';
+  'A ferramenta não pede nome, e-mail nem login. Ficam só nesta aba do navegador, que os descarta ao fechá-la. Para apagá-los agora, use Limpar meus dados.';
 
 /** Versão curta, junto ao botão "Limpar meus dados". */
 export const TEXTO_PRIVACIDADE_CURTO =
-  'Seus números ficam só no seu aparelho e somem ao fechar esta aba. Para apagá-los agora, use Limpar meus dados.';
+  'Seus números ficam só no seu aparelho. Para apagá-los agora, use Limpar meus dados.';
 
 type Props = { curto?: boolean };
 

@@ -344,6 +344,41 @@ describe('ComeceVoce', () => {
       expect(screen.getByRole('button', { name: 'Goiás (GO)' })).toHaveAttribute('aria-pressed', 'true');
     });
 
+    it('Esc na segunda etapa cancela, mantém os dados e devolve o foco ao botão inicial', async () => {
+      const ver = vi.fn();
+      render(<Painel inicial={preenchido} ver={ver} />);
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('button', { name: 'Limpar meus dados' }));
+      expect(screen.getByRole('button', { name: 'Cancelar' })).toHaveFocus();
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('button', { name: 'Sim, apagar' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Limpar meus dados' })).toHaveFocus();
+      expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/)).toHaveValue('1,6');
+      expect(screen.getByRole('button', { name: 'Goiás (GO)' })).toHaveAttribute('aria-pressed', 'true');
+      expect((ver.mock.calls.at(-1)![0] as EstadoPagina).valores).toEqual(preenchido.valores);
+    });
+
+    it('Esc também cancela com o foco em "Sim, apagar"', async () => {
+      render(<Painel inicial={preenchido} />);
+      const user = userEvent.setup();
+      await user.click(screen.getByRole('button', { name: 'Limpar meus dados' }));
+      screen.getByRole('button', { name: 'Sim, apagar' }).focus();
+      await user.keyboard('{Escape}');
+      expect(screen.getByRole('button', { name: 'Limpar meus dados' })).toHaveFocus();
+      expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/)).toHaveValue('1,6');
+    });
+
+    it('Esc na primeira etapa não faz nada', async () => {
+      render(<Painel inicial={preenchido} />);
+      const user = userEvent.setup();
+      const botao = screen.getByRole('button', { name: 'Limpar meus dados' });
+      botao.focus();
+      await user.keyboard('{Escape}');
+      expect(screen.queryByText(/Apagar os números e os estados/)).toBeNull();
+      expect(botao).toHaveFocus();
+      expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/)).toHaveValue('1,6');
+    });
+
     it('"Sim, apagar" apaga números, estados e depreciação, e o foco vai ao título do painel', async () => {
       const ver = vi.fn();
       render(<Painel inicial={preenchido} ver={ver} />);

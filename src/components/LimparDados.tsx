@@ -29,7 +29,18 @@ export default function LimparDados({ aoConfirmar }: Props) {
   }
 
   return (
-    <div role="group" aria-label="Confirmar" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div
+      role="group"
+      aria-label="Confirmar"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2"
+      onKeyDown={(e) => {
+        // Esc cancela a pergunta (sem apagar nada) e devolve o foco ao botão inicial.
+        if (e.key === 'Escape') {
+          setPerguntando(false);
+          queueMicrotask(() => gatilho.current?.focus());
+        }
+      }}
+    >
       <p className="font-bold">Apagar os números e os estados que você escolheu?</p>
       <button
         type="button"

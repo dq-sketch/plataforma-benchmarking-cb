@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import BarraTopo from '../src/components/BarraTopo';
+import BarraTopo, { nomeDoTema } from '../src/components/BarraTopo';
 import { corrigirTexto } from '../src/data/relatorio/correcoes-texto';
 import figurasJson from '../src/data/relatorio/figuras.json';
 import { CAPITULOS } from '../src/lib/capitulos';
@@ -49,13 +49,39 @@ describe('BarraTopo', () => {
     const { nav } = montar();
     const itens = within(nav).getAllByRole('link');
     expect(itens).toHaveLength(5);
-    expect(itens.map((a) => a.textContent)).toEqual(TEMAS.map((t) => t.titulo));
+    expect(itens.map((a) => a.textContent)).toEqual(TEMAS.map((t) => t.curto));
     expect(itens.map((a) => a.getAttribute('href'))).toEqual(TEMAS.map((t) => `#${t.id}`));
+  });
+
+  it('o chip mostra o título CURTO e o nome acessível é o título completo, sempre contendo o texto visível', () => {
+    const { nav } = montar();
+    const itens = within(nav).getAllByRole('link');
+    expect(itens.map((a) => a.textContent)).toEqual(['Perfil', 'Desempenho e custos', 'Reposição e venda', 'Nutrição e sanidade', 'Gestão e pessoas']);
+    TEMAS.forEach((t, i) => {
+      const nome = itens[i].getAttribute('aria-label') ?? '';
+      expect(nome).toBe(nomeDoTema(t));
+      expect(nome).toContain(t.titulo); // o nome completo do tema sempre está no nome acessível
+      expect(nome).toContain(itens[i].textContent ?? ''); // nome acessível contém o texto visível (WCAG 2.5.3)
+      expect(itens[i]).toHaveAccessibleName(nome);
+    });
+    expect(itens[0]).toHaveAccessibleName('Perfil e operação');
+    expect(itens[2]).toHaveAccessibleName('Reposição e venda: Reposição, venda e proteção de preços');
+  });
+
+  it('há um link "Temas" (para o celular e a letra grande) fora da lista, que aponta para #temas, com alvo de toque de 48 px', () => {
+    const { nav } = montar();
+    const temas = screen.getByRole('link', { name: 'Temas' });
+    expect(temas).toHaveAttribute('href', '#temas');
+    expect(temas).toHaveClass('min-h-12', 'min-w-12');
+    expect(nav.contains(temas)).toBe(false);
+    // a lista de chips some só quando a barra é estreita (a regra vive nas classes `@max-estreito:`)
+    expect(nav.className).toContain('@max-estreito:hidden');
+    expect(temas.className).toContain('@max-estreito:inline-flex');
   });
 
   it('tocar num tema avisa qual é, para abri-lo (e a âncora leva até ele)', async () => {
     const { nav, aoAbrirTema } = montar();
-    await userEvent.setup().click(within(nav).getByRole('link', { name: 'Reposição, venda e proteção de preços' }));
+    await userEvent.setup().click(within(nav).getByRole('link', { name: /^Reposição e venda: Reposição, venda e proteção de preços$/ }));
     expect(aoAbrirTema).toHaveBeenCalledTimes(1);
     expect(aoAbrirTema).toHaveBeenCalledWith('cadeia');
   });

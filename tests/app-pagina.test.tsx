@@ -270,7 +270,7 @@ describe('App (página única)', () => {
       cruzar('desempenho');
       expect(atual()).toEqual(['Desempenho e custos']);
       cruzar('perfil');
-      expect(atual()).toEqual(['Perfil e operação']);
+      expect(atual()).toEqual(['Perfil']); // chip curto; o nome completo está no aria-label
       cruzar('comece');
       expect(atual()).toEqual([]);
     });

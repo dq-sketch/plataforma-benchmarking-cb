@@ -85,7 +85,7 @@ export default function App() {
         <CartoesDestaque />
         <Busca aoEscolher={abrirTemaDoResultado} />
         <ComeceVoce estado={estado} despachar={despachar} />
-        <div className="mt-10 flex flex-wrap items-center gap-3">
+        <div id="temas" className="alvo-ancora mt-10 flex flex-wrap items-center gap-3">
           <p className="mr-auto max-w-xl text-lg">Toque num tema para ver os gráficos.</p>
           <button type="button" onClick={abrirTodos} className={BOTAO_DA_LISTA}>
             Abrir todos

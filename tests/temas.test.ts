@@ -36,6 +36,14 @@ describe('temas', () => {
     }
   });
 
+  it('cada tema tem título curto (para o chip da barra), diferente de vazio e não mais longo que o título completo', () => {
+    expect(TEMAS.map((t) => t.curto)).toEqual(['Perfil', 'Desempenho e custos', 'Reposição e venda', 'Nutrição e sanidade', 'Gestão e pessoas']);
+    for (const t of TEMAS) {
+      expect(t.curto.trim()).not.toBe('');
+      expect(t.curto.length).toBeLessThanOrEqual(t.titulo.length);
+    }
+  });
+
   it('nenhum id de tema repete o id de um capítulo (os dois viram `id` de seção na mesma página)', () => {
     const capitulos = new Set(CAPITULOS.map((c) => c.id));
     for (const t of TEMAS) expect(capitulos.has(t.id), t.id).toBe(false);

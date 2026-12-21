@@ -236,9 +236,20 @@ describe('Temas expansíveis na página', () => {
     const links = within(nav).getAllByRole('link');
     expect(links).toHaveLength(5);
     expect(links.map((a) => a.getAttribute('href'))).toEqual(TEMAS.map((t) => `#${t.id}`));
-    expect(links.map((a) => a.textContent)).toEqual(TEMAS.map((t) => t.titulo));
+    expect(links.map((a) => a.textContent)).toEqual(TEMAS.map((t) => t.curto));
+    for (const [i, t] of TEMAS.entries()) expect(links[i].getAttribute('aria-label')).toContain(t.titulo); // nome acessível = nome completo
     await userEvent.setup().click(links[2]);
     expect(botaoDoTema('Reposição, venda e proteção de preços')).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('o link "Temas" da barra aponta para a linha #temas (Abrir todos / Fechar todos), que é destino de âncora com margem para a barra', () => {
+    render(<App />);
+    expect(screen.getByRole('link', { name: 'Temas' })).toHaveAttribute('href', '#temas');
+    const linha = document.getElementById('temas') as HTMLElement;
+    expect(linha).not.toBeNull();
+    expect(linha).toHaveClass('alvo-ancora');
+    expect(within(linha).getByRole('button', { name: 'Abrir todos' })).toBeInTheDocument();
+    expect(within(linha).getByRole('button', { name: 'Fechar todos' })).toBeInTheDocument();
   });
 
   it('(i) níveis: h2 por tema, h3 por capítulo aberto, h4 por cartão de figura, h5 dentro do cartão; nunca pula nível', async () => {

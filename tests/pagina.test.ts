@@ -37,7 +37,7 @@ function armazenamento(inicial: string | null = null) {
 
 describe('estado inicial', () => {
   it('começa vazio', () => {
-    expect(ESTADO_INICIAL).toEqual({ ufs: [], depreciacao: null, valores: {}, calcularAuto: false });
+    expect(ESTADO_INICIAL).toEqual({ ufs: [], depreciacao: null, valores: {}, calcularAuto: false, decisoes: {} });
   });
 });
 
@@ -147,7 +147,7 @@ describe('depreciação e limpar', () => {
     expect(limpo).not.toBe(ESTADO_INICIAL);
     limpo.ufs.push('GO');
     limpo.valores['machos.gmd'] = '2';
-    expect(ESTADO_INICIAL).toEqual({ ufs: [], depreciacao: null, valores: {}, calcularAuto: false });
+    expect(ESTADO_INICIAL).toEqual({ ufs: [], depreciacao: null, valores: {}, calcularAuto: false, decisoes: {} });
   });
 });
 
@@ -167,7 +167,7 @@ describe('o reducer não muta a entrada', () => {
         { tipo: 'limpar' },
       ),
     ).not.toThrow();
-    expect(base).toEqual({ ufs: ['GO'], depreciacao: null, valores: { 'machos.gmd': '1,8' }, calcularAuto: false });
+    expect(base).toEqual({ ufs: ['GO'], depreciacao: null, valores: { 'machos.gmd': '1,8' }, calcularAuto: false, decisoes: {} });
   });
 });
 

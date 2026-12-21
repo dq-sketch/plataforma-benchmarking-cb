@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import type { DadosBrutos } from '../data/relatorio/tipos';
 import { derivadosDoEstado, valorNumerico, type Depreciacao, type EstadoPagina } from '../state/pagina';
+import { resolverConferencia, valorEfetivo } from './decisoes';
 import { ufDoRotulo } from './graficos';
 
 export interface DetalheValor {
-  origem: 'digitado' | 'calculado';
+  origem: 'digitado' | 'calculado' | 'aceito';
   aproximado: boolean;
   incerteza: number;
   casasExibicao: number | null;
@@ -18,9 +19,10 @@ export interface ContextoFigura {
   valor: (chave: string) => number | null;
   /**
    * De onde veio o número de `valor(chave)`: digitado pelo produtor, calculado pela plataforma (só com a caixa de cálculo
-   * automático marcada e o campo vazio) ou `null` (sem valor). Serve só para marcar "(calculado)" em texto.
+   * automático marcada e o campo vazio), `aceito` (o produtor escolheu usar o calculado no lugar do digitado, que continua
+   * guardado) ou `null` (sem valor). Serve só para marcar "(calculado)" em texto.
    */
-  origem: (chave: string) => 'digitado' | 'calculado' | null;
+  origem: (chave: string) => 'digitado' | 'calculado' | 'aceito' | null;
   /**
    * Origem e precisão do número de `valor(chave)`: `incerteza`/`casasExibicao` só existem para o calculado (o digitado vale
    * como foi digitado: `incerteza` 0 e `casasExibicao` null). `aproximado`: a incerteza do calculado passa de meia unidade
@@ -81,8 +83,17 @@ export function criarContexto(estado: EstadoPagina, D: DadosBrutos['D']): Contex
   const derivados = derivadosDoEstado(estado);
   const chaveDoCampo = (chave: string) => (Object.hasOwn(CHAVE_DO_HTML, chave) ? CHAVE_DO_HTML[chave] : chave);
   const calculado = (campo: string) => (Object.hasOwn(derivados, campo) ? derivados[campo] : null);
+  // A conferência (cadeia GMD → CA → EB) só pesa quando há decisão de "usar o calculado" guardada.
+  const temAceite = Object.values(estado.decisoes).some((d) => d.decisao === 'usar_calculado');
+  const aceitos = temAceite ? resolverConferencia(estado) : null;
+  const aceito = (campo: string) => (aceitos !== null && Object.hasOwn(aceitos.aceitos, campo) ? aceitos.aceitos[campo] : null);
   const detalhe = (chave: string): DetalheValor | null => {
     const campo = chaveDoCampo(chave);
+    const a = aceito(campo);
+    if (a !== null && valorNumerico(estado, campo) !== null) {
+      const { aproximado, incerteza, casasExibicao } = a.divergencia;
+      return { origem: 'aceito', aproximado, incerteza, casasExibicao };
+    }
     if (valorNumerico(estado, campo) !== null) return { origem: 'digitado', aproximado: false, incerteza: 0, casasExibicao: null };
     const c = calculado(campo);
     return c === null ? null : { origem: 'calculado', aproximado: c.aproximado, incerteza: c.incerteza, casasExibicao: c.casasExibicao };
@@ -91,7 +102,8 @@ export function criarContexto(estado: EstadoPagina, D: DadosBrutos['D']): Contex
     ufs: [...estado.ufs],
     valor: (chave) => {
       const campo = chaveDoCampo(chave);
-      return valorNumerico(estado, campo) ?? calculado(campo)?.valor ?? null;
+      const efetivo = aceitos === null ? null : valorEfetivo(estado, campo, aceitos);
+      return efetivo?.valor ?? valorNumerico(estado, campo) ?? calculado(campo)?.valor ?? null;
     },
     origem: (chave) => detalhe(chave)?.origem ?? null,
     detalhe,

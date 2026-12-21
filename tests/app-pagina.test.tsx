@@ -132,7 +132,7 @@ describe('App (página única)', () => {
   });
 
   it('restaura o estado salvo: estados, números e depreciação', () => {
-    guardar({ ufs: ['GO', 'TO'], depreciacao: 'sim', valores: { 'femeas.gmd': '1,4', 'custos.diaria': '14,44' }, calcularAuto: false });
+    guardar({ ufs: ['GO', 'TO'], depreciacao: 'sim', valores: { 'femeas.gmd': '1,4', 'custos.diaria': '14,44' }, calcularAuto: false, decisoes: {} });
     render(<App />);
     expect(screen.getByRole('button', { name: '2 estados selecionados: Goiás, Tocantins' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Goiás (GO)' })).toHaveAttribute('aria-pressed', 'true');
@@ -163,13 +163,13 @@ describe('App (página única)', () => {
   });
 
   it('"Limpar meus dados" só apaga depois de confirmar, e apaga também o que foi gravado', async () => {
-    guardar({ ufs: ['GO'], depreciacao: null, valores: { 'machos.gmd': '1,6' }, calcularAuto: false });
+    guardar({ ufs: ['GO'], depreciacao: null, valores: { 'machos.gmd': '1,6' }, calcularAuto: false, decisoes: {} });
     render(<App />);
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Limpar meus dados' }));
     expect(guardado().valores).toEqual({ 'machos.gmd': '1,6' });
     await user.click(screen.getByRole('button', { name: 'Sim, apagar' }));
-    expect(guardado()).toEqual({ ufs: [], depreciacao: null, valores: {}, calcularAuto: false });
+    expect(guardado()).toEqual({ ufs: [], depreciacao: null, valores: {}, calcularAuto: false, decisoes: {} });
     expect(screen.getByRole('button', { name: 'Meus dados' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Comece por você' })).toHaveFocus();
   });
@@ -195,12 +195,12 @@ describe('App (página única)', () => {
     });
 
     it('com número guardado, abre já com os campos; com só estados guardados, continua fechada', () => {
-      guardar({ ufs: ['GO'], depreciacao: null, valores: { 'machos.gmd': '1,6' }, calcularAuto: false });
+      guardar({ ufs: ['GO'], depreciacao: null, valores: { 'machos.gmd': '1,6' }, calcularAuto: false, decisoes: {} });
       const { unmount } = render(<App />);
       expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'true');
       expect(screen.getAllByRole('textbox')).toHaveLength(29);
       unmount();
-      guardar({ ufs: ['GO'], depreciacao: null, valores: {}, calcularAuto: false });
+      guardar({ ufs: ['GO'], depreciacao: null, valores: {}, calcularAuto: false, decisoes: {} });
       render(<App />);
       expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'false');
     });

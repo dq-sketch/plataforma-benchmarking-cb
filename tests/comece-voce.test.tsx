@@ -324,7 +324,7 @@ describe('ComeceVoce', () => {
     expect(botaoOpcional()).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);
     const fechado = ver.mock.calls.at(-1)![0] as EstadoPagina;
-    expect(fechado).toEqual({ ufs: ['GO'], depreciacao: 'sim', valores: { 'machos.gmd': '1,6' }, calcularAuto: false });
+    expect(fechado).toEqual({ ufs: ['GO'], depreciacao: 'sim', valores: { 'machos.gmd': '1,6' }, calcularAuto: false, decisoes: {} });
     await user.click(botaoOpcional()); // abre de novo
     expect(screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/)).toHaveValue('1,6');
     expect(screen.getByRole('radio', { name: 'Sim' })).toBeChecked();
@@ -407,6 +407,7 @@ describe('ComeceVoce', () => {
       ufs: ['GO'],
       depreciacao: 'sim',
       calcularAuto: false,
+      decisoes: {},
       valores: { 'machos.gmd': '1,6', 'extras.raio': '300' },
     };
 

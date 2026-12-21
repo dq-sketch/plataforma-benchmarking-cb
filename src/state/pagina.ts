@@ -1,6 +1,7 @@
 import { CAMPOS, campoPorChave } from '../data/campos';
 import { UFS } from '../data/indicadores';
 import { arredondarCalculado, calcularDerivados, type Calculado } from '../lib/derivados';
+import { ehDecisaoValida, sanearDecisoes, type Decisao } from '../lib/decisoes';
 import { validarEntrada } from '../lib/validacao';
 
 export const CHAVE_ARMAZENAMENTO = 'confina-benchmarking-2026-pagina';
@@ -18,6 +19,11 @@ export interface EstadoPagina {
    * calcula nunca vira texto de campo nem é guardado; sai sempre de `derivadosDoEstado`.
    */
   calcularAuto: boolean;
+  /**
+   * Decisões do produtor sobre divergências da conferência (por chave do alvo: GMD, CA ou EB de cada sexo). Nunca alteram
+   * `valores`: guardam o original, o calculado e a assinatura (ver `lib/decisoes.ts`).
+   */
+  decisoes: Record<string, Decisao>;
 }
 
 export type Acao =
@@ -25,13 +31,16 @@ export type Acao =
   | { tipo: 'definirValor'; chave: string; texto: string }
   | { tipo: 'definirDepreciacao'; valor: Depreciacao | null }
   | { tipo: 'definirCalculoAuto'; ligado: boolean }
+  | { tipo: 'decidir'; chave: string; decisao: Decisao }
+  | { tipo: 'desfazerDecisao'; chave: string }
+  | { tipo: 'decidirVarias'; itens: Array<{ chave: string; decisao: Decisao }> }
   | { tipo: 'limpar' };
 
 const DEPRECIACOES: Depreciacao[] = ['sim', 'nao', 'nao_sei'];
 
 // Sempre um objeto novo: nenhum resultado compartilha referências mutáveis com outro.
 function estadoInicial(): EstadoPagina {
-  return { ufs: [], depreciacao: null, valores: {}, calcularAuto: false };
+  return { ufs: [], depreciacao: null, valores: {}, calcularAuto: false, decisoes: {} };
 }
 
 export const ESTADO_INICIAL: EstadoPagina = estadoInicial();
@@ -60,6 +69,21 @@ export function reduzir(e: EstadoPagina, a: Acao): EstadoPagina {
       return { ...e, depreciacao: a.valor };
     case 'definirCalculoAuto':
       return { ...e, calcularAuto: a.ligado };
+    case 'decidir':
+      return ehDecisaoValida(a.chave, a.decisao) ? { ...e, decisoes: { ...e.decisoes, [a.chave]: { ...a.decisao } } } : e;
+    case 'desfazerDecisao': {
+      if (!Object.hasOwn(e.decisoes, a.chave)) return e;
+      const decisoes = { ...e.decisoes };
+      delete decisoes[a.chave];
+      return { ...e, decisoes };
+    }
+    case 'decidirVarias': {
+      const validos = a.itens.filter((i) => ehDecisaoValida(i.chave, i.decisao));
+      if (validos.length === 0) return e;
+      const decisoes = { ...e.decisoes };
+      for (const i of validos) decisoes[i.chave] = { ...i.decisao };
+      return { ...e, decisoes };
+    }
     case 'limpar':
       return estadoInicial();
   }
@@ -126,7 +150,8 @@ function sanear(bruto: unknown): EstadoPagina {
   }
   const depreciacao = DEPRECIACOES.find((d) => d === bruto.depreciacao) ?? null;
   const calcularAuto = bruto.calcularAuto === true;
-  return { ufs: ufsEmOrdem(new Set(bruto.ufs as unknown[] as string[])), depreciacao, valores, calcularAuto };
+  const decisoes = sanearDecisoes(bruto.decisoes);
+  return { ufs: ufsEmOrdem(new Set(bruto.ufs as unknown[] as string[])), depreciacao, valores, calcularAuto, decisoes };
 }
 
 export function carregarEstado(storage: Pick<Storage, 'getItem'>): EstadoPagina {

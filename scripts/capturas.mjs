@@ -78,6 +78,13 @@ const CENAS = [
     periodo: true,
   },
   {
+    // Os últimos temas da barra (a lista rola por dentro): ao ir para eles, o botão atual tem de ficar inteiro à vista na lista.
+    nome: 'barra-temas',
+    armazenado: null,
+    larguras: [360],
+    centrar: ['sanidade', 'infra', 'pessoas', 'iep'],
+  },
+  {
     // Letra do sistema em 150% e 200% num celular de 360 px: nenhum capítulo, nem a tabela por estado, pode passar da tela.
     nome: 'fonte-150',
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES_INDICES },
@@ -260,6 +267,36 @@ try {
           const giros = resolve(PASTA, `${cena.nome}-giros-${largura}.png`);
           await pagina.screenshot({ path: giros });
           console.log(`${cena.nome} (Figura 34) ${largura}px: ${giros}`);
+        }
+      }
+      if (cena.centrar) {
+        for (const id of cena.centrar) {
+          await pagina.locator(`nav[aria-label="Temas"] a[href="#${id}"]`).click();
+          let anterior = -1;
+          for (let i = 0; i < 40; i++) {
+            const y = await pagina.evaluate(() => window.scrollY);
+            if (y === anterior) break;
+            anterior = y;
+            await pagina.waitForTimeout(150);
+          }
+          await pagina.waitForTimeout(500);
+          const caixa = await pagina.evaluate(() => {
+            const lista = document.querySelector('nav[aria-label="Temas"] ul').getBoundingClientRect();
+            const a = document.querySelector('nav[aria-label="Temas"] a[aria-current="true"]');
+            const r = a?.getBoundingClientRect();
+            return { lista: [lista.left, lista.right], botao: r ? [r.left, r.right, a.textContent] : null };
+          });
+          // Cabe? então inteiro dentro da lista. Mais largo que a lista (ex.: "Índice de Eficiência Produtiva")? então centrado nela.
+          const cabe = caixa.botao && caixa.botao[1] - caixa.botao[0] <= caixa.lista[1] - caixa.lista[0];
+          const centrado = caixa.botao && Math.abs((caixa.botao[0] + caixa.botao[1]) / 2 - (caixa.lista[0] + caixa.lista[1]) / 2) <= 2;
+          const inteiro = caixa.botao && caixa.botao[0] >= caixa.lista[0] - 1 && caixa.botao[1] <= caixa.lista[1] + 1;
+          if (!caixa.botao || (cabe ? !inteiro : !centrado)) {
+            estourou = true;
+            console.error(`ERRO: o tema atual "${id}" ficou cortado na barra em ${cena.nome} ${largura}px: ${JSON.stringify(caixa)}`);
+          }
+          const arq = resolve(PASTA, `${cena.nome}-${id}-${largura}.png`);
+          await pagina.screenshot({ path: arq, clip: { x: 0, y: 0, width: largura, height: 120 } });
+          console.log(`${cena.nome} (tema atual ${id}) ${largura}px: ${arq}`);
         }
       }
       if (cena.capitulos) {

@@ -139,6 +139,38 @@ describe('verificar-dist', () => {
     expect(rodar().codigo).toBe(0);
   });
 
+  it('wss:// e ftp:// reprovam (também em maiúsculas)', () => {
+    for (const falso of ['wss://x', 'ftp://x', 'ws://x.example.com/s', 'WSS://Tracker.Example.com/p', 'ftp://files.example.com/a']) {
+      writeFileSync(join(pasta, 'assets', 'app.js'), `const u="${falso}";`);
+      const r = rodar();
+      expect(r.codigo, falso).toBe(1);
+      expect(r.saida, falso).toContain(falso);
+    }
+  });
+
+  it('www.w3.org só passa nos quatro espaços de nomes XML; qualquer outro caminho reprova', () => {
+    for (const ok of [
+      'http://www.w3.org/2000/svg',
+      'http://www.w3.org/1999/xlink',
+      'http://www.w3.org/1998/Math/MathML',
+      'http://www.w3.org/XML/1998/namespace',
+    ]) {
+      writeFileSync(join(pasta, 'assets', 'app.js'), `const u="${ok}";`);
+      expect(rodar().codigo, ok).toBe(0);
+    }
+    for (const falso of [
+      'http://www.w3.org/qualquer/outra/coisa',
+      'http://www.w3.org/',
+      'http://www.w3.org',
+      'http://www.w3.org/2000/svg/extra',
+      'http://www.w3.org/1999/xhtml',
+      'http://www.w3.org/2000/svgx',
+    ]) {
+      writeFileSync(join(pasta, 'assets', 'app.js'), `const u="${falso}";`);
+      expect(rodar().codigo, falso).toBe(1);
+    }
+  });
+
   it('caminho absoluto no index.html → falha; caminho relativo passa', () => {
     writeFileSync(join(pasta, 'index.html'), INDEX.replace('./assets/app.js', '/assets/app.js'));
     const r = rodar();

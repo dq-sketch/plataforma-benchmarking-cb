@@ -25,7 +25,7 @@ dist/
 └── assets/        (JavaScript, CSS, 4 fontes em .woff2 + 4 em .woff, 1 imagem .webp — 11 arquivos)
 ```
 
-Ao todo são 13 arquivos. Tamanho total: cerca de 572 KB (585.532 bytes; 604 KB pela contagem de disco do sistema). Numa primeira visita o navegador baixa 8 arquivos:
+Ao todo são 13 arquivos. Tamanho total: cerca de 571 KB (584.858 bytes; 604 KB pela contagem de disco do sistema). Numa primeira visita o navegador baixa 8 arquivos:
 o `index.html`, 1 JavaScript (382 KB; 119 KB comprimido), 1 CSS (26 KB; 6 KB comprimido), 4 fontes `.woff2` (cerca de 86 KB no total) e a
 imagem `.webp` do logotipo. O `LICENCAS-FONTES.txt` (10,7 KB) **não** é baixado pelo navegador: é só para constar no pacote. Não é preciso publicar mais nada: o código-fonte, a pasta `node_modules` e os documentos ficam de fora.
 

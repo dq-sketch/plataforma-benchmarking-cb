@@ -10,17 +10,20 @@ const BINARIAS = new Set(['.woff', '.woff2', '.ttf', '.otf', '.eot', '.png', '.j
 
 // Estas expressões só ENCONTRAM endereços (em qualquer caixa); quem decide se o endereço é aceito é `enderecoPermitido`,
 // que lê o endereço e compara o HOST inteiro.
-// - completo: http:// ou https://
+// - completo: http://, https://, ws://, wss:// ou ftp://
 // - protocolo relativo: //host.com/... solto no texto. Exige ponto no nome do servidor e não pode vir colado a letra,
 //   número, ":", "/" ou "." (assim "a//b", "./x" e trechos em base64 não disparam).
-const COMPLETO_RE = /https?:\/\/[^\s"'`)<>\\]*/gi;
+const COMPLETO_RE = /(?:https?|wss?|ftp):\/\/[^\s"'`)<>\\]*/gi;
 const PROTOCOLO_RELATIVO_RE = /(?<![\w:/.])\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+[^\s"'`)<>\\]*/gi;
 
-// Endereços que aparecem no código mas nunca viram requisição: nomes de espaço XML (w3.org) e o texto da mensagem de
-// erro do React (react.dev/errors). Comparação pelo host EXATO (e, no react.dev, pelo caminho), nunca por pedaço de texto.
+// Endereços que aparecem no código mas nunca viram requisição: os quatro nomes de espaço XML do w3.org (caminho EXATO) e o
+// texto da mensagem de erro do React (react.dev/errors e abaixo). Comparação pelo host EXATO e pelo caminho, nunca por pedaço de texto.
 const PERMITIDOS = [
-  { host: 'www.w3.org', caminho: '/' },
-  { host: 'react.dev', caminho: '/errors' },
+  { host: 'www.w3.org', caminho: '/2000/svg', exato: true },
+  { host: 'www.w3.org', caminho: '/1999/xlink', exato: true },
+  { host: 'www.w3.org', caminho: '/1998/Math/MathML', exato: true },
+  { host: 'www.w3.org', caminho: '/XML/1998/namespace', exato: true },
+  { host: 'react.dev', caminho: '/errors', exato: false },
 ];
 
 /** Verdadeiro se o endereço tem host (e caminho) da lista de permitidos. Endereço ilegível ou com usuário@ nunca é permitido. */
@@ -35,7 +38,7 @@ export function enderecoPermitido(endereco) {
   return PERMITIDOS.some(
     (p) =>
       url.hostname === p.host &&
-      (p.caminho === '/' || url.pathname === p.caminho || url.pathname.startsWith(`${p.caminho}/`)),
+      (url.pathname === p.caminho || (!p.exato && url.pathname.startsWith(`${p.caminho}/`))),
   );
 }
 

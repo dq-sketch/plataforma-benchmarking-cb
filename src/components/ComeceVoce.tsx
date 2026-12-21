@@ -1,11 +1,13 @@
-import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useId, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { CAMPOS, type GrupoCampo } from '../data/campos';
-import { resolverConferencia } from '../lib/decisoes';
-import { derivadosDoEstado, type Acao, type Depreciacao, type EstadoPagina } from '../state/pagina';
+import type { Divergencia } from '../lib/consistencia';
+import { criarDecisao, divergenciasPendentes, resolverConferencia, type Decisao, type TipoDecisao } from '../lib/decisoes';
+import { derivadosDoEstado, reduzir, type Acao, type Depreciacao, type EstadoPagina } from '../state/pagina';
+import AvisoDivergencias from './AvisoDivergencias';
 import BotoesEstados from './BotoesEstados';
 import CaixaMarcar from './CaixaMarcar';
 import CampoNumero from './CampoNumero';
-import { BOTAO_PRINCIPAL } from './estilos';
+import { BOTAO_PRINCIPAL, BOTAO_SECUNDARIO } from './estilos';
 import LimparDados from './LimparDados';
 import MemoriaCalculo from './MemoriaCalculo';
 import MetodologiaCalculos from './MetodologiaCalculos';
@@ -45,6 +47,81 @@ export default function ComeceVoce({ estado, despachar }: Props) {
   // Conferência (GMD, CA, EB) e decisões, uma vez por mudança de estado; só com a caixa ligada.
   const conferencia = useMemo(() => resolverConferencia(estado), [estado]);
 
+  // Aviso consolidado: aberto por "Conferir meus números" ou por "Ver meus índices técnicos"; nunca a cada tecla.
+  const [aviso, setAviso] = useState<{ lista: Divergencia[]; origem: 'conferir' | 'indices' } | null>(null);
+  // Campos que o produtor foi revisar ("Confira este campo") até conferir de novo.
+  const [aRevisar, setARevisar] = useState<ReadonlySet<string>>(() => new Set());
+  // Estado em que a conferência não achou nada relevante (a nota some assim que qualquer coisa muda).
+  const [semDivergencia, setSemDivergencia] = useState<EstadoPagina | null>(null);
+  const gatilho = useRef<HTMLElement | null>(null);
+  const linkIndices = useRef<HTMLAnchorElement>(null);
+  const seguindoParaIndices = useRef(false);
+  const algoPreenchido = Object.values(estado.valores).some((t) => t.trim() !== '');
+
+  function pendentes(): Divergencia[] {
+    return divergenciasPendentes(estado, conferencia);
+  }
+
+  function abrirAviso(origem: 'conferir' | 'indices', lista: Divergencia[], origemDoFoco: HTMLElement) {
+    gatilho.current = origemDoFoco;
+    setAviso({ lista, origem });
+  }
+
+  function conferirAgora(e: MouseEvent<HTMLButtonElement>) {
+    setARevisar(new Set());
+    const lista = pendentes();
+    if (lista.length === 0) setSemDivergencia(estado);
+    else abrirAviso('conferir', lista, e.currentTarget);
+  }
+
+  // "Ver meus índices técnicos" confere antes de navegar: com pendências, o aviso abre e a ida espera ele fechar.
+  function verIndices(e: MouseEvent<HTMLAnchorElement>) {
+    if (seguindoParaIndices.current) {
+      seguindoParaIndices.current = false;
+      return;
+    }
+    const lista = pendentes();
+    if (lista.length === 0) return;
+    e.preventDefault();
+    abrirAviso('indices', lista, e.currentTarget);
+  }
+
+  function fecharAviso() {
+    const origem = aviso?.origem;
+    setAviso(null);
+    queueMicrotask(() => {
+      gatilho.current?.focus();
+      if (origem === 'indices') {
+        seguindoParaIndices.current = true;
+        linkIndices.current?.click();
+      }
+    });
+  }
+
+  function revisar(divergencias: readonly Divergencia[]) {
+    const campos = new Set(divergencias.flatMap((d) => [d.chave, ...d.entradas.map((x) => x.chave)]));
+    setARevisar(campos);
+    setAviso(null);
+    const primeiro = divergencias[0]?.entradas[0]?.chave ?? divergencias[0]?.chave;
+    queueMicrotask(() => document.querySelector<HTMLElement>(`[data-campo="${primeiro}"]`)?.focus());
+  }
+
+  // As escolhas são aplicadas em ordem, cada uma sobre o resultado da anterior: aceitar o GMD calculado muda o cálculo do CA,
+  // e a decisão sobre o CA tem de valer para o cálculo que passa a existir (senão o aviso voltaria na conferência seguinte).
+  function decidir(itens: ReadonlyArray<{ divergencia: Divergencia; tipo: TipoDecisao }>) {
+    let simulado = estado;
+    const decididos: Array<{ chave: string; decisao: Decisao }> = [];
+    for (const { divergencia, tipo } of itens) {
+      const atual = resolverConferencia(simulado).divergencias.find((d) => d.chave === divergencia.chave);
+      if (!atual || atual.gravidade !== 'relevante') continue;
+      const decisao = criarDecisao(atual, tipo, simulado.valores);
+      decididos.push({ chave: atual.chave, decisao });
+      simulado = reduzir(simulado, { tipo: 'decidir', chave: atual.chave, decisao });
+    }
+    if (decididos.length === 1) despachar({ tipo: 'decidir', ...decididos[0] });
+    else if (decididos.length > 1) despachar({ tipo: 'decidirVarias', itens: decididos });
+  }
+
   function aceitoDe(chave: string) {
     if (!Object.hasOwn(conferencia.aceitos, chave)) return undefined;
     const { decisao, divergencia } = conferencia.aceitos[chave];
@@ -69,6 +146,7 @@ export default function ComeceVoce({ estado, despachar }: Props) {
               calculado={Object.hasOwn(calculados, c.chave) ? calculados[c.chave] : undefined}
               distinguirOrigem={estado.calcularAuto}
               aceito={aceitoDe(c.chave)}
+              confira={aRevisar.has(c.chave)}
               memoria={<MemoriaCalculo chave={c.chave} estado={estado} despachar={despachar} conferencia={conferencia} calculados={calculados} />}
             />
           ))}
@@ -153,20 +231,47 @@ export default function ComeceVoce({ estado, despachar }: Props) {
               {grupo('extras', 'Operação e outros', 'Dados gerais da sua operação (capacidade, giros, raio de reposição e outros). Aparecem marcados em alguns gráficos.')}
 
               <div className="mt-10 flex flex-wrap items-center gap-3 border-t-2 border-trilha pt-6">
-                <a href="#indices" className={BOTAO_PRINCIPAL}>
+                {estado.calcularAuto && algoPreenchido && (
+                  <button type="button" className={BOTAO_SECUNDARIO} onClick={conferirAgora}>
+                    Conferir meus números
+                  </button>
+                )}
+                <a ref={linkIndices} href="#indices" className={BOTAO_PRINCIPAL} onClick={verIndices}>
                   Ver meus índices técnicos
                 </a>
                 <LimparDados
                   aoConfirmar={() => {
                     despachar({ tipo: 'limpar' });
+                    setARevisar(new Set());
                     titulo.current?.focus();
                   }}
                 />
+                {/* Região viva sempre presente: a faixa de "revisar" e a nota "nada relevante" aparecem dentro dela. */}
+                <div role="status" className="basis-full text-base font-bold empty:hidden">
+                  {aRevisar.size > 0 ? (
+                    <p data-faixa-revisar="" className="border-l-4 border-ouro-escuro pl-2">
+                      Depois de revisar, toque em Conferir meus números.
+                    </p>
+                  ) : semDivergencia === estado ? (
+                    <p className="border-l-4 border-ouro-escuro pl-2">Nenhuma divergência relevante encontrada</p>
+                  ) : null}
+                </div>
               </div>
             </>
           )}
         </div>
       </div>
+      {aviso && (
+        <AvisoDivergencias
+          divergencias={aviso.lista}
+          estado={estado}
+          despachar={despachar}
+          conferencia={conferencia}
+          aoDecidir={decidir}
+          aoRevisar={revisar}
+          aoFechar={fecharAviso}
+        />
+      )}
     </section>
   );
 }

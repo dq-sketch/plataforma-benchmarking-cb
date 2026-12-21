@@ -20,6 +20,8 @@ type Props = {
   aceito?: { valor: number; casasExibicao: number; aproximado: boolean };
   /** Memória de cálculo (`MemoriaCalculo`), desenhada sob as mensagens do campo. */
   memoria?: ReactNode;
+  /** O produtor pediu para revisar este campo (aviso de divergências): diz "Confira este campo" em texto, sem depender de cor. */
+  confira?: boolean;
 };
 
 // Um só ponto e exatamente três dígitos depois ("1.250", sem zero à esquerda): lido como decimal (1,25),
@@ -30,7 +32,7 @@ const PONTO_E_TRES_DIGITOS = /^[1-9]\d{0,2}\.\d{3}$/;
 const GRUPO_FALADO: Partial<Record<CampoDef['grupo'], string>> = { machos: 'machos', femeas: 'fêmeas' };
 
 /** Campo numérico do produtor: rótulo, unidade, ajuda, eco "Entendi: …" e a dica do 1.250. Nunca avisa de faixa. */
-export default function CampoNumero({ campo, valor, aoMudar, calculado, distinguirOrigem = false, aceito, memoria }: Props) {
+export default function CampoNumero({ campo, valor, aoMudar, calculado, distinguirOrigem = false, aceito, memoria, confira = false }: Props) {
   const id = useId();
   const idAjuda = `${id}-ajuda`;
   const idEco = `${id}-eco`;
@@ -38,6 +40,7 @@ export default function CampoNumero({ campo, valor, aoMudar, calculado, distingu
   const idCalculado = `${id}-calculado`;
   const idOrigem = `${id}-origem`;
   const idAceito = `${id}-aceito`;
+  const idConfira = `${id}-confira`;
   const [emFoco, setEmFoco] = useState(false);
   const resultado = validarEntrada(valor, campo.id);
   // Com o campo em foco, "1,", "0" ou "-" ainda podem virar número: o aviso espera o produtor sair do campo
@@ -68,6 +71,7 @@ export default function CampoNumero({ campo, valor, aoMudar, calculado, distingu
     digitadoPorVoce ? idOrigem : null,
     textoCalculado ? idCalculado : null,
     textoAceito ? idAceito : null,
+    confira ? idConfira : null,
     invalido ? idMensagem : null,
   ]
     .filter(Boolean)
@@ -89,6 +93,7 @@ export default function CampoNumero({ campo, valor, aoMudar, calculado, distingu
       <div className="mt-auto pt-2">
         <input
           id={id}
+          data-campo={campo.chave}
           type="text"
           inputMode="decimal"
           autoComplete="off"
@@ -121,6 +126,11 @@ export default function CampoNumero({ campo, valor, aoMudar, calculado, distingu
           {textoAceito && (
             <p id={idAceito} className="mt-1 border-l-4 border-dashed border-ouro-escuro pl-2 text-sm font-medium">
               {textoAceito}
+            </p>
+          )}
+          {confira && (
+            <p id={idConfira} data-confira="" className="mt-1 border-l-4 border-ouro-escuro pl-2 text-sm font-bold">
+              Confira este campo
             </p>
           )}
           {invalido && resultado.estado === 'invalido' && (

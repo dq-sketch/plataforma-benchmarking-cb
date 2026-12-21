@@ -78,6 +78,8 @@ export function useAbrirPeloEndereco(abrir: (temaId: string) => void): void {
 
     const aoMudarEndereco = () => ir(alvoDoEndereco());
     const aoClicar = (e: MouseEvent) => {
+      // Quem já tratou o clique (por exemplo, o aviso de divergências antes de "Ver meus índices técnicos") segura a ida.
+      if (e.defaultPrevented) return;
       const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
       if (!link) return;
       const id = link.getAttribute('href')?.slice(1) ?? '';

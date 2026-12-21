@@ -139,8 +139,8 @@ export function resolverConferencia(estado: EstadoDecisoes): Conferencia {
 }
 
 /** Divergências relevantes sem decisão vigente (as que o aviso consolidado mostra). Vazio com a caixa desligada. */
-export function divergenciasPendentes(estado: EstadoDecisoes): Divergencia[] {
-  return resolverConferencia(estado).divergencias.filter(
+export function divergenciasPendentes(estado: EstadoDecisoes, conferencia: Conferencia = resolverConferencia(estado)): Divergencia[] {
+  return conferencia.divergencias.filter(
     (d) => d.gravidade === 'relevante' && decisaoVigente(estado, d.chave, d.assinatura) === null,
   );
 }

@@ -28,7 +28,8 @@ describe('cálculo automático: da caixa até a régua e a frase de comparação
     abrirMeusIndices();
     await digitarPesos(userEvent.setup());
     await temFrase(/^Você: 380,0 kg/);
-    expect(document.body.textContent).not.toMatch(/calculado/i);
+    // (a ajuda da caixa fala em "valor calculado"; o que não pode existir é um resultado calculado na tela)
+    expect(document.body.textContent).not.toMatch(/Calculado pela plataforma|\(calculado/i);
   });
 
   it('marcada: o GMD calculado aparece sob o campo, na régua e na frase de comparação, marcado "(calculado)"', async () => {

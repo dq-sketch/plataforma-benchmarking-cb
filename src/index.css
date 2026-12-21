@@ -162,6 +162,42 @@
   }
 
   /*
+   * Aviso consolidado de divergências (src/components/AvisoDivergencias.tsx): janela modal sobre a página. A janela nunca passa
+   * da altura da tela; só o corpo rola, e o rodapé (as ações gerais) fica sempre à vista, em qualquer largura e tamanho de letra.
+   */
+  .aviso-fundo {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    background-color: color-mix(in srgb, var(--cor-fundo-3) 80%, transparent);
+  }
+  .aviso-janela {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 48rem;
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+  .aviso-corpo {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .aviso-rodape {
+    flex: none;
+  }
+  /* Enquanto o aviso está aberto, a página atrás não rola. */
+  html.aviso-aberto {
+    overflow: hidden;
+  }
+
+  /*
    * Gráficos de barras (src/components/graficos). A barra ocupa a largura da coluna menos a reserva
    * do número impresso; `--frac` (0 a 1) vem do componente. Valores em rem, nunca px.
    */

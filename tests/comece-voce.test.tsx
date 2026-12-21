@@ -519,7 +519,7 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
     expect(caixa()).not.toBeChecked();
     expect(caixa().closest('label')).toHaveClass('min-h-12');
     expect(caixa()).toHaveAccessibleDescription(
-      'Só calcula quando há dados suficientes e uma fórmula segura. O que você digitar nunca é trocado. O resultado é tão exato quanto os números digitados. O resultado mostra uma casa a mais que o relatório, para não perder precisão.',
+      'Só calcula quando há dados suficientes e uma fórmula segura. O que você digitar nunca é trocado. O resultado é tão exato quanto os números digitados. O resultado mostra só as casas que os números digitados sustentam e, quando fica menos exato que o relatório, vem marcado como aproximado.',
     );
     const machos = screen.getByRole('region', { name: 'Machos' });
     expect(caixa().compareDocumentPosition(machos) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -584,17 +584,19 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
     expect(document.body.textContent).not.toMatch(/dados insuficientes|falta|informe/i);
   });
 
-  it('o calculado usa uma casa a mais que o indicador (EB com 2 casas) e a descrição da regra', async () => {
+  it('o calculado mostra só as casas que a incerteza das casas digitadas sustenta (EB de 10,4 e 1,06: 147, não 147,17) e a descrição da regra', async () => {
     render(
       <Painel
         inicial={{ ...ESTADO_INICIAL, calcularAuto: true, valores: { 'machos.cms': '10,4', 'machos.gmc': '1,06' } }}
       />,
     );
+    // incerteza ≈ ±1,4 kg MS/@: nem a casa do relatório (2) nem a "a mais" (3) se sustentam; sobra o inteiro
     expect(
       screen.getByText(
-        'Calculado pela plataforma: 147,17 kg MS/@ (consumo de matéria seca (CMS) × 15 kg por arroba, dividido pelo ganho de carcaça (GMC))',
+        'Calculado pela plataforma: 147 kg MS/@ (consumo de matéria seca (CMS) × 15 kg por arroba, dividido pelo ganho de carcaça (GMC))',
       ),
     ).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/147,0|147,1/);
   });
 
   it('campo de custos, rendimento de carcaça e fêmeas sem dados nunca mostram valor calculado', async () => {

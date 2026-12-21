@@ -1,10 +1,48 @@
+// Confere que a pasta publicada (dist/) é autossuficiente: sem endereço externo, sem caminho absoluto no index.html.
+// Uso: npm run verificar-dist                    (confere ./dist)
+//      node scripts/verificar-dist.mjs <pasta>   (confere outra pasta; é assim que tests/verificar-dist.test.ts o chama)
+// Sai com código 0 se estiver tudo certo e 1 se houver problema ou se não houver <pasta>/index.html.
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { join, extname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DIST = 'dist';
 const BINARIAS = new Set(['.woff', '.woff2', '.ttf', '.otf', '.eot', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico']);
-const URL_RE = /https?:\/\/[^\s"'`)<>\\]*/g;
-const PERMITIDAS = ['www.w3.org', 'react.dev/errors'];
+
+// Estas expressões só ENCONTRAM endereços (em qualquer caixa); quem decide se o endereço é aceito é `enderecoPermitido`,
+// que lê o endereço e compara o HOST inteiro.
+// - completo: http:// ou https://
+// - protocolo relativo: //host.com/... solto no texto. Exige ponto no nome do servidor e não pode vir colado a letra,
+//   número, ":", "/" ou "." (assim "a//b", "./x" e trechos em base64 não disparam).
+const COMPLETO_RE = /https?:\/\/[^\s"'`)<>\\]*/gi;
+const PROTOCOLO_RELATIVO_RE = /(?<![\w:/.])\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+[^\s"'`)<>\\]*/gi;
+
+// Endereços que aparecem no código mas nunca viram requisição: nomes de espaço XML (w3.org) e o texto da mensagem de
+// erro do React (react.dev/errors). Comparação pelo host EXATO (e, no react.dev, pelo caminho), nunca por pedaço de texto.
+const PERMITIDOS = [
+  { host: 'www.w3.org', caminho: '/' },
+  { host: 'react.dev', caminho: '/errors' },
+];
+
+/** Verdadeiro se o endereço tem host (e caminho) da lista de permitidos. Endereço ilegível ou com usuário@ nunca é permitido. */
+export function enderecoPermitido(endereco) {
+  let url;
+  try {
+    url = new URL(endereco.startsWith('//') ? `https:${endereco}` : endereco);
+  } catch {
+    return false;
+  }
+  if (url.username !== '' || url.password !== '') return false;
+  return PERMITIDOS.some(
+    (p) =>
+      url.hostname === p.host &&
+      (p.caminho === '/' || url.pathname === p.caminho || url.pathname.startsWith(`${p.caminho}/`)),
+  );
+}
+
+/** Tira só o comentário de licença do começo do arquivo (o banner "barra-asterisco-exclamação", como o do Tailwind); qualquer outro comentário é conferido. */
+export function semBannerInicial(texto) {
+  return texto.replace(/^\s*\/\*![\s\S]*?\*\//, '');
+}
 
 function listar(dir) {
   return readdirSync(dir).flatMap((nome) => {
@@ -13,36 +51,51 @@ function listar(dir) {
   });
 }
 
-if (!existsSync(DIST) || !existsSync(join(DIST, 'index.html'))) {
-  console.error('dist/index.html não encontrado. Rode "npm run build" antes.');
-  process.exit(1);
-}
+/** Devolve os problemas de uma pasta publicada (lista vazia = tudo certo). Lança erro se não houver `index.html`. */
+export function verificarDist(pasta) {
+  if (!existsSync(pasta) || !existsSync(join(pasta, 'index.html'))) {
+    throw new Error(`${join(pasta, 'index.html')} não encontrado. Rode "npm run build" antes.`);
+  }
+  const problemas = [];
+  for (const arquivo of listar(pasta)) {
+    const ext = extname(arquivo).toLowerCase();
+    if (BINARIAS.has(ext)) continue;
+    let texto = readFileSync(arquivo, 'utf8');
+    if (ext === '.css' || ext === '.js' || ext === '.mjs') texto = semBannerInicial(texto);
 
-const problemas = [];
+    if (arquivo === join(pasta, 'index.html')) {
+      for (const m of texto.matchAll(/\b(?:src|href)\s*=\s*["']?\s*\/[^"'>\s]*/gi)) {
+        problemas.push(`${arquivo}: caminho absoluto: ${m[0]}`);
+      }
+    }
 
-for (const arquivo of listar(DIST)) {
-  if (BINARIAS.has(extname(arquivo).toLowerCase())) continue;
-  let texto = readFileSync(arquivo, 'utf8');
-  // Comentários de CSS (ex.: o banner de licença do Tailwind) não fazem requisição.
-  if (extname(arquivo).toLowerCase() === '.css') texto = texto.replace(/\/\*[\s\S]*?\*\//g, '');
-
-  if (arquivo === join(DIST, 'index.html')) {
-    for (const m of texto.matchAll(/(?:src|href)="\/[^"]*"/g)) {
-      problemas.push(`${arquivo}: caminho absoluto: ${m[0]}`);
+    const vistos = new Set();
+    for (const re of [COMPLETO_RE, PROTOCOLO_RELATIVO_RE]) {
+      for (const m of texto.matchAll(re)) {
+        const endereco = m[0];
+        if (vistos.has(endereco) || enderecoPermitido(endereco)) continue;
+        vistos.add(endereco);
+        problemas.push(`${arquivo}: endereço externo: ${endereco.slice(0, 120)}`);
+      }
     }
   }
+  return problemas;
+}
 
-  for (const m of texto.matchAll(URL_RE)) {
-    const url = m[0];
-    if (PERMITIDAS.some((p) => url.includes(`//${p}`))) continue;
-    problemas.push(`${arquivo}: endereço externo: ${url.slice(0, 120)}`);
+// Só roda como programa quando chamado direto.
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const pasta = process.argv[2] ?? 'dist';
+  let problemas;
+  try {
+    problemas = verificarDist(pasta);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
   }
+  if (problemas.length > 0) {
+    console.error('dist com problemas:');
+    for (const p of problemas) console.error(`  - ${p}`);
+    process.exit(1);
+  }
+  console.log('dist ok');
 }
-
-if (problemas.length > 0) {
-  console.error('dist com problemas:');
-  for (const p of problemas) console.error(`  - ${p}`);
-  process.exit(1);
-}
-
-console.log('dist ok');

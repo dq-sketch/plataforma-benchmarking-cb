@@ -1,0 +1,159 @@
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readdirSync, rmSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+// O verificador é chamado como o TI o chamaria (`node scripts/verificar-dist.mjs <pasta>`), numa cópia temporária de um
+// dist mínimo, para que o teste não dependa de "npm run build" e possa adulterar os arquivos à vontade.
+const SCRIPT = join(process.cwd(), 'scripts', 'verificar-dist.mjs');
+const INDEX = '<!doctype html><html><head><script type="module" crossorigin src="./assets/app.js"></script><link rel="stylesheet" href="./assets/app.css"></head><body><div id="root"></div></body></html>';
+const BANNER_TAILWIND = '/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */\n';
+const JS_LIMPO = 'const a="http://www.w3.org/2000/svg",b=`https://react.dev/errors/${1}`;export{a,b};';
+const CSS_LIMPO = `${BANNER_TAILWIND}@font-face{font-family:Anton;src:url(./anton.woff2)format("woff2")}body{margin:0}`;
+
+let pasta: string;
+beforeEach(() => {
+  pasta = mkdtempSync(join(tmpdir(), 'verificar-dist-'));
+  mkdirSync(join(pasta, 'assets'));
+  writeFileSync(join(pasta, 'index.html'), INDEX);
+  writeFileSync(join(pasta, 'assets', 'app.js'), JS_LIMPO);
+  writeFileSync(join(pasta, 'assets', 'app.css'), CSS_LIMPO);
+});
+afterEach(() => rmSync(pasta, { recursive: true, force: true }));
+
+function rodar(dir = pasta) {
+  const r = spawnSync(process.execPath, [SCRIPT, dir], { encoding: 'utf8' });
+  return { codigo: r.status, saida: `${r.stdout}${r.stderr}` };
+}
+const alterar = (arquivo: string, texto: string) => appendFileSync(join(pasta, arquivo), texto);
+
+describe('verificar-dist', () => {
+  it('um dist limpo passa, com o banner do Tailwind (que cita um endereço) e os endereços permitidos', () => {
+    const r = rodar();
+    expect(r.saida).toContain('dist ok');
+    expect(r.codigo).toBe(0);
+  });
+
+  it('o dist de verdade (se existir) também passa quando passado por caminho', () => {
+    const r = rodar(join(process.cwd(), 'dist'));
+    // sem `npm run build` antes não há dist; o que importa é que, havendo, o verificador aceite
+    if (r.saida.includes('não encontrado')) return;
+    expect(r.codigo).toBe(0);
+  });
+
+  it('endereço externo no JS → falha e mostra qual', () => {
+    alterar('assets/app.js', 'fetch("https://analytics.example.com/x");');
+    const r = rodar();
+    expect(r.codigo).toBe(1);
+    expect(r.saida).toContain('https://analytics.example.com/x');
+  });
+
+  it('endereço externo no CSS (fora do banner) → falha', () => {
+    alterar('assets/app.css', '@import url(https://fonts.googleapis.com/css2?family=Anton);');
+    expect(rodar().codigo).toBe(1);
+  });
+
+  it('endereço externo no index.html → falha', () => {
+    writeFileSync(join(pasta, 'index.html'), INDEX.replace('</head>', '<script src="https://cdn.example.com/a.js"></script></head>'));
+    expect(rodar().codigo).toBe(1);
+  });
+
+  it('protocolo relativo //cdn.example.com/x.js no JS, no CSS e no HTML → falha', () => {
+    alterar('assets/app.js', 'const s=document.createElement("script");s.src="//cdn.example.com/x.js";');
+    expect(rodar().saida).toContain('//cdn.example.com/x.js');
+    expect(rodar().codigo).toBe(1);
+  });
+
+  it('protocolo relativo no CSS → falha', () => {
+    alterar('assets/app.css', '.a{background:url(//cdn.example.com/x.png)}');
+    expect(rodar().codigo).toBe(1);
+  });
+
+  it('protocolo relativo no HTML → falha', () => {
+    writeFileSync(join(pasta, 'index.html'), INDEX.replace('</head>', '<link rel="stylesheet" href="//cdn.example.com/x.css"></head>'));
+    const r = rodar();
+    expect(r.codigo).toBe(1);
+    expect(r.saida).toContain('cdn.example.com');
+  });
+
+  it('HTTP:// em maiúsculas → falha', () => {
+    alterar('assets/app.js', 'const u="HTTP://Tracker.Example.com/p";');
+    const r = rodar();
+    expect(r.codigo).toBe(1);
+    expect(r.saida).toMatch(/HTTP:\/\/Tracker\.Example\.com/);
+  });
+
+  it('o banner só vale no começo: um comentário /*! ... */ no meio do CSS com endereço → falha', () => {
+    alterar('assets/app.css', '\n/*! https://evil.example.com/tracker.js */');
+    expect(rodar().codigo).toBe(1);
+  });
+
+  it('um comentário comum /* ... */ com endereço, mesmo no começo → falha (só o banner /*! */ é ignorado)', () => {
+    writeFileSync(join(pasta, 'assets', 'app.css'), '/* https://evil.example.com/a.css */\nbody{margin:0}');
+    expect(rodar().codigo).toBe(1);
+  });
+
+  it('o banner de licença no começo de um JS também é ignorado', () => {
+    writeFileSync(join(pasta, 'assets', 'app.js'), `/*! lib v1 | MIT | https://example.com/lib */\n${JS_LIMPO}`);
+    expect(rodar().codigo).toBe(0);
+  });
+
+  it('lista de permitidos compara o host inteiro, não um pedaço do endereço', () => {
+    for (const falso of [
+      'https://www.w3.org.evil.com/x',
+      'https://evil.com/www.w3.org/2000/svg',
+      'https://evil.com/?u=//www.w3.org',
+      'https://www.w3.org@evil.com/',
+      'https://react.dev.evil.com/errors/1',
+      'https://react.dev/outra-coisa',
+      'https://notreact.dev/errors/1',
+    ]) {
+      writeFileSync(join(pasta, 'assets', 'app.js'), `const u="${falso}";`);
+      const r = rodar();
+      expect(r.codigo, falso).toBe(1);
+    }
+  });
+
+  it('os permitidos de verdade continuam passando, também em maiúsculas no host', () => {
+    writeFileSync(join(pasta, 'assets', 'app.js'), 'const a="http://WWW.W3.ORG/2000/svg",b="https://react.dev/errors/418?args[]=x";');
+    expect(rodar().codigo).toBe(0);
+  });
+
+  it('caminho absoluto no index.html → falha; caminho relativo passa', () => {
+    writeFileSync(join(pasta, 'index.html'), INDEX.replace('./assets/app.js', '/assets/app.js'));
+    const r = rodar();
+    expect(r.codigo).toBe(1);
+    expect(r.saida).toContain('caminho absoluto');
+  });
+
+  it('"//" dentro de caminhos e de dados em base64 não gera alarme falso', () => {
+    alterar('assets/app.js', 'const p="./assets//x.png",d="data:image/webp;base64,AAAA//BBBB//ccc.dddd";');
+    expect(rodar().codigo).toBe(0);
+  });
+
+  it('pasta sem index.html → falha com mensagem clara', () => {
+    for (const f of readdirSync(pasta)) rmSync(join(pasta, f), { recursive: true });
+    const r = rodar();
+    expect(r.codigo).toBe(1);
+    expect(r.saida).toContain('index.html não encontrado');
+  });
+
+  it('arquivos binários (fontes, imagens) não são lidos como texto', () => {
+    writeFileSync(join(pasta, 'assets', 'f.woff2'), Buffer.from('https://evil.example.com//cdn.example.com', 'utf8'));
+    expect(rodar().codigo).toBe(0);
+  });
+
+  it('cópia do dist de verdade adulterada com um endereço externo falha', () => {
+    const real = join(process.cwd(), 'dist');
+    const copia = join(pasta, 'copia');
+    try {
+      cpSync(real, copia, { recursive: true });
+    } catch {
+      return; // sem build
+    }
+    const js = readdirSync(join(copia, 'assets')).find((f) => f.endsWith('.js'))!;
+    appendFileSync(join(copia, 'assets', js), '\nfetch("https://analytics.example.com/x");');
+    expect(rodar(copia).codigo).toBe(1);
+  });
+});

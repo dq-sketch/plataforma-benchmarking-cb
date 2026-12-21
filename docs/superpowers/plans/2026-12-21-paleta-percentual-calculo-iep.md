@@ -81,6 +81,144 @@ Fêmeas: sem IEP; o bloco usa só os campos de machos e custos, e diz isso.
 
 ---
 
+
+## Decisões do cliente — rodada 2 (2026-12-21, mensagem "Quero avançar com as funcionalidades…"; vinculantes)
+
+A. **Paleta (revisão)**: nem todo fundo deve ser verde. Interface equilibrada: **áreas de fundo claro** e verdes na identidade, na navegação e nos destaques. Contraste e legibilidade não se sacrificam. "Você" continua dourado e consistente em gráficos, tabelas e comparações. (Ajusta o resultado da Tarefa 1, que deixou a página toda sobre verde.)
+B. **Privacidade**: texto claro e confiável no "Comece por você", **só com o que a arquitetura sustenta**; verificar tecnicamente antes (sem envio, sem telemetria, sem identidade).
+C. **Percentual**: como na Tarefa 2 (feita). Mediana continua como referência complementar.
+D. **Cálculo**: como na Tarefa 3, mais: arroba de 15 kg **documentada na metodologia** (visível ao produtor e nos guias); resultado calculado a partir de números arredondados (GMC com 1 casa, etc.) **identificado como aproximado**; **não apresentar precisão maior que a dos dados de origem** (isto **revisa o Ruling 6**: casas+1 vira "precisão pela incerteza propagada", Tarefa 5).
+E. **Inconsistências**: memória de cálculo permanente e acessível, **um único pop-up consolidado** com todas as divergências relevantes, decisões **individuais** por indicador (A revisar / B usar o calculado / C manter o informado) e três ações gerais (Revisar todos / Utilizar todos os calculados / Manter todos os informados); tolerâncias por indicador, justificadas e documentadas; linguagem sem acusar erro ("possível divergência", "os valores não fecham com o cálculo da plataforma", "confira as informações utilizadas"); nenhum valor original perdido; decisões registradas; sem repetir o aviso se nada mudou; recalcular e reverificar quando um dado da fórmula muda; sem ciclos; sem pop-ups em sequência; pop-up com rolagem própria e botões sempre acessíveis; se não houver divergência relevante, o pop-up não aparece.
+F. **IEP**: como na Tarefa 4, com mediana, mínimo, máximo, médias dos três grupos, nota metodológica curta, "Você" dourado; só machos.
+G. **Botão "Voltar para o topo"**: aparece só depois de rolar uma distância relevante; posição que não cubra conteúdo; rolagem suave (respeitando "reduzir movimento"); teclado e leitor de tela; computador e celular.
+H. Mantidos: sem push, PR, merge ou publicação definitiva; prévia privada nova ao final; branch `claude/hopeful-ride-egvgq1`; `claude/ferramenta-benchmarking` intacta.
+
+## Rulings do controlador para a rodada 2
+
+- **Ruling 7**: a **conferência de consistência só roda com a caixa de cálculo automático ligada** (o cliente não pediu conferência para quem recusou cálculos); a ajuda da caixa diz "e conferimos se os números fecham entre si". Custo se errado: quem desligou a caixa não é avisado de divergências; trocar é uma condição.
+- **Ruling 8**: a conferência verifica **três alvos fixos por sexo**, formando uma cadeia **sem ciclos**: GMD = (PS − PE)/D (entradas PE, PS, D), CA = CMS/GMD (entradas CMS, GMD) e EB = CMS × 15/GMC (entradas CMS, GMC). Só confere quando o alvo **e** todas as entradas estão preenchidos (digitados ou com cálculo já aceito pelo produtor); valores que a plataforma preencheu sozinha em campo vazio não entram como "entrada" de conferência. As demais regras (R2–R4, R6, R7, R9, R10) só preenchem campo vazio, nunca conferem. Custo se errado: duas relações redundantes (por exemplo dias e pesos) não geram aviso próprio.
+- **Ruling 9 (tolerâncias)**: três faixas por alvo. (1) **Silêncio** se |informado − calculado| ≤ incerteza do cálculo + meia unidade da última casa digitada no alvo; a incerteza do cálculo é **propagada das casas digitadas nas entradas** (cada entrada com d casas vale ± 0,5 × 10^−d; soma e diferença somam erros absolutos; produto e quociente somam erros relativos; a arroba de 15 kg é exata). Isto torna a tolerância própria de cada indicador e de cada caso, em vez de um número único. (2) **Nota discreta** (sem pop-up) se passar da faixa (1) e a diferença relativa for ≤ **2%** do calculado. (3) **Pop-up consolidado** se passar da faixa (1) e a diferença relativa for > 2%. O 2% é um **parâmetro de produto** (constante única nomeada `LIMIAR_RELEVANCIA`), justificado como a ordem de grandeza da variação normal de pesagem, jejum, período de apuração e critérios de cada gestão; **precisa de confirmação do cliente**. Custo se errado: mais ou menos avisos; muda uma constante.
+- **Ruling 10 (decisões)**: cada decisão guarda uma **assinatura** (os textos digitados das entradas e do alvo). Se qualquer um muda, a decisão deixa de valer e a conferência roda de novo. "Usar o calculado" **não apaga o texto digitado** (`valores[chave]` permanece); o valor efetivo passa a ser o calculado, com o original, a fórmula e a decisão guardados; o produtor pode voltar ao informado. A conferência roda ao tocar em **"Conferir meus números"** e ao tocar em **"Ver meus índices técnicos"**, nunca a cada tecla. Custo se errado: o gatilho muda de lugar.
+- **Ruling 11 (privacidade)**: o texto só afirma o que a arquitetura sustenta: os números ficam no navegador do produtor, não são enviados à Scot nem a ninguém, a Scot não tem como consultá-los, a ferramenta não pede nome, e-mail nem login. A palavra "anônima" só entra se for verdadeira por construção (não há identificação nem envio). Ressalva escrita no GUIA-TI: o **site que hospeda** a página pode ter seus próprios registros de acesso e rastreadores, fora da ferramenta; a ferramenta não os controla. Custo se errado: texto mais cauteloso do que o cliente queria.
+
+## Linha do tempo das tarefas (rodada 2)
+Tarefa 4 (IEP, em andamento) → 5 (incerteza e "aproximado") → 6 (biblioteca de consistência) → 7 (estado das decisões) → 8 (memória de cálculo e metodologia na tela) → 9 (pop-up consolidado) → 10 (privacidade) → 11 (voltar ao topo) → 12 (paleta equilibrada) → 13 (verificação, documentos e prévia).
+
+---
+
+### Task 5: Precisão pela incerteza propagada e resultados "aproximados"
+
+**Files:** Modify `src/lib/derivados.ts`, `src/state/pagina.ts` (`derivadosDoEstado`), `src/lib/selecao.ts`, `src/components/CampoNumero.tsx`, `src/components/FraseVoce.tsx`, `src/components/graficos/Regua.tsx`/`Faixas.tsx`/`Barras.tsx` (rótulos), `tests/derivados.test.ts`, `tests/pagina.test.ts`, `tests/frase-voce.test.tsx`, `tests/comece-voce.test.tsx`.
+
+**Interfaces:**
+- Produces em `derivados.ts`: `Calculado` ganha `incerteza: number` (meia-largura absoluta) e `aproximado: boolean`; `casasDigitadas(texto: string): number` (nº de casas decimais do texto digitado; aceita vírgula ou ponto; "380" = 0); `casasDeExibicao(valor: number, incerteza: number, casasIndicador: number): number` = `min(casasIndicador + 1, max(0, ceil(−log10(2 × incerteza))))`; `aproximado` = `incerteza > 0,5 × 10^−casasIndicador` (a incerteza já é maior que meia unidade da casa que o relatório usa para esse indicador). Entradas passam a vir com seu texto (para ler as casas); a conta usa números sem arredondar e propaga incerteza (soma/diferença: soma de incertezas absolutas; produto/quociente: soma de incertezas relativas; constante 15 exata).
+- O valor guardado/mostrado/comparado de um calculado é arredondado a `casasDeExibicao` (mesma função em todo lugar, meio para longe do zero com folga 1e-9; zero ou não finito = descartado). **Substitui o "casas+1" do Ruling 6.** Quando `aproximado`, a tela mostra "≈" antes do número e a palavra "aproximado" em texto ("Calculado pela plataforma (aproximado): ≈ 147"), e a frase de comparação mostra "≈" antes do percentual e "Você (calculado, aproximado)".
+- Consumes: `calcularDerivados`, `arredondarCalculado` (substituída).
+
+- [ ] **Step 1: Testes que falham**: casos de um lote com incerteza conhecida. GMD de PE 380, PS 551,2, D 108 (inteiros e uma casa): incerteza ≈ 0,0079 → 2 casas, não aproximado, valor 1,59. EB de CMS 10,4 e GMC 1,1: incerteza relativa 0,48% + 4,5% ≈ 5% → ≈ ±7,4; mostra "≈ 147" (0 casas), `aproximado` true. EB de CMS 10,43 e GMC 1,06 (duas casas): incerteza menor, mostra 1 casa. CA de CMS 10,4 e GMD 1,6 → 6,5 aproximado. `casasDigitadas("1,16")=2`, `("380")=0`, `("1.250")` tratado como o resto do projeto trata (ver `validacao.ts`). A tela: o exemplo GMC 1,16 contra média 1,1 continua mostrando "5% acima da média" (valor guardado sem perder a precisão que os dados permitem; ≈ quando aproximado).
+- [ ] **Step 2: Implementar** a propagação e a regra de exibição; ligar `aproximado`/`incerteza` até `ctx.origem`/`ctx.valor` (um objeto `ctx.detalhe(chave)` com `{ origem, aproximado, incerteza, casasExibicao }` é suficiente).
+- [ ] **Step 3: UI**: "≈", "aproximado" em texto (nunca só em cor), em campo, frase, régua, faixas e barras.
+- [ ] **Step 4: `npm test`, `npm run typecheck` verdes. Step 5: Commit** `feat: calculados com precisão pela incerteza propagada e marcados como aproximados`.
+
+---
+
+### Task 6: Biblioteca de conferência de consistência (sem tela)
+
+**Files:** Create `src/lib/consistencia.ts`, `tests/consistencia.test.ts`.
+
+**Interfaces:**
+- `export const LIMIAR_RELEVANCIA = 0.02;` (Ruling 9, com comentário de justificativa).
+- `export type Gravidade = 'silencio' | 'discreta' | 'relevante';`
+- `export interface Divergencia { chave: string /* alvo, ex.: "machos.gmd" */; regra: 'R1' | 'R5' | 'R8'; sexo: 'machos' | 'femeas'; nome: string; unidade: string; informado: number; calculado: number; calculadoExibicao: number; casasExibicao: number; diferenca: number /* relativa, (informado/calculado − 1) */; incerteza: number; aproximado: boolean; gravidade: Gravidade; formula: string /* texto em português */; entradas: { chave: string; nome: string; valor: number; unidade: string }[]; assinatura: string; }`
+- `export function conferirConsistencia(valores: Readonly<Record<string, string>>, efetivos: Readonly<Record<string, number | null>>): Divergencia[]` — três alvos fixos por sexo (Ruling 8), na ordem GMD, CA, EB; só gera quando alvo e entradas estão presentes e válidos; calcula `diferenca`, `incerteza` (propagada das casas digitadas, como na Tarefa 5) e a gravidade pelas três faixas do Ruling 9; devolve também as de gravidade `silencio`/`discreta` (a tela filtra), na ordem machos antes de fêmeas.
+- `export function assinaturaDe(valores: Readonly<Record<string, string>>, chaves: string[]): string`.
+- Texto das fórmulas em português (uma tabela `FORMULAS`): GMD "(peso de saída − peso de entrada) ÷ dias de cocho"; CA "consumo de matéria seca ÷ ganho médio diário"; EB "consumo de matéria seca × 15 ÷ ganho de carcaça (arroba = 15 kg de carcaça)".
+
+- [ ] **Step 1: Testes que falham**: o exemplo do cliente (GMD informado 1,60 contra PE 380, PS 540, D 108 → calculado 1,4815, diferença +8,0% → `relevante`); GMD informado 1,5 contra calculado 1,4815 → dentro da incerteza ou discreta conforme as casas (calcular no teste, não presumir); CA informado 6,8 com CMS 10,4 e GMD 1,6 (6,5) → classificar pela regra; EB 145 com CMS 10,4 e GMC 1,1 (141,8; incerteza grande) → `silencio`; arredondamento puro (GMD informado 1,6 contra 1,5866) → `silencio`; faltando qualquer entrada → nenhuma divergência para o alvo; sexos isolados; **ausência de ciclo**: nenhum alvo é entrada de si mesmo nem de um alvo que dependa dele (teste de grafo sobre a tabela de regras); alterar uma entrada muda a `assinatura`; nenhuma divergência de custos, RC ou GMC.
+- [ ] **Step 2: Implementar. Step 3: `npm test`, `npm run typecheck` verdes. Step 4: Commit** `feat: conferência de consistência entre GMD, CA e EB com tolerância pela incerteza`.
+
+---
+
+### Task 7: Estado das decisões e valor efetivo
+
+**Files:** Modify `src/state/pagina.ts`, `src/lib/selecao.ts`, `tests/pagina.test.ts`, `tests/selecao-calculo.test.ts` (ou o existente equivalente); Create `src/lib/decisoes.ts`, `tests/decisoes.test.ts`.
+
+**Interfaces:**
+- `EstadoPagina.decisoes: Record<string, Decisao>` com `Decisao = { decisao: 'usar_calculado' | 'manter'; assinatura: string; original: string; calculado: number; regra: 'R1' | 'R5' | 'R8'; formula: string }` (padrão `{}`; `sanear` aceita estado antigo sem o campo e descarta entradas malformadas; `limpar` zera).
+- Ações: `{ tipo: 'decidir'; chave: string; decisao: Decisao }`, `{ tipo: 'desfazerDecisao'; chave: string }`, `{ tipo: 'decidirVarias'; itens: Array<{ chave: string; decisao: Decisao }> }`.
+- `src/lib/decisoes.ts`: `decisaoVigente(estado, chave, assinaturaAtual): Decisao | null` (só vale se a assinatura é a mesma); `divergenciasPendentes(estado): Divergencia[]` = relevantes sem decisão vigente; `valorEfetivo(...)`.
+- `ctx.valor(chave)` devolve, nesta ordem: calculado aceito (decisão `usar_calculado` vigente) → digitado → calculado automático (caixa ligada) → nulo. `ctx.detalhe(chave)` informa `origem: 'digitado' | 'calculado' | 'aceito'`. O texto digitado em `valores` **nunca** é alterado por uma decisão.
+- Sem ciclo: a conferência usa só digitados e aceitos; aceitar GMD recalcula a conferência de CA; nada volta para trás (teste).
+
+- [ ] **Step 1: Testes que falham**: decisão vale com a mesma assinatura e deixa de valer ao mudar qualquer entrada ou o texto do alvo; "manter" silencia o pop-up mas a divergência continua acessível; "usar calculado" muda `ctx.valor` e preserva `valores[chave]`; desfazer volta ao informado; aceitar o GMD calculado altera a conferência de CA (cadeia) sem ciclo; estado antigo carrega; `limpar` zera; sessionStorage grava as decisões (JSON) e nunca o calculado no texto do campo.
+- [ ] **Step 2: Implementar. Step 3: `npm test`, `npm run typecheck`. Step 4: Commit** `feat: decisões do produtor sobre divergências, com original preservado e assinatura`.
+
+---
+
+### Task 8: Memória de cálculo e metodologia na tela
+
+**Files:** Create `src/components/MemoriaCalculo.tsx`, `src/components/MetodologiaCalculos.tsx`, `tests/memoria-calculo.test.tsx`; Modify `src/components/CampoNumero.tsx`, `src/components/ComeceVoce.tsx`, `src/lib/derivados.ts` (descrições), `tests/comece-voce.test.tsx`.
+
+**Interfaces:**
+- `MemoriaCalculo({ chave })` — componente expansível ("Ver como foi calculado", `Recolhivel`, fechado por padrão) sob o campo, **só quando existe um cálculo** para aquele indicador (preenchido pela plataforma, conferência de GMD/CA/EB, ou aceito). Mostra em lista de definições: **Informado por você** (ou "não informado"), **Calculado pela plataforma** (com ≈ e "aproximado" quando for), **Fórmula** (texto em português), **Dados usados** (cada entrada com nome, valor e unidade), **Diferença** (percentual relativo, só quando houver informado e calculado), **Decisão** (se houver: "Você escolheu manter o valor informado" etc.) e, quando `usar_calculado`, o botão "Voltar ao valor informado".
+- `MetodologiaCalculos` — bloco expansível "Como a plataforma calcula" na caixa de cálculo, em português simples: as fórmulas R1–R10 com a **arroba de 15 kg** explicitada; o que **não** é calculado e por quê (GMC a partir de pesos, rendimento de carcaça, custos, diária, custo por @); o que significa "aproximado" e a regra de precisão; as tolerâncias da conferência (silêncio / nota discreta / aviso consolidado) com o limiar de 2% e a incerteza propagada, em linguagem de produtor.
+- Nota discreta (gravidade `discreta`): uma linha sob o campo, sem pop-up: "Os valores não fecham exatamente com o cálculo da plataforma. Veja como foi calculado." (sem acusar erro).
+
+- [ ] **Step 1: Testes que falham**: memória só aparece quando há cálculo; fechada por padrão; conteúdo com os cinco itens; exemplo GMD 1,60 informado, 1,48 calculado, fórmula, entradas e diferença 8,1% (conferir o valor exato no teste: (1,60/1,4815 − 1) × 100); metodologia cita 15 kg e a lista do que não é calculado; sem hex/px; alvos ≥ 44 px; descrição acessível (`aria-controls`, `aria-expanded`).
+- [ ] **Step 2: Implementar**, reaproveitando `Recolhivel` e as classes existentes; sem poluir: tudo fechado por padrão. **Step 3: `npm test`, `npm run typecheck`. Step 4: Commit** `feat: memória de cálculo sob o campo e metodologia dos cálculos na tela`.
+
+---
+
+### Task 9: Aviso consolidado de divergências
+
+**Files:** Create `src/components/AvisoDivergencias.tsx`, `tests/aviso-divergencias.test.tsx`; Modify `src/components/ComeceVoce.tsx`, `src/App.tsx` (se o estado do aviso precisar subir), `src/index.css` (classes do diálogo, tokens existentes), `tests/comece-voce.test.tsx`, `tests/app-pagina.test.tsx`.
+
+**Interfaces:**
+- `AvisoDivergencias({ divergencias, aoDecidir, aoRevisar, aoFechar })` — diálogo modal (`role="dialog"`, `aria-modal="true"`, `aria-labelledby`/`aria-describedby`, foco preso, `Esc` fecha sem decidir, foco volta ao botão que abriu): título **"Encontramos possíveis divergências nos dados informados"**; texto "Os valores abaixo não fecham com o cálculo realizado pela plataforma. Isso pode vir de critérios de pesagem, período de apuração ou arredondamentos. Confira as informações utilizadas e decida o que fazer com cada indicador."; **um bloco por divergência** (nome do indicador e do sexo em texto, tabela Informado por você / Calculado pela plataforma (≈ quando aproximado) / Diferença, memória de cálculo expansível e três botões individuais **"Revisar os dados"**, **"Usar o valor calculado"**, **"Manter o valor informado"** — a decisão tomada aparece no bloco em texto); corpo com rolagem própria (`overflow-y-auto`, altura limitada à janela) e **rodapé fixo** com **"Revisar todos"**, **"Utilizar todos os calculados"**, **"Manter todos os informados"** e "Decidir depois" (fecha). Nenhum botão fica fora da tela a 360 px nem com letra 200%; alvos ≥ 44 px.
+- Gatilhos em `ComeceVoce`: botão **"Conferir meus números"** (só com a caixa ligada e algo preenchido) e o botão **"Ver meus índices técnicos"** (confere antes de navegar; se houver divergência relevante sem decisão vigente, abre o aviso; ao fechar, segue para o destino). Nunca a cada tecla. Nunca vários diálogos em sequência: o diálogo lista **todas** as divergências relevantes pendentes de uma vez.
+- "Revisar os dados" / "Revisar todos": fecha o diálogo, abre o painel e **leva o foco ao primeiro campo da fórmula** (e destaca com texto "Confira este campo" os campos usados, sem cor só), mostrando uma faixa "Depois de revisar, toque em Conferir meus números." — a nova verificação é a mesma ação de conferir. Se não houver mais divergência relevante, o diálogo não abre.
+- "Usar o valor calculado" / "Manter o valor informado" (individuais e gerais) despacham `decidir`/`decidirVarias` (Tarefa 7), sem mexer no texto digitado; "Utilizar todos" e "Manter todos" valem para **as divergências relevantes pendentes** listadas no diálogo.
+- Linguagem: nunca "incorreto", "errado", "erro".
+
+- [ ] **Step 1: Testes que falham** (comportamento, via App): (a) com 3 divergências relevantes aparece **um** diálogo com os 3 blocos; (b) nenhuma divergência relevante → sem diálogo, só nota discreta quando for o caso; (c) decidir um item individualmente não afeta os outros; (d) cada ação geral aplica a todas as pendentes e fecha; (e) "Revisar" fecha e foca o campo certo; depois de corrigir os dados, "Conferir meus números" roda de novo e o diálogo some se tudo fechou, ou volta com as divergências que restarem; (f) a decisão "manter" não reabre o diálogo na próxima conferência com os mesmos dados e reabre se um dado da fórmula mudar; (g) `Esc` e foco: preso dentro, volta ao botão de origem; (h) rolagem interna e botões do rodapé sempre visíveis (capturas a 360 e 1280 px, também com letra 150% e 200%); (i) nenhum texto do diálogo contém "incorreto", "errado" ou "erro de digitação".
+- [ ] **Step 2: Implementar. Step 3: `npm test`, `npm run typecheck`, capturas. Step 4: Commit** `feat: aviso consolidado de divergências com decisões individuais e ações gerais`.
+
+---
+
+### Task 10: Privacidade verdadeira, com guarda técnica
+
+**Files:** Modify `src/components/ComeceVoce.tsx` (texto), `src/components/Rodape.tsx` se citar privacidade, `GUIA-TI.md`, `README.md`; Create `tests/privacidade.test.ts`.
+
+- [ ] **Step 1: Auditoria (mostrar no relatório, com comandos e saídas)**: procurar em `src`, `index.html`, `dist` e `package.json` por `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `navigator.sendBeacon`, `EventSource`, `<img src` e `<script src` externos, `localStorage`, `document.cookie`, `indexedDB`, bibliotecas de analytics (`gtag`, `ga(`, `analytics`, `hotjar`, `matomo`, `plausible`, `sentry`), `import(` com URL; conferir o que `npm run verificar-dist` já barra; conferir onde o estado é guardado (`sessionStorage`, só no navegador, só na aba) e o que é guardado (números digitados, estados, depreciação, decisões; nunca identidade). Registrar a conclusão: o que **pode** ser afirmado e o que **não** (o site anfitrião pode ter rastreadores e registros de acesso próprios, fora da ferramenta).
+- [ ] **Step 2: Texto** (substitui "Nada sai do seu aparelho."), revisado em português natural e verdadeiro, na linha de: **"Seus números ficam só no seu aparelho. Eles não são enviados à Scot nem a ninguém, e ninguém consegue consultá-los. A ferramenta não pede nome, e-mail nem login. Ao fechar esta aba, eles somem."** (confirme cada frase contra a auditoria; se alguma não se sustentar, tire ou ajuste; a palavra "anônima" só entra se houver como justificar; "ao fechar a aba somem" só se `sessionStorage` for a única forma de guarda). Posição: no início do painel "Comece por você", visível sem abrir nada. Repetir a mesma ideia, mais curta, junto ao botão "Limpar meus dados".
+- [ ] **Step 3: Guarda automatizada** `tests/privacidade.test.ts`: varre `src` e `index.html` e falha se aparecer qualquer item da lista da auditoria; falha se `localStorage` ou `document.cookie` aparecerem; confere que o texto da página não promete o que a auditoria não sustenta (lista de frases proibidas: "criptograf", "servidor seguro", "armazenado com segurança", "anonimiz"); confere que `sessionStorage` só é lido/escrito em `src/state/pagina.ts` e `src/App.tsx` dentro de `try/catch`.
+- [ ] **Step 4: Documentos**: `GUIA-TI.md` e `README.md` com a mesma descrição e a ressalva do site anfitrião; orientação à TI de **não** acrescentar rastreadores dentro da ferramenta.
+- [ ] **Step 5: `npm test`, `npm run typecheck`, `npm run build && npm run verificar-dist`. Step 6: Commit** `feat: texto de privacidade verdadeiro e guarda técnica contra envio de dados`.
+
+---
+
+### Task 11: Botão "Voltar para o topo"
+
+**Files:** Create `src/components/VoltarAoTopo.tsx`, `src/lib/useRolagem.ts`, `tests/voltar-ao-topo.test.tsx`; Modify `src/App.tsx`, `src/index.css` (posição e aparência com tokens), `scripts/capturas.mjs`.
+
+**Interfaces:** `useRolouAlem(distancia: number): boolean` (ouve `scroll` passivo, atualiza só quando cruza o limite). `VoltarAoTopo` — `<button type="button" aria-label="Voltar para o topo da página">` com seta (SVG `currentColor` + texto "Topo" visível), fixo no **canto inferior direito**, afastado das bordas e acima do `env(safe-area-inset-bottom)`; aparece depois de **rolar mais de 1,5 tela** (ou 800 px, o que for menor — constante nomeada) e some no topo (`hidden`/não renderizado, não só transparente, para não ficar no foco); ao clicar, rola ao topo com `behavior: 'smooth'` **só se** `prefers-reduced-motion: no-preference`, senão `auto`, e **leva o foco para o início** (`h1`/primeiro link com `tabIndex={-1}`). Alvo ≥ 48 px, contraste ≥ 4,5:1 (token), foco visível, não cobre a barra nem o campo de busca nem botões fixos; no celular não cobre o botão "Buscar"/"Meus dados" (que ficam no alto) nem a caixa do aviso (o diálogo tem `z-index` acima).
+- [ ] **Step 1: Testes que falham**: invisível no topo e logo após pequenas rolagens; aparece depois do limite; some ao voltar; clique chama `window.scrollTo` com `{ top: 0, behavior: 'smooth' }` (e `auto` com movimento reduzido); foco vai ao início; nome acessível; navegação por teclado (Tab alcança, Enter/Espaço ativam); não aparece com o diálogo aberto por cima (o diálogo cobre, foco preso). Capturas a 360 e 1280 px (rolando): não cobre rodapé nem "Ver meus índices técnicos"; em letra 200% não causa rolagem horizontal.
+- [ ] **Step 2: Implementar. Step 3: `npm test`, `npm run typecheck`. Step 4: Commit** `feat: botão para voltar ao topo da página`.
+
+---
+
+### Task 12: Paleta equilibrada: fundo claro, verde na identidade e na navegação
+
+**Files:** Modify `src/index.css` (tokens e regras), componentes que dependam do fundo escuro da página (`src/App.tsx`, `Cabecalho.tsx`, `BarraTopo.tsx`, `Tema.tsx`, `Recolhivel.tsx`, `CartoesDestaque.tsx`, `Rodape.tsx`, `Busca.tsx`, `ComeceVoce.tsx`) só com classes de token; `tests/contraste.test.ts`, `tests/tema.test.ts`; `scripts/capturas.mjs`.
+
+- [ ] **Step 1: Direção** (proposta; aprovada pelo cliente com "equilibrada"): **fundo da página claro** (branco ou um cinza-esverdeado muito claro, por exemplo `#F4F7F5`); **cabeçalho, barra fixa de temas, título dos temas, cartões de destaque e rodapé em verde** (`#1f4836` e `#284e3c`) com texto branco; **cartões, gráficos, tabelas e campos em branco** com texto preto; dourado `#d39136` para o "Você", para o item ativo da barra e para filetes; `#c1802a` para contornos e apoios (já com uso: cumpre o minor "ouro-escuro sem uso"). Nada de bloco grande de verde atrás de conteúdo extenso: o verde marca a **estrutura** (cabeçalho, barra, cabeça de cada tema, cartões de destaque), a leitura longa fica sobre claro.
+- [ ] **Step 2: Tokens**: separar o que hoje mistura "fundo da página" com "fundo escuro de componente" (por exemplo `--cor-pagina` e `--cor-texto-pagina` novos, mantendo `--cor-fundo`, `-fundo-2`, `-fundo-3` e `--cor-texto` para os blocos verdes) e migrar os `.tsx` com classes de token; **sem hex em `.tsx`**.
+- [ ] **Step 3: Contraste**: atualizar `tests/contraste.test.ts` com todos os pares novos (texto preto e verde sobre o fundo claro ≥ 4,5:1; branco sobre verde ≥ 4,5:1; dourado sobre verde ≥ 3:1 como gráfico; anel de foco em claro e em verde; links; bordas ≥ 3:1), sem afrouxar nada.
+- [ ] **Step 4: Capturas** (360, 768, 1280; letra 100%/200%; página fechada, tema aberto, painel preenchido, diálogo): conferir que a página **não** é toda verde, que o "Você" salta aos olhos e que a barra e os temas continuam claros de achar. `node scripts/capturas.mjs` sem erro.
+- [ ] **Step 5: `npm test`, `npm run typecheck`, `npm run build && npm run verificar-dist`. Step 6: Commit** `feat: paleta equilibrada com fundo claro e verde na identidade e na navegação`.
+
+---
+
 ### Task 1: Paleta verde e dourado, com o "Você" em destaque
 
 **Files:**
@@ -164,7 +302,7 @@ Fêmeas: sem IEP; o bloco usa só os campos de machos e custos, e diz isso.
 
 ---
 
-### Task 5: Verificação completa, documentação e prévia
+### Task 13: Verificação completa, documentação e prévia
 
 **Files:** Modify `scripts/capturas.mjs`, `GUIA-TI.md`, `README.md`, `CONTEXT.md`, `docs/superpowers/ledger/…` (cópia durável). `CLAUDE.md` **não** é alterado sem aval do cliente (pergunta na entrega).
 

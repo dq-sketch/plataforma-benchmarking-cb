@@ -133,6 +133,21 @@ export const CORRECOES_TEXTO: readonly CorrecaoTexto[] = [
     para: 'Raio médio por faixa de capacidade estática. Sua faixa, se informada, aparece em vermelho.',
     motivo: 'A página não reproduz a "regra de bolso" (regressão do raio por porte) nem estima o raio esperado: a nota fala só das barras por faixa.',
   },
+  // ---- pessoas: singular quando o produtor digita 1 (o HTML escreve sempre o plural) ----
+  {
+    id: 'um-colaborador-singular',
+    de: /Você informou 1 colaboradores/g,
+    para: 'Você informou 1 colaborador',
+    motivo: 'Com 1 colaborador o texto do HTML sairia "1 colaboradores"; a página usa o singular (Tabela 39).',
+    provaNoHtml: 'colaboradores no confinamento.',
+  },
+  {
+    id: 'uma-cabeca-singular',
+    de: /Você tem 1 cabeças por colaborador/g,
+    para: 'Você tem 1 cabeça por colaborador',
+    motivo: 'Com 1 cabeça por colaborador o texto do HTML sairia "1 cabeças"; a página usa o singular (Figura 129).',
+    provaNoHtml: 'cabeças por colaborador.',
+  },
   // ---- IEP: o enquadramento do produtor nos grupos não entra (decisão do cliente, Task 12) ----
   {
     id: 'nota-tabela-24-sem-iep-pessoal',

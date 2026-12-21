@@ -28,6 +28,7 @@ const TABELA_39 = definirFigura({
       <>
         A equipe do confinamento cresce em degraus: até 5 mil cabeças, 3 a 5 pessoas; acima de 10 mil, 25 a 30.
         {colaboradores !== null &&
+          // Singular com 1 (o HTML escreve sempre o plural): correção `um-colaborador-singular` em correcoes-texto.ts.
           ` Você informou ${inteiro(colaboradores)} ${Math.round(colaboradores) === 1 ? 'colaborador' : 'colaboradores'} no confinamento.`}
       </>
     );
@@ -69,6 +70,7 @@ const FIGURA_129 = definirFigura({
       <>
         A escala aumenta a produtividade da equipe: de <strong>810</strong> cabeças por pessoa nos menores para{' '}
         <strong>2.407</strong> nos acima de 20 mil. A faixa de 3 a 5 mil foge à regra, com 1.911.
+        {/* Singular com 1 (o HTML escreve sempre o plural): correção `uma-cabeca-singular` em correcoes-texto.ts. */}
         {voce !== null && ` Você tem ${inteiro(voce)} ${Math.round(voce) === 1 ? 'cabeça' : 'cabeças'} por colaborador.`}
       </>
     );

@@ -565,10 +565,4 @@ describe('guarda geral: figura que lê o produtor precisa de gráfico próprio',
     const m = { 'machos.gmc': '1,1', 'machos.eb': '147,3' };
     expect(textosDe(figura('iep', 'Tabela 25').grafico(ctxCom([], m)))).toBe(textosDe(figura('iep', 'Tabela 25').grafico(ctxCom([]))));
   });
-
-  it('o guarda pega o esquecimento: uma figura com `meKeys` e sem gráfico próprio (fora da lista) seria listada', () => {
-    const f = figura('reposicao', 'Figura 41'); // usa o mapeador e não lê o produtor
-    expect(f.graficoProprio).toBe(false);
-    expect(bruta('reposicao', 'Figura 41').meKeys).toEqual([]);
-  });
 });

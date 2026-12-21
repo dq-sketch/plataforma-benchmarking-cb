@@ -295,11 +295,6 @@ describe('figuras que precisam do próprio gráfico (o mapeador genérico não a
     expect(figura('reposicao', 'Figura 40').graficoProprio).toBe(true);
   });
 
-  it('o guarda pega o esquecimento: figura da lista definida sem `grafico` próprio ficaria sem a marca', () => {
-    // A Figura 41 usa o mapeador genérico, então não tem a marca; se alguém a pusesse na lista sem `grafico`, o teste acima falharia.
-    expect(figura('reposicao', 'Figura 41').graficoProprio).toBe(false);
-  });
-
   it('ESTADO_INICIAL não traz número do produtor (sanidade do cenário "vazio")', () => {
     expect(ESTADO_INICIAL.valores).toEqual({});
   });

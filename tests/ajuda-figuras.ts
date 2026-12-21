@@ -96,5 +96,7 @@ export const doHtml = (texto: string): string => corrigirTexto(normalizar(texto)
 /**
  * Para GMD e GMC: o HTML imprimia 2 casas ("1,60"); o relatório e a ferramenta usam 1 ("1,6", revisão 2, item 3). Tira o
  * zero a mais depois da correção de texto. Vale só para os gabaritos dessas duas métricas.
+ * As casas que a ferramenta mostra (1 nos indicadores técnicos, 2 nos custos) são fixadas, uma a uma e contra o relatório
+ * oficial, por tests/casas-relatorio.test.tsx; esta função só alinha o gabarito do HTML a elas.
  */
 export const doHtmlComCasasDoRelatorio = (texto: string): string => doHtml(texto).replace(/(\d,\d)0(?!\d)/g, '$1');

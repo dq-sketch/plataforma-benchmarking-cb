@@ -37,8 +37,11 @@ describe('CAPITULOS', () => {
 function montar(props: Partial<Parameters<typeof BarraTopo>[0]> = {}) {
   const aoIrParaMeusDados = vi.fn();
   const aoAbrirTema = vi.fn();
-  render(<BarraTopo temas={TEMAS} ativo={null} ufs={[]} aoAbrirTema={aoAbrirTema} aoIrParaMeusDados={aoIrParaMeusDados} {...props} />);
-  return { aoIrParaMeusDados, aoAbrirTema, nav: screen.getByRole('navigation', { name: 'Temas' }) };
+  const aoBuscar = vi.fn();
+  render(
+    <BarraTopo temas={TEMAS} ativo={null} ufs={[]} aoAbrirTema={aoAbrirTema} aoIrParaMeusDados={aoIrParaMeusDados} aoBuscar={aoBuscar} {...props} />,
+  );
+  return { aoIrParaMeusDados, aoAbrirTema, aoBuscar, nav: screen.getByRole('navigation', { name: 'Temas' }) };
 }
 
 describe('BarraTopo', () => {
@@ -74,6 +77,17 @@ describe('BarraTopo', () => {
     const { nav } = montar();
     for (const a of within(nav).getAllByRole('link')) expect(a).toHaveClass('min-h-12');
     expect(screen.getByRole('button', { name: 'Meus dados' })).toHaveClass('min-h-12');
+    expect(screen.getByRole('button', { name: 'Buscar' })).toHaveClass('min-h-12', 'min-w-12');
+  });
+
+  it('o botão "Buscar" avisa que se quer buscar, fica fora da lista de temas e antes do botão de estados', async () => {
+    const { aoBuscar, nav, aoIrParaMeusDados } = montar();
+    const buscar = screen.getByRole('button', { name: 'Buscar' });
+    expect(within(nav).queryByRole('button')).toBeNull();
+    expect(buscar.compareDocumentPosition(screen.getByRole('button', { name: 'Meus dados' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await userEvent.setup().click(buscar);
+    expect(aoBuscar).toHaveBeenCalledTimes(1);
+    expect(aoIrParaMeusDados).not.toHaveBeenCalled();
   });
 
   it('sem estados escolhidos, o botão do fim diz "Meus dados"', async () => {

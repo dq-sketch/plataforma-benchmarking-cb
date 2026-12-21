@@ -11,14 +11,16 @@ type Props = {
   /** Chamado ao tocar num tema, para abrir o tema (a âncora leva até ele). */
   aoAbrirTema: (id: string) => void;
   aoIrParaMeusDados: () => void;
+  /** Chamado ao tocar em "Buscar": leva o foco ao campo de busca. */
+  aoBuscar: () => void;
 };
 
 /**
- * Barra fixa no topo: um link por tema (e ele abre o tema) (a lista rola na horizontal dentro da barra, a página não) e,
- * no fim, o botão que leva de volta ao painel: "Meus dados" ou "2 estados" (curto, para caber no celular; a lista
+ * Barra fixa no topo: um link por tema (e ele abre o tema) (a lista rola na horizontal dentro da barra, a página não), o
+ * botão "Buscar" e, no fim, o botão que leva de volta ao painel: "Meus dados" ou "2 estados" (curto, para caber no celular; a lista
  * completa fica no nome acessível e no `title`).
  */
-export default function BarraTopo({ temas, ativo, ufs, aoAbrirTema, aoIrParaMeusDados }: Props) {
+export default function BarraTopo({ temas, ativo, ufs, aoAbrirTema, aoIrParaMeusDados, aoBuscar }: Props) {
   const lista = useRef<HTMLUListElement>(null);
 
   // Mantém o tema atual visível dentro da lista (rola só a lista, nunca a página).
@@ -56,6 +58,13 @@ export default function BarraTopo({ temas, ativo, ufs, aoAbrirTema, aoIrParaMeus
             ))}
           </ul>
         </nav>
+        <button
+          type="button"
+          onClick={aoBuscar}
+          className="inline-flex min-h-12 min-w-12 flex-none cursor-pointer items-center rounded-chip border border-linha px-3 text-base font-bold text-texto hover:bg-fundo-2"
+        >
+          Buscar
+        </button>
         <button
           type="button"
           onClick={aoIrParaMeusDados}

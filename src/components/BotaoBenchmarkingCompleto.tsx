@@ -25,10 +25,16 @@ export default function BotaoBenchmarkingCompleto({ variante, escondido }: Props
       className={`botao-benchmarking botao-benchmarking-${variante} font-bold`}
       {...(escondido ? { 'data-escondido': 'true', 'aria-hidden': true, inert: true, tabIndex: -1 } : {})}
     >
-      <span>Acessar benchmarking completo</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M7 17 17 7M8 7h9v9" />
-      </svg>
+      <span>
+        {/* A seta acompanha a última palavra (nunca fica sozinha numa linha nem ocupa uma coluna: em tela estreita sobra mais largura ao texto). */}
+        Acessar benchmarking{' '}
+        <span className="whitespace-nowrap">
+          completo
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 17 17 7M8 7h9v9" />
+          </svg>
+        </span>
+      </span>
     </a>
   );
 }

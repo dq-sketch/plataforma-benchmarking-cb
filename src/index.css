@@ -299,7 +299,6 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
     min-height: 3rem;
     padding: 0.5rem 0.75rem;
     border: 0.125rem solid var(--cor-contorno-botao-benchmarking);
@@ -309,7 +308,6 @@
     font-size: 1rem;
     line-height: 1.2;
     text-align: left;
-    text-wrap: balance;
     text-decoration: none;
     cursor: pointer;
     opacity: 1;
@@ -319,6 +317,13 @@
       opacity 0.35s ease,
       transform 0.35s ease,
       visibility 0s linear 0s;
+  }
+  .botao-benchmarking svg {
+    display: inline-block;
+    width: 1.25em;
+    height: 1.25em;
+    margin-left: 0.375em;
+    vertical-align: -0.25em;
   }
   .botao-benchmarking:hover {
     background-color: var(--cor-botao-benchmarking-hover);

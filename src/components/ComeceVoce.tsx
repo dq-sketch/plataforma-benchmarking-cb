@@ -32,7 +32,9 @@ function temDadosProprios(e: EstadoPagina): boolean {
   return e.depreciacao !== null || e.calcularAuto || Object.values(e.valores).some((texto) => texto !== '');
 }
 
-const GRADE = 'mt-4 grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3';
+// Sem espaço entre linhas: cada campo (`CampoNumero`) ocupa 4 linhas da grade por subgrade e leva o próprio respiro embaixo;
+// `-mb-6` tira o respiro da última fileira.
+const GRADE = '-mb-6 mt-4 grid gap-x-4 gap-y-0 sm:grid-cols-2 lg:grid-cols-3';
 
 /**
  * Painel "Comece por você": 1) estados em destaque (sempre à vista: comparar estados é função dos resultados);

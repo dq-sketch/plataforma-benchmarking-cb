@@ -79,19 +79,21 @@ export default function CampoNumero({ campo, valor, aoMudar, calculado, distingu
     .join(' ');
 
   return (
-    <div className="flex h-full flex-col">
-      <label htmlFor={id} className="block text-base font-bold">
+    // Subgrade de 4 linhas (rótulo, ajuda, caixa, mensagens): numa fileira da grade do painel, cada linha tem a altura do
+    // maior do conjunto, então as caixas ficam alinhadas e o que aparece abaixo delas (eco, calculado, aceito, confira,
+    // erro, memória de cálculo) só cresce para baixo, sem empurrar as caixas vizinhas. Sem suporte a subgrade, as 4 partes
+    // simplesmente empilham (cada uma tem a sua linha explícita).
+    <div data-campo-item="" className="grid grid-rows-subgrid row-span-4">
+      <label htmlFor={id} className="row-start-1 block text-base font-bold">
         {campo.nome} <span className="font-medium whitespace-nowrap">({campo.unidade})</span>
         {grupo && <span className="sr-only">, {grupo}</span>}
       </label>
       {campo.ajuda && (
-        <p id={idAjuda} className="mt-1 text-sm">
+        <p id={idAjuda} className="row-start-2 mt-1 text-sm">
           {campo.ajuda}
         </p>
       )}
-      {/* Em colunas, o campo desce até o fim do bloco: os da mesma linha ficam alinhados. A área de mensagens tem altura
-          reservada (eco com a dica, ou uma mensagem de até 2 linhas), para nada se mexer quando o texto aparece ou some. */}
-      <div className="mt-auto pt-2">
+      <div className="row-start-3 pt-2">
         <input
           id={id}
           data-campo={campo.chave}
@@ -108,6 +110,10 @@ export default function CampoNumero({ campo, valor, aoMudar, calculado, distingu
           aria-describedby={descricao || undefined}
           className={`${CAMPO_CLARO} ${invalido ? BORDA_ERRO : BORDA_CAMPO}`}
         />
+      </div>
+      {/* Última linha: mensagens e memória de cálculo. O respiro até a fileira de baixo é daqui (a grade não tem espaçamento
+          entre linhas, pois cada campo ocupa 4 delas), e a altura mínima do eco evita que a página salte ao digitar. */}
+      <div className="row-start-4 pb-6">
         <div data-mensagem className="flow-root min-h-11">
           {eco && (
             <p id={idEco} className="mt-1 text-sm">

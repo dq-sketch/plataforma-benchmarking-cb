@@ -620,6 +620,25 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
     expect(memoria.textContent).toContain('Calculado pela plataforma');
   });
 
+  it('cada campo é um item de subgrade de 4 linhas (rótulo, ajuda, caixa, mensagens): as caixas da fileira ficam alinhadas e as mensagens só crescem para baixo', () => {
+    render(<Painel inicial={{ ...comPesos, calcularAuto: true }} />);
+    const campo = gmdMachos();
+    const item = campo.closest('[data-campo-item]') as HTMLElement;
+    expect(item).toHaveClass('grid', 'grid-rows-subgrid', 'row-span-4');
+    // as 4 linhas têm lugar explícito, mesmo quando o campo não tem ajuda
+    const linhas = Array.from(item.children).map((c) => c.className.match(/row-start-(\d)/)?.[1]);
+    expect(linhas).toEqual(['1', '2', '3', '4']);
+    expect(campo.closest('[class*="row-start-3"]')).not.toBeNull();
+    expect(item.querySelector('[data-mensagem]')!.closest('[class*="row-start-4"]')).not.toBeNull();
+    // a memória de cálculo mora na linha de baixo, junto com as mensagens
+    const baixo = item.children[3] as HTMLElement;
+    expect(baixo.querySelector('[data-mensagem]')).not.toBeNull();
+    expect(baixo.textContent).toContain('Ver como foi calculado');
+    // a grade não tem espaçamento entre linhas (o respiro entre fileiras vem da linha de baixo)
+    const grade = item.parentElement as HTMLElement;
+    expect(grade).toHaveClass('grid', 'gap-y-0', 'sm:grid-cols-2', 'lg:grid-cols-3');
+  });
+
   it('campo de custos, rendimento de carcaça e fêmeas sem dados nunca mostram valor calculado', async () => {
     render(
       <Painel

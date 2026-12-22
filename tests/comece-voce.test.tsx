@@ -507,8 +507,7 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
   const caixa = () => screen.getByRole('checkbox', { name: ROTULO_CAIXA });
   const gmdMachos = () => screen.getByLabelText(/Ganho médio diário \(GMD\).*machos/);
   const gmdFemeas = () => screen.getByLabelText(/Ganho médio diário \(GMD\).*fêmeas/);
-  const CALCULADO_GMD =
-    'Calculado pela plataforma: 1,59 kg/cab./dia (peso de saída − peso de entrada, dividido pelos dias de cocho)';
+  const CALCULADO_GMD = 'Calculado pela plataforma: 1,59 kg/cab./dia';
   const comPesos: EstadoPagina = {
     ...ESTADO_INICIAL,
     valores: { 'machos.peso_entrada': '380', 'machos.peso_saida': '551,2', 'machos.dias_cocho': '107,9' },
@@ -586,7 +585,7 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
     expect(document.body.textContent).not.toMatch(/dados insuficientes|falta|informe/i);
   });
 
-  it('o calculado mostra só as casas que a incerteza das casas digitadas sustenta (EB de 10,4 e 1,06: ≈ 147, não 147,17), marcado como aproximado, com a descrição da regra', async () => {
+  it('o calculado mostra só as casas que a incerteza das casas digitadas sustenta (EB de 10,4 e 1,06: ≈ 147, não 147,17), marcado como aproximado, sem repetir a fórmula', async () => {
     render(
       <Painel
         inicial={{ ...ESTADO_INICIAL, calcularAuto: true, valores: { 'machos.cms': '10,4', 'machos.gmc': '1,06' } }}
@@ -595,7 +594,7 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
     // incerteza ≈ ±1,4 kg MS/@: nem a casa do relatório (2) nem a "a mais" (3) se sustentam; sobra o inteiro, e o campo diz "aproximado" em texto
     expect(
       screen.getByText(
-        'Calculado pela plataforma (aproximado): ≈ 147 kg MS/@ (consumo de matéria seca (CMS) × 15 kg por arroba, dividido pelo ganho de carcaça (GMC))',
+        'Calculado pela plataforma (aproximado): ≈ 147 kg MS/@',
       ),
     ).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/147,0|147,1/);
@@ -606,6 +605,19 @@ describe('cálculo automático opcional (caixa de seleção e valor calculado so
     expect(screen.getByText(CALCULADO_GMD)).toBeInTheDocument();
     expect(screen.queryByText(/≈/)).toBeNull();
     expect(screen.queryByText(/Calculado pela plataforma \(aproximado\)/)).toBeNull();
+  });
+
+  it('a fórmula não se repete sob o valor (nem na descrição para leitor de tela): fica só na memória de cálculo', async () => {
+    render(<Painel inicial={{ ...comPesos, calcularAuto: true }} />);
+    const formula = 'peso de saída − peso de entrada, dividido pelos dias de cocho';
+    expect(screen.getByText(CALCULADO_GMD).textContent).not.toContain('dividido');
+    expect(gmdMachos()).toHaveAccessibleDescription(expect.not.stringContaining(formula));
+    expect(document.body.textContent).not.toContain(formula);
+    await userEvent.setup().click(screen.getByRole('button', { name: /Ver como foi calculado/ }));
+    const memoria = document.querySelector('[data-memoria-calculo]')!;
+    expect(memoria.textContent).toContain(formula);
+    expect(memoria.textContent).toContain('Dados usados');
+    expect(memoria.textContent).toContain('Calculado pela plataforma');
   });
 
   it('campo de custos, rendimento de carcaça e fêmeas sem dados nunca mostram valor calculado', async () => {

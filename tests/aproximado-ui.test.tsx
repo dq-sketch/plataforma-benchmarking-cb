@@ -46,15 +46,19 @@ describe('procedência do "Você" (ctx → props das figuras)', () => {
 });
 
 describe('CampoNumero: "aproximado" e "≈" em texto', () => {
-  it('aproximado: "Calculado pela plataforma (aproximado): ≈ 147 kg MS/@ (regra)"', () => {
+  it('aproximado: "Calculado pela plataforma (aproximado): ≈ 147 kg MS/@", sem a fórmula', () => {
     const { container } = render(<CampoNumero campo={campoEb} valor="" aoMudar={() => {}} calculado={CALC_EB} />);
-    expect(texto(container)).toContain(`Calculado pela plataforma (aproximado): ≈ 147 kg MS/@ ${DESCR_EB}`);
+    expect(texto(container)).toContain('Calculado pela plataforma (aproximado): ≈ 147 kg MS/@');
+    expect(texto(container)).not.toContain(DESCR_EB);
+    expect(texto(container)).not.toMatch(/dividido|\(CMS\)|\(GMC\)/);
     expect(texto(container)).not.toContain('147,');
   });
 
   it('não aproximado: sem "≈" e sem a palavra "aproximado"', () => {
     const { container } = render(<CampoNumero campo={campoGmd} valor="" aoMudar={() => {}} calculado={CALC_GMD} />);
-    expect(texto(container)).toContain(`Calculado pela plataforma: 1,59 kg/cab./dia ${DESCR_GMD}`);
+    expect(texto(container)).toContain('Calculado pela plataforma: 1,59 kg/cab./dia');
+    expect(texto(container)).not.toContain(DESCR_GMD);
+    expect(texto(container)).not.toMatch(/dividido|peso de saída/);
     expect(texto(container)).not.toMatch(/≈|aproximad/i);
   });
 });

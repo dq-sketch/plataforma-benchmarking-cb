@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import type { CampoDef } from '../data/campos';
-import { DESCRICAO_REGRA, type Calculado, type RegraId } from '../lib/derivados';
+import type { Calculado } from '../lib/derivados';
 import { comUnidade, formatarNumero } from '../lib/formato';
 import { formatarEco } from '../lib/numero';
 import { ROTULO_ACEITO } from '../lib/origem';
@@ -53,9 +53,10 @@ export default function CampoNumero({ campo, valor, aoMudar, calculado, distingu
   const eco = resultado.estado === 'ok' ? `Entendi: ${formatarEco(resultado.valor)}${dica}` : null;
   const grupo = GRUPO_FALADO[campo.grupo];
   // O calculado só vale para campo vazio: o que foi digitado (mesmo inválido) nunca é trocado nem coberto.
+  // A fórmula e os dados usados ficam só na memória de cálculo ("Ver como foi calculado"), não repetidos aqui.
   const textoCalculado =
     calculado && valor.trim() === ''
-      ? `Calculado pela plataforma${calculado.aproximado ? ' (aproximado)' : ''}: ${calculado.aproximado ? '≈ ' : ''}${comUnidade(formatarNumero(calculado.valor, calculado.casasExibicao), campo.unidade)} (${DESCRICAO_REGRA[calculado.regra as RegraId]})`
+      ? `Calculado pela plataforma${calculado.aproximado ? ' (aproximado)' : ''}: ${calculado.aproximado ? '≈ ' : ''}${comUnidade(formatarNumero(calculado.valor, calculado.casasExibicao), campo.unidade)}`
       : null;
   // Decisão "usar o calculado": o valor em uso é o calculado; o digitado fica guardado e continua no campo.
   const textoAceito =

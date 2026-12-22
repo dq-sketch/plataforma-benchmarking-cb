@@ -38,11 +38,7 @@ describe('cálculo automático: da caixa até a régua e a frase de comparação
     const user = userEvent.setup();
     await user.click(screen.getByRole('checkbox', { name: ROTULO_CAIXA }));
     await digitarPesos(user);
-    expect(
-      screen.getByText(
-        'Calculado pela plataforma: 1,59 kg/cab./dia (peso de saída − peso de entrada, dividido pelos dias de cocho)',
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Calculado pela plataforma: 1,59 kg/cab./dia')).toBeInTheDocument();
     // a frase de comparação usa o valor calculado e diz de onde ele veio
     await temFrase(/^Você \(calculado\): 1,59 kg\/cab\.\/dia · (Igual à média|\d+% (acima|abaixo) da média)/);
     // a marca do "Você" na régua leva o mesmo aviso, em texto

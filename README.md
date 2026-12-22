@@ -25,7 +25,7 @@ Node.js 22.22.2 ou mais novo da série 22, 24.15 ou mais novo da série 24, ou 2
 | `npm run extrair-html -- --conferir` | só compara os dois arquivos versionados com uma extração nova; falha se diferirem |
 | `npm run build` | `tsc --noEmit` + `vite build` → pasta `dist/` |
 | `npm run verificar-dist` | confere o `dist/`: nenhum endereço externo (exceto o texto das licenças em `LICENCAS-FONTES.txt`, na raiz, e os três links de navegação do cliente, que ficam em `src/data/links.ts`), nenhum caminho absoluto no `index.html` (aceita outra pasta: `node scripts/verificar-dist.mjs <pasta>`) |
-| `node scripts/capturas.mjs` | (depois do build) tira capturas de tela em 360, 768 e 1280 px na pasta `capturas/` (ou na de `CAPTURAS_PASTA`), abrindo todos os temas antes das cenas por capítulo; inclui a página inicial fechada, a busca, a letra do sistema em 150% e 200%, o botão "Voltar para o topo" e as cenas do cálculo automático (calculado aproximado com a memória de cálculo, divergência relevante com o aviso consolidado, decisão "usar o calculado" e a Tabela 24 com a posição no IEP; a 360 e 1280 px e com letra grande). Além do abaixo, essas cenas conferem os textos ("≈", "aproximado", "calculado, aceito por você", a nota de que o grupo do IEP não é dito) e que o aviso cabe na tela. Falha se houver rolagem horizontal, alvo de toque menor que 44 px, barra do topo cobrindo título, tema atual da barra errado, barra sem acesso aos temas (chip inteiro ou link "Temas") ou busca que não abre o tema do resultado. Usa o Playwright, que **não** está no `package.json` (precisa estar instalado na máquina) |
+| `node scripts/capturas.mjs` | (depois do build) tira capturas de tela em 360, 768 e 1280 px na pasta `capturas/` (ou na de `CAPTURAS_PASTA`), abrindo todos os temas antes das cenas por capítulo; inclui a página inicial fechada, a busca, a letra do sistema em 150% e 200%, o botão "Voltar para o topo" e as cenas do cálculo automático (calculado aproximado com a memória de cálculo, divergência relevante com o aviso consolidado, decisão "usar o calculado" e a Tabela 24 com a posição no IEP; a 360 e 1280 px e com letra grande), as dos **campos alinhados** (caixas da mesma fileira no mesmo `top`, ±1 px, com e sem resultado calculado e com a memória de cálculo aberta; 360, 768, 1280 px e letra em 200%) e as da **Diária total sugerida** (12,50 + 2,17 = 14,67; muda, some e deixa a "Diária" digitada intacta). Em toda cena confere ainda as duas logos (links em nova aba, nome acessível com o destino, imagem do mesmo tamanho) e o rodapé sem nenhum parágrafo (só o botão); nas cenas do botão "Voltar para o topo" confere o botão "Acessar benchmarking completo" (flutuante no topo e no meio, o do rodapé no fim, e a volta ao subir). Além do abaixo, essas cenas conferem os textos ("≈", "aproximado", "calculado, aceito por você", a nota de que o grupo do IEP não é dito) e que o aviso cabe na tela. Falha se houver rolagem horizontal, alvo de toque menor que 44 px, barra do topo cobrindo título, tema atual da barra errado, barra sem acesso aos temas (chip inteiro ou link "Temas") ou busca que não abre o tema do resultado. Usa o Playwright, que **não** está no `package.json` (precisa estar instalado na máquina) |
 
 Antes de enviar uma mudança: `npm test && npm run typecheck && npm run conferir-dados && npm run extrair-html -- --conferir && npm run build && npm run verificar-dist`.
 
@@ -34,7 +34,7 @@ Antes de enviar uma mudança: `npm test && npm run typecheck && npm run conferir
 ## Estrutura de `src/`
 
 ```
-App.tsx, main.tsx        página única: cabeçalho, barra fixa (5 chips curtos ou o link "Temas" em barra estreita, Buscar, estados), cartões de destaque, busca, "Comece por você" (estados sempre visíveis; números no recolhível opcional), 5 temas expansíveis com os 11 capítulos, rodapé
+App.tsx, main.tsx        página única: cabeçalho, barra fixa (5 chips curtos ou o link "Temas" em barra estreita, Buscar, estados), cartões de destaque, busca, "Comece por você" (estados sempre visíveis; números no recolhível opcional), 5 temas expansíveis com os 11 capítulos, botão fixo "Acessar benchmarking completo" (que passa para dentro do rodapé no fim da página), rodapé
 index.css                ÚNICO lugar de cores, fontes e raios (nenhum hex/px/fonte em .tsx; tests/tema.test.ts confere)
 state/pagina.ts          estado da página (estados em destaque, números digitados, depreciação, caixa de cálculo, decisões) + sessionStorage; `derivadosDoEstado` (o que se calcula, nunca guardado)
 data/
@@ -49,7 +49,7 @@ lib/                     regras puras, sem React (numero, validacao, comparacao,
 components/
   figuras/               uma definição por figura (conclusão em JSX + chamada ao motor de gráfico), por capítulo; Renderizador e registro
   graficos/              motor de gráficos próprio em SVG/CSS (barras, grupos, empilhado, linha, rosca, faixas, régua)
-  (demais)               BarraTopo, Cabecalho, CartoesDestaque, Busca, Tema, Recolhivel, Capitulo, ComeceVoce, CampoNumero, MemoriaCalculo, MetodologiaCalculos, AvisoDivergencias, AvisoPrivacidade, VoltarAoTopo, LimparDados, Rodape…
+  (demais)               BarraTopo, Cabecalho, CartoesDestaque, Busca, Tema, Recolhivel, Capitulo, ComeceVoce, CampoNumero, MemoriaCalculo, MetodologiaCalculos, AvisoDivergencias, AvisoPrivacidade, VoltarAoTopo, BotaoBenchmarkingCompleto, DiariaTotalSugerida, LimparDados, Rodape…
 ```
 
 ### Fluxo dos dados
@@ -96,7 +96,7 @@ Tudo isto só existe com a caixa **"Quero que a plataforma calcule automaticamen
 | R9 | GMC | CMS × 15 ÷ EB |
 | R10 | CMS | EB × GMC ÷ 15 |
 
-**O que NÃO é calculado**: o ganho de carcaça (GMC) a partir dos pesos (o rendimento de carcaça é critério de cada gestão e o relatório não o publica), o rendimento de carcaça (não há peso de carcaça digitado), os **custos** (nutricional, operacional e diária: o relatório não publica o que entra em cada um) e o **custo por @ produzida** (o relatório não publica a fórmula). A arroba de 15 kg é premissa do projeto (padrão de mercado; confere com a Tabela 24) e **ainda precisa de confirmação da Scot**.
+**O que NÃO é calculado**: o ganho de carcaça (GMC) a partir dos pesos (o rendimento de carcaça é critério de cada gestão e o relatório não o publica), o rendimento de carcaça (não há peso de carcaça digitado), os **custos** (nutricional, operacional e diária: o relatório não publica o que entra em cada um) e o **custo por @ produzida** (o relatório não publica a fórmula). A única conta com custos é a "Diária total sugerida" (seção abaixo), uma soma informativa dos dois custos digitados. A arroba de 15 kg é premissa do projeto (padrão de mercado; confere com a Tabela 24) e **ainda precisa de confirmação da Scot**.
 
 **Precisão** (`derivados.ts`): cada número digitado vale ± meia unidade da última casa que o produtor escreveu (380 kg = 380 ± 0,5; 1,6 = 1,6 ± 0,05). A incerteza se propaga (soma e subtração somam as incertezas absolutas; produto e quociente somam as relativas; a arroba é constante exata). O resultado mostra só as casas que essa incerteza sustenta e, quando fica menos exato que a casa que o relatório usa para o indicador, vem com "≈" e a palavra "aproximado" (em texto, na frase, na régua, nas faixas, nas barras e no IEP; nunca só por cor). Calculado nunca vira texto de campo nem é guardado: sai de `derivadosDoEstado`. O digitado sempre prevalece sobre o calculado.
 
@@ -105,6 +105,13 @@ Tudo isto só existe com a caixa **"Quero que a plataforma calcule automaticamen
 ## Posição no IEP
 
 A Tabela 24 traz o bloco "Onde o seu valor fica em relação ao IEP" (`lib/posicaoIep.ts`, `PosicaoIEP.tsx`): GMC e eficiência biológica **dos machos** e o custo por @ (base única, para todos os animais), com a régua da amostra e as **médias** dos três grupos de eficiência. A posição é só em relação a essas médias, com a mesma tolerância semiaberta `[ref − 0,5u, ref + 0,5u)` do resto da página (por isso, no GMC, com 1 casa, os intervalos dos três grupos são contíguos e a frase nunca sai "Entre": todo valor cai em "Mesmo valor da média publicada do grupo …"; EB e custo por @ podem sair "Entre"). **A ferramenta não diz em qual grupo o produtor está**: o relatório não publica os valores de corte dos grupos.
+
+## Alinhamento dos campos, Diária total sugerida e botão do benchmarking completo
+
+- **Alinhamento (`CampoNumero.tsx`, `ComeceVoce.tsx`)**: cada campo é uma **subgrade** de 4 linhas (rótulo, ajuda, caixa, mensagens e memória de cálculo) dentro da grade do painel (`grid-rows-subgrid row-span-4`). Em cada fileira, cada linha tem a altura do maior conjunto, então as caixas ficam no mesmo `top` e o que aparece embaixo (eco do valor, "Calculado pela plataforma", nota de divergência, memória de cálculo) só cresce para baixo, sem empurrar a caixa do vizinho. Não há alturas fixas novas (só o `min-h-11` que já evitava o salto ao digitar); sem suporte a subgrade as 4 partes empilham. O texto sob o valor calculado é só "Calculado pela plataforma: …" ou "Calculado pela plataforma (aproximado): ≈ …"; fórmula, dados usados e memória continuam em "Ver como foi calculado".
+- **Diária total sugerida (`lib/diariaTotal.ts`, `components/DiariaTotalSugerida.tsx`)**: soma do custo nutricional e do custo operacional digitados, em R$/cab./dia (mesma unidade nos dois, `indicadores.ts`), com soma em inteiros (12,50 + 2,17 = 14,67 exato) e só quando os DOIS são válidos (> 0); com um ausente ou inválido a linha não existe. É **informativa**: não preenche nem altera o campo "Diária", não entra na conferência nem no IEP e não é região viva (`aria-live`). O critério dos dois componentes **não é garantido igual** (cada fazenda inclui itens diferentes e a depreciação pode estar ou não no operacional): a soma das médias do relatório é R$ 14,67 (Figura 60), enquanto a diária média declarada é R$ 14,44 (Tabela 29); a metodologia (`MetodologiaCalculos.tsx`) diz isso.
+- **Logos e rodapé**: as duas logos do cabeçalho são links em nova aba (`rel="noopener noreferrer"`, nome acessível com o destino); o rodapé não tem nenhum texto além do botão (aviso de integridade e crédito saíram por decisão do cliente). Os três endereços externos ficam em `src/data/links.ts`.
+- **Botão "Acessar benchmarking completo" (`BotaoBenchmarkingCompleto.tsx`, `lib/useRolagem.ts`)**: pílula verde com contorno dourado no canto inferior esquerdo (o "Topo" fica à direita; em tela estreita com letra grande ele sobe para cima do "Topo"). Quando o conteúdo do rodapé entra na janela, o flutuante some (`opacity`/`transform`, depois `visibility`/`inert`) e o botão do rodapé aparece, e o inverso ao subir; em "reduzir movimento" só muda a opacidade. Escondido, o botão sai da ordem de Tab e da leitura. `html { scroll-padding-bottom }` impede que um campo focado por Tab fique atrás dos botões fixos.
 
 ## Privacidade
 
@@ -118,10 +125,10 @@ A ferramenta não faz nenhuma chamada de rede (os links das logos, e o do relat�
 
 ## Integridade dos dados
 
-A página não traz mais aviso de integridade nem crédito no rodapé (decisão do cliente: o rodapé ficou sem esses textos). O que foi conferido, e que vale também para o `GUIA-TI.md` (seção 9), é:
+A página não traz mais aviso de integridade nem crédito no rodapé (decisão do cliente: o rodapé ficou sem esses textos). O que foi conferido, e que vale também para o `GUIA-TI.md` (seção 9), é o seguinte.
 
 Só o tópico 3.6 é conferido linha a linha contra o relatório oficial (`npm run conferir-dados`). Os demais capítulos e a mortalidade (Tabela 38, que o relatório oficial não traz no tópico 3.6) reproduzem a releitura em gráficos do cliente e são conferidos apenas contra esse HTML (`npm run extrair-html -- --conferir`). O cartão da mortalidade avisa isso dentro dele.
 
-O `dist/` atual tem 13 arquivos, 636.311 bytes (cerca de 621 KB; JavaScript 417 KB, 128 KB com gzip). Detalhes e como publicar: `GUIA-TI.md`.
+O `dist/` atual tem 13 arquivos, 642.967 bytes (cerca de 628 KB; JavaScript 421 KB, 128 KB com gzip). Detalhes e como publicar: `GUIA-TI.md`.
 
 Documentos de projeto: `docs/superpowers/specs/` (desenho e decisões do cliente) e `docs/superpowers/plans/`.

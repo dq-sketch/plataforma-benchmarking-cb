@@ -29,7 +29,7 @@ Visual: o fundo da página é **claro** (verde-acinzentado muito claro, `#F4F7F5
 (`#1f4836`/`#284e3c`) marca só a estrutura (cabeçalho, barra fixa, cabeça de cada tema, cartões de destaque, rodapé e a faixa de
 título do aviso). O "Você" (o produtor) é **dourado** (`#d39136`) com contorno preto, losango e rótulo em negrito (a cor nunca é o
 único sinal); os estados escolhidos vão em vermelho/coral. Um botão **"Topo"** ("Voltar para o topo da página") aparece no canto
-inferior direito depois de rolar um pouco, volta ao início e leva o foco ao título. Todas as cores ficam em `src/index.css`.
+inferior direito depois de rolar um pouco, volta ao início e leva o foco ao título. Um botão verde com contorno dourado, **"Acessar benchmarking completo"**, fica fixo no canto inferior esquerdo (abre o relatório completo em nova aba); ao chegar ao fim da página ele some e o mesmo botão aparece dentro do rodapé, e volta ao canto quando a pessoa sobe. As duas logos do cabeçalho são links (nova aba) para os sites da Scot Consultoria e da Confina Brasil. O rodapé não tem texto, só esse botão. Todas as cores ficam em `src/index.css`.
 
 No topo, uma barra fixa tem um chip por tema (título curto; ele abre o tema), o botão "Buscar" e o botão "Meus dados" (que vira
 "N estados" quando há estados escolhidos). Em tela estreita ou com a letra do sistema grande, os chips somem e entra um só link
@@ -76,9 +76,9 @@ dist/
 └── assets/        (JavaScript, CSS, 4 fontes em .woff2 + 4 em .woff, 1 imagem .webp — 11 arquivos)
 ```
 
-Ao todo são 13 arquivos. Tamanho total: cerca de 621 KB (636.311 bytes; todos os KB deste guia são de 1.024 bytes). Com os temas
-fechados (como a página abre) o navegador baixa 7 arquivos: o `index.html`, 1 JavaScript (417 KB; cerca de 128 KB comprimido com
-gzip), 1 CSS (32 KB; cerca de 7 KB comprimido), 3 fontes `.woff2` e a imagem `.webp` do logotipo. Ao abrir os temas, a 4ª fonte
+Ao todo são 13 arquivos. Tamanho total: cerca de 628 KB (642.967 bytes; todos os KB deste guia são de 1.024 bytes). Com os temas
+fechados (como a página abre) o navegador baixa 7 arquivos: o `index.html`, 1 JavaScript (421 KB; cerca de 128 KB comprimido com
+gzip), 1 CSS (34 KB; cerca de 8 KB comprimido), 3 fontes `.woff2` e a imagem `.webp` do logotipo. Ao abrir os temas, a 4ª fonte
 (Barlow 500, `.woff2`) passa a ser baixada, e são 8 arquivos. As 4 fontes `.woff2` somam cerca de 84 KB. O `LICENCAS-FONTES.txt` (10,4 KB) **não** é baixado pelo navegador: é só para constar no pacote. Não é preciso publicar mais nada: o código-fonte, a pasta `node_modules` e os documentos ficam de fora.
 
 ## 3. Como gerar a pasta `dist/`
@@ -187,7 +187,7 @@ Abra a página publicada, com as Ferramentas do Desenvolvedor do navegador (tecl
 6. Aba **Rede (Network)**, recarregando a página: **todas** as requisições devem ser do seu próprio domínio
    (`confinabrasil.com/benchmarking/...`). Na primeira visita, com os temas fechados, são 7: `index.html`, 1 `.js`, 1 `.css`, 3 fontes
    `.woff2` e 1 imagem `.webp` (a 4ª fonte vem ao abrir os temas). Qualquer requisição para outro domínio indica que algo foi alterado nos arquivos.
-7. Marque a caixa de cálculo automático, digite peso de entrada `380`, peso de saída `545` e dias de cocho `95` (machos): sob o campo do GMD aparece "Calculado pela plataforma: 1,74 …". Digite então GMD `1,9` (diferente do calculado) e toque em "Conferir meus números": abre o aviso com a divergência (informado 1,9, calculado 1,74). A comparação com a média vem em percentual ("N% acima/abaixo da média"). Role a página: o botão "Topo" aparece no canto e volta ao início.
+7. Marque a caixa de cálculo automático, digite peso de entrada `380`, peso de saída `545` e dias de cocho `95` (machos): sob o campo do GMD aparece "Calculado pela plataforma: 1,74 …". Digite então GMD `1,9` (diferente do calculado) e toque em "Conferir meus números": abre o aviso com a divergência (informado 1,9, calculado 1,74). A comparação com a média vem em percentual ("N% acima/abaixo da média"). Role a página: o botão "Topo" aparece no canto e volta ao início, e o botão "Acessar benchmarking completo" fica no canto inferior esquerdo até o fim da página, onde passa para dentro do rodapé. Em "Custos da operação", digite custo nutricional `12,50` e operacional `2,17`: aparece "Diária total sugerida: 14,67 R$/cab./dia" (some se um dos dois for apagado). Os links das logos e o do botão abrem em nova aba.
 8. Recarregue a página: os números e os estados continuam lá. Clique em **Limpar meus dados** e depois em **Sim, apagar**: tudo
    volta a ficar vazio.
 
@@ -196,7 +196,7 @@ de erro ou aviso no Console, 7 requisições com os temas fechados e 8 depois de
 figuras na tela com todos os temas abertos e nenhum cookie (rodada anterior a esta etapa; as cenas do cálculo automático, do aviso de divergências e do IEP foram acrescentadas ao `capturas.mjs`). A guarda e a restauração do estado, a limpeza e o uso dentro de `iframe`
 foram testados na estrutura anterior (11 capítulos sempre visíveis) e não foram refeitos nesta; os testes automáticos do projeto
 (`npm test`) continuam cobrindo o estado e a limpeza. `node scripts/capturas.mjs` confere em 360, 768 e 1280 px (e com a letra do
-sistema em 150% e 200%) que não há rolagem horizontal nem alvo de toque menor que 44 px.
+sistema em 150% e 200%) que não há rolagem horizontal nem alvo de toque menor que 44 px; confere ainda o alinhamento das caixas dos campos (com e sem resultado calculado), a "Diária total sugerida", os links das logos, o rodapé sem texto e a troca do botão "Acessar benchmarking completo" entre o canto e o rodapé.
 
 ## 7. Atualizações e cache
 
@@ -244,7 +244,7 @@ a este guia e ao `README.md`.
 
 - **Nenhuma chamada de rede feita pela ferramenta.** Não há `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`,
   formulário, `iframe`, imagem ou script externos, nem `import()` por endereço, no código-fonte (`src/`, `index.html`) nem no
-  JavaScript gerado (`dist/assets/*.js`). Há só três **links de navegação** (`<a href>` em nova aba, endereços em `src/data/links.ts`): as logos do cabeçalho (Scot Consultoria e Confina Brasil) e, a partir da etapa seguinte, o botão do relatório completo; abrir outro site só acontece quando o produtor clica, e `tests/privacidade.test.ts` e `npm run verificar-dist` barram qualquer outro endereço. As únicas ocorrências de `postMessage` e `navigator.` no JavaScript gerado são do próprio
+  JavaScript gerado (`dist/assets/*.js`). Há só três **links de navegação** (`<a href>` em nova aba, endereços em `src/data/links.ts`): as logos do cabeçalho (Scot Consultoria e Confina Brasil) e o botão "Acessar benchmarking completo" (relatório completo; o flutuante e o do rodapé usam o mesmo endereço); abrir outro site só acontece quando o produtor clica, e `tests/privacidade.test.ts` e `npm run verificar-dist` barram qualquer outro endereço. As únicas ocorrências de `postMessage` e `navigator.` no JavaScript gerado são do próprio
   React (canal interno da página para agendar desenho; leitura, sem envio, de `navigator.connection`).
 - **Nenhum rastreador.** Não há Google Analytics/Tag Manager, Meta Pixel, Hotjar, Matomo, Plausible, Sentry, Clarity nem biblioteca
   parecida. As dependências em produção são só cinco, e nenhuma faz chamada de rede: `react`, `react-dom` e `scheduler` (desenho da

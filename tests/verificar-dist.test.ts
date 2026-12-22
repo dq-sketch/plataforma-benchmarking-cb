@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync, ap
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { LINKS_EXTERNOS } from '../src/data/links';
 
 // O verificador é chamado como o TI o chamaria (`node scripts/verificar-dist.mjs <pasta>`), numa cópia temporária de um
 // dist mínimo, para que o teste não dependa de "npm run build" e possa adulterar os arquivos à vontade.
@@ -200,5 +201,73 @@ describe('verificar-dist', () => {
     const js = readdirSync(join(copia, 'assets')).find((f) => f.endsWith('.js'))!;
     appendFileSync(join(copia, 'assets', js), '\nfetch("https://analytics.example.com/x");');
     expect(rodar(copia).codigo).toBe(1);
+  });
+
+  describe('os três links de navegação do cliente (src/data/links.ts) e só eles', () => {
+    const grava = (texto: string) => writeFileSync(join(pasta, 'assets', 'app.js'), texto);
+
+    it('são exatamente três, todos https', () => {
+      expect(LINKS_EXTERNOS).toHaveLength(3);
+      for (const l of LINKS_EXTERNOS) expect(l).toMatch(/^https:\/\//);
+    });
+
+    it('cada um passa, sozinho e dentro de um trecho de código', () => {
+      for (const l of LINKS_EXTERNOS) {
+        grava(`const u="${l}";`);
+        expect(rodar().codigo, l).toBe(0);
+        grava(`createElement("a",{href:"${l}",target:"_blank"});`);
+        expect(rodar().codigo, l).toBe(0);
+      }
+    });
+
+    it('os três juntos passam e a lista do verificador não aceita nenhum outro (cada um dos três é o único liberado do seu host)', () => {
+      grava(`const u=${JSON.stringify([...LINKS_EXTERNOS])};`);
+      expect(rodar().codigo).toBe(0);
+    });
+
+    it('qualquer OUTRO endereço continua reprovado, inclusive parecidos com os liberados', () => {
+      const parecidos = [
+        'http://www.scotconsultoria.com.br/',
+        'http://confinabrasil.com/',
+        'http://materiais.confinabrasil.com/baixar-benchmarking-cb-2026',
+        'https://www.scotconsultoria.com.br/outra-pagina',
+        'https://www.scotconsultoria.com.br/?x=1',
+        'https://www.scotconsultoria.com.br/#topo',
+        'https://scotconsultoria.com.br/',
+        'https://scotconsultoria.com.br.evil.com/',
+        'https://evil.com/https://www.scotconsultoria.com.br/',
+        'https://www.scotconsultoria.com.br@evil.com/',
+        'https://www.scotconsultoria.com.br:8443/',
+        'https://confinabrasil.com/blog',
+        'https://confinabrasil.com/?utm_source=x',
+        'https://www.confinabrasil.com/',
+        'https://confinabrasil.com.evil.com/',
+        'https://evilconfinabrasil.com/',
+        'https://api.confinabrasil.com/',
+        'https://materiais.confinabrasil.com/',
+        'https://materiais.confinabrasil.com/baixar-benchmarking-cb-2026/extra',
+        'https://materiais.confinabrasil.com/baixar-benchmarking-cb-2026?x=1',
+        'https://materiais.confinabrasil.com/baixar-benchmarking-cb-2025',
+        'https://materiais.confinabrasil.com/baixar-benchmarking-cb-2026.js',
+        'https://example.com/',
+        'wss://confinabrasil.com/',
+        'ftp://confinabrasil.com/',
+        '//confinabrasil.com/',
+        '//www.scotconsultoria.com.br/',
+        '//materiais.confinabrasil.com/baixar-benchmarking-cb-2026',
+      ];
+      for (const falso of parecidos) {
+        grava(`const u="${falso}";`);
+        expect(rodar().codigo, falso).toBe(1);
+      }
+    });
+
+    it('a liberação vale para os dois lados: um endereço liberado não esconde outro na mesma linha', () => {
+      grava(`const a="${LINKS_EXTERNOS[0]}",b="https://analytics.example.com/x";`);
+      const r = rodar();
+      expect(r.codigo).toBe(1);
+      expect(r.saida).toContain('analytics.example.com');
+      expect(r.saida).not.toContain('scotconsultoria');
+    });
   });
 });

@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { TEXTO_PRIVACIDADE, TEXTO_PRIVACIDADE_CURTO } from '../src/components/AvisoPrivacidade';
 import { CAMPOS } from '../src/data/campos';
+import * as LINKS from '../src/data/links';
 import { CHAVE_ARMAZENAMENTO, ESTADO_INICIAL, salvarEstado } from '../src/state/pagina';
 import { abrirMeusIndices } from './ajuda-figuras';
 
@@ -92,6 +93,78 @@ describe('varredura do código (src, index.html, vite.config.ts)', () => {
     for (const l of links) expect(l, l).not.toMatch(/valor|estado|texto|digit|ufs/i);
   });
 });
+
+describe('endereços externos: só os três links do cliente, em src/data/links.ts, e só como href de link', () => {
+  const LIBERADOS = [
+    'https://www.scotconsultoria.com.br/',
+    'https://confinabrasil.com/',
+    'https://materiais.confinabrasil.com/baixar-benchmarking-cb-2026',
+  ];
+  const ENDERECO = /(?:https?|wss?|ftp):\/\/|(?<![\w:/.])\/\/[a-z0-9-]+\.[a-z0-9-]+/i;
+  const CONSTANTES = ['LINK_SCOT', 'LINK_CONFINA', 'LINK_BENCHMARKING_COMPLETO'];
+
+  it('src/data/links.ts tem exatamente os três endereços liberados, e nenhum outro', () => {
+    expect(LINKS.LINKS_EXTERNOS).toEqual(LIBERADOS);
+    expect([LINKS.LINK_SCOT, LINKS.LINK_CONFINA, LINKS.LINK_BENCHMARKING_COMPLETO]).toEqual(LIBERADOS);
+    const links = ARQUIVOS.find((a) => a.nome === 'src/data/links.ts')!;
+    const achados = [...mascararSoComentarios(links.texto).matchAll(/https?:\/\/[^\s'"`]+/g)].map((m) => m[0]);
+    expect(achados.sort()).toEqual([...LIBERADOS].sort());
+  });
+
+  it('nenhum outro arquivo de src, index.html ou vite.config.ts tem endereço externo escrito', () => {
+    const fora = ARQUIVOS.filter((a) => a.nome !== 'src/data/links.ts' && ENDERECO.test(a.texto)).map((a) => a.nome);
+    expect(fora).toEqual([]);
+  });
+
+  it('o detector reconhece endereço completo e de protocolo relativo, e ignora caminhos', () => {
+    for (const e of ['"https://x.com/"', "'http://x.com'", '"wss://x.com"', '"//cdn.x.com/a.js"']) expect(ENDERECO.test(e), e).toBe(true);
+    for (const e of ['"./a//b.png"', 'a // comentário', '"/x/y"']) expect(ENDERECO.test(e), e).toBe(false);
+  });
+
+  /** Cada uso de uma constante de link em .tsx/.ts (fora de links.ts) tem de ser `href={LINK_X}` num <a target="_blank" rel="noopener noreferrer">. */
+  const usos = ARQUIVOS.filter((a) => a.nome !== 'src/data/links.ts' && !a.nome.endsWith('.css')).flatMap((a) =>
+    [...mascarar(a.texto).matchAll(/\bLINK(?:S_EXTERNOS|_[A-Z_]+)\b/g)].map((m) => ({ arquivo: a, nome: m[0], indice: m.index! })),
+  );
+
+  it('as constantes só são usadas como href={…} de <a> com target="_blank" e rel="noopener noreferrer" (ou importadas)', () => {
+    expect(usos.length).toBeGreaterThan(0);
+    for (const u of usos) {
+      const linha = u.arquivo.texto.slice(0, u.indice).split('\n').pop()! + u.arquivo.texto.slice(u.indice).split('\n')[0];
+      if (/^\s*import\b/.test(linha) || /^\s*\*|^\s*\/\//.test(linha)) continue; // importação ou comentário
+      expect(CONSTANTES, `${u.arquivo.nome}: ${u.nome}`).toContain(u.nome);
+      const tag = achaTagAbertura(u.arquivo.texto, u.indice);
+      expect(tag, `${u.arquivo.nome}: ${u.nome} fora de uma tag`).not.toBeNull();
+      expect(tag, u.arquivo.nome).toMatch(/^<a\b/);
+      expect(tag, u.arquivo.nome).toContain(`href={${u.nome}}`);
+      expect(tag, u.arquivo.nome).toContain('target="_blank"');
+      expect(tag, u.arquivo.nome).toContain('rel="noopener noreferrer"');
+    }
+  });
+
+  it('o cabeçalho usa os dois links das logos', () => {
+    const nomes = usos.filter((u) => u.arquivo.nome === 'src/components/Cabecalho.tsx').map((u) => u.nome);
+    expect(nomes).toContain('LINK_SCOT');
+    expect(nomes).toContain('LINK_CONFINA');
+  });
+
+  it('o verificador de uso reprova um link fora do padrão (href sem target, ou constante em outro lugar)', () => {
+    expect(achaTagAbertura('<a href={LINK_SCOT}>x</a>', 10)).not.toContain('target="_blank"');
+    expect(achaTagAbertura('const x = LINK_SCOT;', 12)).toBeNull();
+  });
+});
+
+/** Só os comentários viram espaços (os textos entre aspas ficam, para achar endereços escritos neles). */
+function mascararSoComentarios(texto: string): string {
+  return texto.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')).replace(/(^|[^:])\/\/[^\n]*/g, (_, p) => p);
+}
+
+/** A tag JSX de abertura (de `<` a `>`) que contém a posição, ou null. */
+function achaTagAbertura(texto: string, indice: number): string | null {
+  const ini = texto.lastIndexOf('<', indice);
+  if (ini === -1 || texto.slice(ini, indice).includes('>')) return null;
+  const fim = texto.indexOf('>', indice);
+  return fim === -1 ? null : texto.slice(ini, fim + 1);
+}
 
 /** Troca por espaços o conteúdo de comentários e de textos entre aspas, mantendo as posições (as chaves dentro deles não contam). */
 function mascarar(texto: string): string {

@@ -17,8 +17,13 @@ const COMPLETO_RE = /(?:https?|wss?|ftp):\/\/[^\s"'`)<>\\]*/gi;
 const PROTOCOLO_RELATIVO_RE = /(?<![\w:/.])\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+[^\s"'`)<>\\]*/gi;
 
 // Endereços que aparecem no código mas nunca viram requisição: os quatro nomes de espaço XML do w3.org (caminho EXATO) e o
-// texto da mensagem de erro do React (react.dev/errors e abaixo). Comparação pelo host EXATO e pelo caminho, nunca por pedaço de texto.
+// texto da mensagem de erro do React (react.dev/errors e abaixo), mais os TRÊS links de navegação do cliente (`src/data/links.ts`, que
+// o teste confere contra esta lista): só https, host e caminho EXATOS, sem consulta (?), sem âncora (#) e sem usuário@.
+// Comparação pelo host EXATO e pelo caminho, nunca por pedaço de texto.
 const PERMITIDOS = [
+  { host: 'www.scotconsultoria.com.br', caminho: '/', exato: true, link: true },
+  { host: 'confinabrasil.com', caminho: '/', exato: true, link: true },
+  { host: 'materiais.confinabrasil.com', caminho: '/baixar-benchmarking-cb-2026', exato: true, link: true },
   { host: 'www.w3.org', caminho: '/2000/svg', exato: true },
   { host: 'www.w3.org', caminho: '/1999/xlink', exato: true },
   { host: 'www.w3.org', caminho: '/1998/Math/MathML', exato: true },
@@ -28,9 +33,10 @@ const PERMITIDOS = [
 
 /** Verdadeiro se o endereço tem host (e caminho) da lista de permitidos. Endereço ilegível ou com usuário@ nunca é permitido. */
 export function enderecoPermitido(endereco) {
+  const relativo = endereco.startsWith('//');
   let url;
   try {
-    url = new URL(endereco.startsWith('//') ? `https:${endereco}` : endereco);
+    url = new URL(relativo ? `https:${endereco}` : endereco);
   } catch {
     return false;
   }
@@ -38,6 +44,7 @@ export function enderecoPermitido(endereco) {
   return PERMITIDOS.some(
     (p) =>
       url.hostname === p.host &&
+      (!p.link || (!relativo && url.protocol === 'https:' && url.search === '' && url.hash === '' && url.port === '')) &&
       (url.pathname === p.caminho || (!p.exato && url.pathname.startsWith(`${p.caminho}/`))),
   );
 }

@@ -145,6 +145,17 @@ describe('VoltarAoTopo', () => {
     expect(svg).toHaveAttribute('focusable', 'false');
     expect(svg.outerHTML).toContain('currentColor');
   });
+  it('no celular a seta diminui e o texto quebra em "Voltar" / "ao topo" (largura mínima do conteúdo), sem mudar o texto lido', () => {
+    render(<Pagina />);
+    rolarPara(2000);
+    const b = botao()!;
+    expect(b.querySelector('svg')!.getAttribute('class')).toMatch(/\bsize-6\b.*\bmax-sm:size-5\b/);
+    const rotulo = b.querySelector('span')!;
+    expect(rotulo.className).toContain('max-sm:w-min');
+    expect(rotulo.textContent).toBe('Voltar ao topo');
+    expect(rotulo.querySelector('span')!.textContent).toBe('ao topo'); // "ao topo" nunca se parte: no celular o rótulo fica em duas linhas
+    expect(rotulo.querySelector('span')!.className).toContain('whitespace-nowrap');
+  });
   it('clique rola ao topo com rolagem suave', async () => {
     render(<Pagina />);
     rolarPara(2000);

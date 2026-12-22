@@ -374,3 +374,75 @@ describe('estilos (src/index.css)', () => {
     expect(r).not.toMatch(/position:\s*fixed/);
   });
 });
+
+describe('celular: botões fixos menores (src/index.css, abaixo de `sm`)', () => {
+  const css = readFileSync('src/index.css', 'utf8');
+  /** Texto de TODOS os blocos `@media (width < 40rem) { ... }` (com chaves aninhadas), na ordem em que aparecem. */
+  const blocosCelular = (() => {
+    const blocos: string[] = [];
+    const marca = '@media (width < 40rem)';
+    let i = css.indexOf(marca);
+    while (i !== -1) {
+      const ini = css.indexOf('{', i);
+      let fundo = 1;
+      let j = ini + 1;
+      while (fundo > 0 && j < css.length) {
+        if (css[j] === '{') fundo++;
+        else if (css[j] === '}') fundo--;
+        j++;
+      }
+      blocos.push(css.slice(ini + 1, j - 1));
+      i = css.indexOf(marca, j);
+    }
+    return blocos;
+  })();
+  const celular = blocosCelular.join('\n');
+  const bloco = (seletor: string) => celular.match(new RegExp(`${seletor.replace(/[.[\]="()]/g, '\\$&')}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+
+  it('o limite do celular é o breakpoint `sm` do Tailwind (40 rem), em rem (acompanha a letra) e nunca em px', () => {
+    const sm = readFileSync('node_modules/tailwindcss/theme.css', 'utf8').match(/--breakpoint-sm:\s*([\d.]+rem)/)?.[1];
+    expect(sm).toBe('40rem');
+    expect(blocosCelular.length).toBeGreaterThanOrEqual(3);
+    expect(celular).not.toMatch(/(?<![\d.])[1-9]\d*(?:\.\d+)?px/); // só o `0px` do `clamp` é permitido
+    expect(css).not.toMatch(/@media[^{]*\d\s*px/);
+  });
+  it('"Voltar ao topo": fonte de 1 rem, altura mínima de 2,75 rem (44 px) e menos folga que no computador', () => {
+    const t = bloco('.botao-topo');
+    expect(t).toMatch(/font-size:\s*1rem/);
+    expect(t).toMatch(/min-height:\s*2\.75rem/);
+    expect(t).toMatch(/min-width:\s*2\.75rem/);
+    expect(t).toMatch(/padding:\s*0\.375rem 0\.75rem/);
+  });
+  it('"Acessar benchmarking completo" flutuante: fonte de 0,875 rem (com o teto de 9vw), altura mínima de 2,75 rem', () => {
+    const b = bloco('.botao-benchmarking');
+    expect(b).toMatch(/font-size:\s*min\(0\.875rem,\s*9vw\)/);
+    expect(b).toMatch(/min-height:\s*2\.75rem/);
+    expect(b).toMatch(/padding:\s*0\.375rem 0\.625rem/);
+  });
+  it('o botão do rodapé também fica menor, mas segue bem visível (3,5 rem, fonte de 1,125 rem)', () => {
+    const r = bloco('.botao-benchmarking-rodape');
+    expect(r).toMatch(/min-height:\s*3\.5rem/);
+    expect(r).toMatch(/font-size:\s*min\(1\.125rem,\s*10vw\)/);
+  });
+  it('nenhuma altura ou largura mínima do celular fica abaixo de 2,75 rem (alvo de toque de 44 px)', () => {
+    const minimos = [...celular.matchAll(/min-(?:height|width):\s*([\d.]+)rem/g)].map((m) => Number(m[1]));
+    expect(minimos.length).toBeGreaterThanOrEqual(4);
+    for (const m of minimos) expect(m).toBeGreaterThanOrEqual(2.75);
+  });
+  it('as larguras do celular alimentam a regra que empilha: "Voltar ao topo" de 6,9 rem e flutuante com no mínimo 12 rem; o computador segue 12,3 e 13 rem', () => {
+    expect(css).toMatch(/:root\s*\{[^}]*--largura-botao-topo:\s*12\.3rem;[^}]*--largura-minima-flutuante:\s*13rem;[^}]*--limite-lado-a-lado:\s*calc\(2rem \+ var\(--largura-botao-topo\) \+ 0\.5rem \+ var\(--largura-minima-flutuante\)\)/);
+    expect(celular).toMatch(/:root\s*\{[^}]*--largura-botao-topo:\s*6\.9rem;[^}]*--largura-minima-flutuante:\s*12rem;/);
+  });
+  it('lado a lado o flutuante fica na mesma linha do "Voltar ao topo" (0,75 rem do fundo); empilhado sobe 3,75 rem pela mesma regra de `clamp`', () => {
+    const f = bloco('.botao-benchmarking-flutuante');
+    expect(f).toMatch(/bottom:\s*calc\(0\.75rem \+ env\(safe-area-inset-bottom\) \+ clamp\(0px,[^;]*--limite-lado-a-lado[^;]*3\.75rem\)\)/);
+    expect(bloco('.botao-topo')).toMatch(/bottom:\s*calc\(0\.75rem \+ env\(safe-area-inset-bottom\)\)/);
+  });
+  it('a folga de rolagem por foco (Tab) acompanha a nova altura ocupada: 5 rem lado a lado, 9,5 rem empilhado', () => {
+    expect(celular).toMatch(/html\s*\{[^}]*scroll-padding-bottom:\s*calc\(5rem \+ clamp\(0px,[^;]*--limite-lado-a-lado[^;]*4\.5rem\)\)/);
+  });
+  it('caixa alta, contorno dourado e anel de foco continuam valendo no celular (o celular só muda tamanhos)', () => {
+    expect(celular).not.toMatch(/text-transform|border-color|border:|outline|background|color:|--cor-/);
+  });
+});
+

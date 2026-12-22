@@ -142,22 +142,31 @@
     /* Altura da barra fixa de temas: a barra e o `scroll-margin` das seções leem o mesmo valor. */
     --altura-barra: 4rem;
     /*
-     * Botões fixos de baixo ("Voltar ao topo" à direita, "Acessar benchmarking completo" à esquerda): largura do "Voltar ao topo" (~12,3 rem em uma linha, conferida a 100% e
-     * 200% de letra) e a largura de tela (em rem) abaixo da qual o botão do benchmarking não cabe ao lado dele e sobe para cima do "Voltar ao topo".
+     * Botões fixos de baixo ("Voltar ao topo" à direita, "Acessar benchmarking completo" à esquerda): largura do "Voltar ao topo" (em rem, logo
+     * acompanha a letra do aparelho; MEDIDA com a Montserrat, que é mais larga que a fonte de antes: 13,7 rem em uma linha, antes 12,3 rem) e a menor
+     * largura em que o botão do benchmarking ainda faz duas linhas ("ACESSAR BENCHMARKING" / "COMPLETO", 1,25 rem, caixa alta: 19,4 rem, antes
+     * 13 rem). Com `--limite-lado-a-lado` (soma dessas larguras + margens) o CSS decide se os dois cabem lado a lado ou se o do benchmarking sobe.
      */
-    --largura-botao-topo: 12.3rem;
-    --largura-minima-flutuante: 13rem;
+    --largura-botao-topo: 13.75rem;
+    --largura-minima-flutuante: 19.5rem;
+    /*
+     * Coluna de rótulos dos gráficos de barras (`--lw`, ver src/components/graficos/linhas.ts): as larguras dos gráficos foram medidas com a fonte de antes;
+     * a Montserrat ocupa ~15% a mais e "Você" (com o losango) passava da coluna de 3,4 em e quebrava em duas linhas, com o losango sobre o texto.
+     */
+    --escala-rotulo: 1.15;
+    --largura-minima-rotulo: 4.25rem;
     --limite-lado-a-lado: calc(2rem + var(--largura-botao-topo) + 0.5rem + var(--largura-minima-flutuante));
   }
   /*
    * Celular = abaixo do breakpoint `sm` do Tailwind (40 rem, o mesmo de `max-sm:`; em rem, não em px, para acompanhar a letra do aparelho).
-   * Aqui o "Voltar ao topo" quebra em duas linhas ("Voltar" / "ao topo": ~6,9 rem de largura) e o botão do benchmarking só precisa de ~12 rem
-   * (duas linhas em letra menor); com isso os dois cabem LADO A LADO a partir de ~21 rem de tela e só empilham quando não cabe.
+   * Aqui o "Voltar ao topo" quebra em duas linhas ("Voltar" / "ao topo": 6,75 rem de largura medidos com a Montserrat, com o recuo reduzido
+   * abaixo) e o botão do benchmarking só precisa de 12,75 rem (duas linhas em 0,8125 rem: "ACESSAR BENCHMARKING" mede 183 px + recuo e borda);
+   * com isso os dois cabem LADO A LADO a partir de 22 rem de tela (352 px: o celular de 360 px a 100% de letra cabe) e só empilham quando não cabe.
    */
   @media (width < 40rem) {
     :root {
-      --largura-botao-topo: 6.9rem;
-      --largura-minima-flutuante: 12rem;
+      --largura-botao-topo: 6.75rem;
+      --largura-minima-flutuante: 12.75rem;
     }
   }
   /* Rolagem suave pelas âncoras, só para quem não pediu menos movimento. */
@@ -173,6 +182,12 @@
     background-color: var(--cor-pagina);
     color: var(--cor-texto-pagina);
     font-family: var(--font-sans);
+    /*
+     * Palavra mais larga que a coluna (a Montserrat é bem mais larga que as fontes de antes: "propriedade" e "levantamento" em título de 1,5 rem a
+     * 200% de letra passam de uma tela de 360 px) quebra em vez de empurrar a página para o lado. Só atua quando a palavra não cabe; em
+     * qualquer outro caso o texto quebra nos espaços, como sempre. Os componentes que já usam `break-words`/`wrap-anywhere` seguem iguais.
+     */
+    overflow-wrap: break-word;
   }
   h1,
   h2 {
@@ -196,6 +211,41 @@
 @layer components {
   .barra-topo {
     height: var(--altura-barra);
+  }
+  /*
+   * Título do cabeçalho ("BENCHMARKING CONFINA BRASIL 2026", caixa alta, peso 800): 1,125 rem como antes (text-lg), mas a Montserrat é bem mais
+   * larga que a fonte de antes e "BENCHMARKING" sozinho passava da tela de 360 px com a letra do aparelho em 200% (rolagem horizontal). O teto em vw
+   * só atua nessa situação (a 100% e a 150% o tamanho é o de sempre); do `sm` em diante vale o `sm:text-xl` da própria tag.
+   */
+  .titulo-cabecalho {
+    font-size: min(1.125rem, 8vw);
+    line-height: 1.5556;
+  }
+  /*
+   * Chip de tema da barra fixa: 0,9375 rem (antes 1 rem) e recuo de 0,5 rem (antes 0,75 rem). A Montserrat em negrito é ~40% mais larga que
+   * a fonte de antes e, com a medida antiga, a lista (5 chips + "Buscar" + botão de estados) passava de 992 px e cortava o último chip já a 1280 px;
+   * com estes valores a lista cabe inteira em qualquer tela de 1024 px ou mais (letra a 100%) e continua rolando por dentro em tela menor.
+   */
+  .barra-chip {
+    padding-inline: 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  /*
+   * "Temas", "Buscar" e o botão de estados da barra fixa: mesmo tamanho e recuo dos chips (0,9375 rem e 0,5 rem; antes 1 rem e 0,75 rem), para a
+   * linha toda ficar uniforme e caber (ver acima). Em barra estreita (contêiner < 17 rem, ou seja, celular com letra grande) o
+   * texto precisa ser menor para os três caberem na linha: com a Montserrat, "Temas" + "Buscar" + "2 estados" a 0,75 rem passavam ~23 px da
+   * tela de 360 px com a letra do aparelho em 200%; 0,6875 rem os faz caber (só nesse caso; fora dele nada muda).
+   */
+  .barra-controle {
+    padding-inline: 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  @container (width < 17rem) {
+    .barra-controle {
+      font-size: 0.6875rem;
+    }
   }
   /* A lista de temas rola na horizontal dentro da barra; a barra de rolagem fica fina para não cobrir os botões. */
   .barra-temas {
@@ -426,17 +476,17 @@
     .botao-topo {
       right: 1rem;
       bottom: calc(0.75rem + env(safe-area-inset-bottom));
-      gap: 0.375rem;
+      gap: 0.25rem; /* recuo e vão menores que antes (0,75 e 0,375 rem): a Montserrat alarga o botão e ele precisa caber ao lado do outro a 360 px */
       min-width: 2.75rem;
       min-height: 2.75rem;
-      padding: 0.375rem 0.75rem;
+      padding: 0.375rem 0.5rem;
       font-size: 1rem;
     }
     .botao-benchmarking {
       --deslocamento-botao-benchmarking: 0.75rem;
       min-height: 2.75rem;
-      padding: 0.375rem 0.625rem;
-      font-size: min(0.875rem, 9vw); /* mantém "BENCHMARKING" (a palavra mais longa) dentro do botão mesmo com letra a 200% */
+      padding: 0.375rem 0.5rem;
+      font-size: min(0.8125rem, 9vw); /* 0,8125 rem (antes 0,875): com a Montserrat "ACESSAR BENCHMARKING" só cabe em uma linha ao lado do "Voltar ao topo" a 360 px nesse tamanho; "BENCHMARKING" segue dentro do botão a 200% */
       line-height: 1.25;
     }
     .botao-benchmarking-flutuante {
@@ -701,6 +751,8 @@
   /* Valor do produtor na frase: chip dourado com contorno preto-tinta (texto preto sobre o dourado >= 4,5:1). */
   .chip-voce-valor {
     display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere; /* a Montserrat é larga: "MS/cab./dia" a 200% de letra passava da linha; o chip quebra por dentro em vez de vazar */
     border-radius: var(--radius-chip);
     padding: 0 0.5rem;
     background-color: var(--cor-voce);
@@ -710,6 +762,8 @@
   /* Diferença percentual contra a média, ao lado do valor: contorno preto-tinta sobre fundo branco (texto preto sobre branco >= 4,5:1). */
   .chip-voce-diferenca {
     display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     border-radius: var(--radius-chip);
     padding: 0 0.5rem;
     background-color: var(--cor-grafico);
@@ -724,7 +778,25 @@
  * (texto escuro e branco sobre cada fundo possível da tabela) são conferidos em tests/capitulos-final.test.tsx.
  */
 @layer components {
+  /*
+   * Números grandes dos cartões dos três grupos do IEP (1,875 rem como o antigo `text-3xl`, sem quebra de linha). Com a letra ampliada em tela
+   * de 360 px "234,86" na Montserrat 800 passava 37 px da borda do cartão: o tamanho nunca passa de 17% da largura da grade dos cartões
+   * (`cqw`, a grade é um contêiner; com a letra a 100% isso é mais que 1,875 rem e nada muda).
+   */
+  .numero-grupo-iep {
+    font-size: min(1.875rem, 17cqw);
+    line-height: 1.2;
+  }
+  /*
+   * Com a letra do aparelho ampliada a tabela de 3 colunas não cabe na coluna do cartão (a coluna de rótulos tem 5,5 rem fixos): em vez de as
+   * células vazarem umas sobre as outras ou quebrarem cada número em letras soltas (era assim com a fonte de antes e piorou com a Montserrat, mais larga),
+   * a tabela mantém uma largura mínima legível (16 rem: cabe em 360 px com a letra a 100%, onde nada muda) e o contêiner rola na horizontal.
+   */
+  .matriz-iep-rolagem {
+    overflow-x: auto;
+  }
   .matriz-iep {
+    min-width: 16rem;
     width: 100%;
     table-layout: fixed;
     border-collapse: separate;

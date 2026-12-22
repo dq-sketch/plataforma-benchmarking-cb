@@ -25,11 +25,13 @@ describe('Regua com GMD machos (média = mediana)', () => {
     expect(screen.queryByText(/você/i)).not.toBeInTheDocument();
   });
 
-  it('a média vai para a linha 2 (mediana e máx. ficam na linha 1)', () => {
+  it('mín. e máx. ficam na linha 1, a mediana na 2 e a média na 3 (a Montserrat é larga: mín. e mediana se tocariam na linha 1)', () => {
     const { container } = render(<Gmd voce={null} />);
     const linha = (t: string) => screen.getByText(t).closest('[data-linha]')!.getAttribute('data-linha');
-    expect(linha('mediana 1,6')).toBe('1');
-    expect(linha('média 1,6')).toBe('2');
+    expect(linha('mín. 1,3')).toBe('1');
+    expect(linha('máx. 2,2')).toBe('1');
+    expect(linha('mediana 1,6')).toBe('2');
+    expect(linha('média 1,6')).toBe('3');
     expect(container.querySelectorAll('[data-rotulo-regua]')).toHaveLength(4);
   });
 

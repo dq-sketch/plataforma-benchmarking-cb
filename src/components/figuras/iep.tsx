@@ -20,20 +20,20 @@ const COR_DO_CUSTO: Readonly<Record<string, string>> = { baixa: 'text-erro', med
 function GruposDeEficiencia({ ctx }: { ctx: ContextoFigura }) {
   return (
     <>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5.5rem),1fr))] gap-2" data-grupos-iep="">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5.5rem),1fr))] gap-2 @container" data-grupos-iep="">
         {GRUPOS_IEP.map((g) => (
           <div key={g.id} className="flex flex-col gap-1.5 rounded-chip border-2 border-trilha p-2.5">
             <h5 className="text-base leading-tight font-bold">{`${g.nome[0].toUpperCase()}${g.nome.slice(1)}`}</h5>
             <div>
-              <span className="font-titulo text-3xl font-extrabold whitespace-nowrap">{formatarNumero(g.gmc, 1)}</span>
+              <span className="numero-grupo-iep font-titulo font-extrabold whitespace-nowrap">{formatarNumero(g.gmc, 1)}</span>
               <small className="block text-sm leading-tight">GMC, kg/dia</small>
             </div>
             <div>
-              <span className="font-titulo text-3xl font-extrabold whitespace-nowrap">{formatarNumero(g.eb, 1)}</span>
+              <span className="numero-grupo-iep font-titulo font-extrabold whitespace-nowrap">{formatarNumero(g.eb, 1)}</span>
               <small className="block text-sm leading-tight">EB, kg MS/@</small>
             </div>
             <div>
-              <span className={`font-titulo text-3xl font-extrabold whitespace-nowrap ${COR_DO_CUSTO[g.id]}`}>{formatarNumero(g.custo, 2)}</span>
+              <span className={`numero-grupo-iep font-titulo font-extrabold whitespace-nowrap ${COR_DO_CUSTO[g.id]}`}>{formatarNumero(g.custo, 2)}</span>
               <small className="block text-sm leading-tight">R$ por @ produzida</small>
             </div>
           </div>
@@ -106,35 +106,38 @@ export const FORCA_COM_TEXTO_CLARO = 70;
 
 function MatrizDeEficiencia() {
   return (
-    <table className="matriz-iep" aria-label="Percentual de cada linha por posição no GMC">
-      <thead>
-        <tr>
-          <td />
-          {COLUNAS_DA_MATRIZ.map((c) => (
-            <th key={c} scope="col">
-              {c}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {LINHAS_DA_MATRIZ.map((l) => (
-          <tr key={l.rotulo}>
-            <th scope="row">{l.rotulo}</th>
-            {l.valores.map((v, i) => (
-              <td
-                key={i}
-                className="celula-matriz"
-                data-forte={forcaDaCelula(v) > FORCA_COM_TEXTO_CLARO ? '' : undefined}
-                style={{ '--forca': `${forcaDaCelula(v)}%` } as CSSProperties}
-              >
-                {`${formatarNumero(v, 1)}%`}
-              </td>
+    // O contêiner rola na horizontal só quando a tabela (largura mínima em rem, em index.css) não cabe: letra do aparelho ampliada em tela estreita.
+    <div className="matriz-iep-rolagem">
+      <table className="matriz-iep" aria-label="Percentual de cada linha por posição no GMC">
+        <thead>
+          <tr>
+            <td />
+            {COLUNAS_DA_MATRIZ.map((c) => (
+              <th key={c} scope="col">
+                {c}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {LINHAS_DA_MATRIZ.map((l) => (
+            <tr key={l.rotulo}>
+              <th scope="row">{l.rotulo}</th>
+              {l.valores.map((v, i) => (
+                <td
+                  key={i}
+                  className="celula-matriz"
+                  data-forte={forcaDaCelula(v) > FORCA_COM_TEXTO_CLARO ? '' : undefined}
+                  style={{ '--forca': `${forcaDaCelula(v)}%` } as CSSProperties}
+                >
+                  {`${formatarNumero(v, 1)}%`}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

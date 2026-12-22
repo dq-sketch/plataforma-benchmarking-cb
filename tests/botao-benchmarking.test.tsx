@@ -411,13 +411,13 @@ describe('celular: botões fixos menores (src/index.css, abaixo de `sm`)', () =>
     expect(t).toMatch(/font-size:\s*1rem/);
     expect(t).toMatch(/min-height:\s*2\.75rem/);
     expect(t).toMatch(/min-width:\s*2\.75rem/);
-    expect(t).toMatch(/padding:\s*0\.375rem 0\.75rem/);
+    expect(t).toMatch(/padding:\s*0\.375rem 0\.5rem/); // recuo menor que antes (0,75 rem): a Montserrat alarga o botão
   });
-  it('"Acessar benchmarking completo" flutuante: fonte de 0,875 rem (com o teto de 9vw), altura mínima de 2,75 rem', () => {
+  it('"Acessar benchmarking completo" flutuante: fonte de 0,8125 rem (com o teto de 9vw), altura mínima de 2,75 rem', () => {
     const b = bloco('.botao-benchmarking');
-    expect(b).toMatch(/font-size:\s*min\(0\.875rem,\s*9vw\)/);
+    expect(b).toMatch(/font-size:\s*min\(0\.8125rem,\s*9vw\)/);
     expect(b).toMatch(/min-height:\s*2\.75rem/);
-    expect(b).toMatch(/padding:\s*0\.375rem 0\.625rem/);
+    expect(b).toMatch(/padding:\s*0\.375rem 0\.5rem/);
   });
   it('o botão do rodapé também fica menor, mas segue bem visível (3,5 rem, fonte de 1,125 rem)', () => {
     const r = bloco('.botao-benchmarking-rodape');
@@ -429,9 +429,9 @@ describe('celular: botões fixos menores (src/index.css, abaixo de `sm`)', () =>
     expect(minimos.length).toBeGreaterThanOrEqual(4);
     for (const m of minimos) expect(m).toBeGreaterThanOrEqual(2.75);
   });
-  it('as larguras do celular alimentam a regra que empilha: "Voltar ao topo" de 6,9 rem e flutuante com no mínimo 12 rem; o computador segue 12,3 e 13 rem', () => {
-    expect(css).toMatch(/:root\s*\{[^}]*--largura-botao-topo:\s*12\.3rem;[^}]*--largura-minima-flutuante:\s*13rem;[^}]*--limite-lado-a-lado:\s*calc\(2rem \+ var\(--largura-botao-topo\) \+ 0\.5rem \+ var\(--largura-minima-flutuante\)\)/);
-    expect(celular).toMatch(/:root\s*\{[^}]*--largura-botao-topo:\s*6\.9rem;[^}]*--largura-minima-flutuante:\s*12rem;/);
+  it('as larguras do celular alimentam a regra que empilha: "Voltar ao topo" de 6,75 rem e flutuante com no mínimo 12,75 rem; o computador, 13,75 e 19,5 rem (medidos com a Montserrat)', () => {
+    expect(css).toMatch(/:root\s*\{[^}]*--largura-botao-topo:\s*13\.75rem;[^}]*--largura-minima-flutuante:\s*19\.5rem;[^}]*--limite-lado-a-lado:\s*calc\(2rem \+ var\(--largura-botao-topo\) \+ 0\.5rem \+ var\(--largura-minima-flutuante\)\)/);
+    expect(celular).toMatch(/:root\s*\{[^}]*--largura-botao-topo:\s*6\.75rem;[^}]*--largura-minima-flutuante:\s*12\.75rem;/);
   });
   it('lado a lado o flutuante fica na mesma linha do "Voltar ao topo" (0,75 rem do fundo); empilhado sobe 3,75 rem pela mesma regra de `clamp`', () => {
     const f = bloco('.botao-benchmarking-flutuante');

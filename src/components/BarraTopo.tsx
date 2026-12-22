@@ -61,7 +61,7 @@ export default function BarraTopo({ temas, ativo, ufs, aoAbrirTema, aoIrParaMeus
                   onClick={() => aoAbrirTema(t.id)}
                   aria-label={nomeDoTema(t)}
                   aria-current={ativo === t.id ? 'true' : undefined}
-                  className="inline-flex min-h-12 items-center rounded-chip border border-linha px-3 text-base font-bold whitespace-nowrap text-texto hover:bg-fundo-2 aria-[current=true]:border-dourado aria-[current=true]:bg-dourado aria-[current=true]:text-texto-escuro"
+                  className="barra-chip inline-flex min-h-12 items-center rounded-chip border border-linha font-bold whitespace-nowrap text-texto hover:bg-fundo-2 aria-[current=true]:border-dourado aria-[current=true]:bg-dourado aria-[current=true]:text-texto-escuro"
                 >
                   {t.curto}
                 </a>
@@ -71,14 +71,14 @@ export default function BarraTopo({ temas, ativo, ufs, aoAbrirTema, aoIrParaMeus
         </nav>
         <a
           href="#temas"
-          className="hidden min-h-12 min-w-12 flex-none items-center rounded-chip border border-linha px-3 text-base font-bold text-texto hover:bg-fundo-2 @max-estreito:inline-flex @max-estreito:min-w-0 @max-estreito:px-1 @max-estreito:text-xs"
+          className="barra-controle hidden min-h-12 min-w-12 flex-none items-center rounded-chip border border-linha font-bold text-texto hover:bg-fundo-2 @max-estreito:inline-flex @max-estreito:min-w-0 @max-estreito:px-0.5"
         >
           Temas
         </a>
         <button
           type="button"
           onClick={aoBuscar}
-          className="inline-flex min-h-12 min-w-12 flex-none cursor-pointer items-center rounded-chip border border-linha px-3 text-base font-bold text-texto hover:bg-fundo-2 @max-estreito:min-w-0 @max-estreito:px-1 @max-estreito:text-xs"
+          className="barra-controle inline-flex min-h-12 min-w-12 flex-none cursor-pointer items-center rounded-chip border border-linha font-bold text-texto hover:bg-fundo-2 @max-estreito:min-w-0 @max-estreito:px-0.5"
         >
           Buscar
         </button>
@@ -87,7 +87,7 @@ export default function BarraTopo({ temas, ativo, ufs, aoAbrirTema, aoIrParaMeus
           onClick={aoIrParaMeusDados}
           title={descricao}
           aria-label={descricao}
-          className={`inline-flex min-h-12 max-w-2/5 flex-none cursor-pointer items-center rounded-chip border-2 px-3 text-base font-bold @max-estreito:max-w-1/3 @max-estreito:px-1 @max-estreito:text-xs @max-estreito:leading-tight ${ufs.length > 0 ? 'border-destaque-estado bg-destaque-estado text-rotulo-claro' : 'border-dourado text-texto'}`}
+          className={`barra-controle inline-flex min-h-12 max-w-2/5 flex-none cursor-pointer items-center rounded-chip border-2 font-bold @max-estreito:px-0.5 @max-estreito:leading-tight ${ufs.length > 0 ? 'border-destaque-estado bg-destaque-estado text-rotulo-claro' : 'border-dourado text-texto'}`}
         >
           <span className="truncate @max-estreito:overflow-visible @max-estreito:text-center @max-estreito:whitespace-normal">{rotuloEstados}</span>
         </button>

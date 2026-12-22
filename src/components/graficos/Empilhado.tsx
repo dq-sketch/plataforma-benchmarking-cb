@@ -140,7 +140,7 @@ export function Empilhado({
                   className="col-start-2 @max-estreito:col-start-1 m-0 flex flex-wrap gap-x-3 gap-y-0.5 text-sm"
                 >
                   {segmentos.map(({ v, s }) => (
-                    <span key={s} className="inline-flex items-center gap-1.5">
+                    <span key={s} className="inline-flex max-w-full items-center gap-1.5 wrap-anywhere">
                       <span className={`inline-block size-2.5 rounded-sm ${fundoDaSerie(corDaSerie(s))}`} />
                       {`${nomeDaSerie(s)} ${texto(v)}`}
                     </span>

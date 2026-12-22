@@ -37,16 +37,16 @@ export function Faixas({ linhas, unidade, casas, voce, max, origem, aproximado =
   return (
     <div className="area-clara @container">
       <p className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex max-w-full items-center gap-1.5 wrap-anywhere">
           <i aria-hidden="true" className="inline-block h-2.5 w-5.5 rounded-full bg-serie-0" />
           mín. a máx.
         </span>
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex max-w-full items-center gap-1.5 wrap-anywhere">
           <i aria-hidden="true" className="inline-block size-3.5 rounded-full border-3 border-tinta bg-grafico" />
           média
         </span>
         {meuTexto !== null && (
-          <span className="inline-flex items-center gap-1.5 font-bold">
+          <span className="inline-flex max-w-full items-center gap-1.5 font-bold wrap-anywhere">
             <i aria-hidden="true" className="legenda-faixa-voce" />
             {`Você${sufixoDeOrigem(origem, aproximado)}`}: {meuTexto}
           </span>

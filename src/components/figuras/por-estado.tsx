@@ -56,7 +56,7 @@ const SENTIDO = { maior: 1, menor: -1, neutro: 0 } as const;
 
 /** Botão de seletor (indicador, grupo, período): contorno, 48 px de altura mínima, preenchido quando pressionado. */
 export const BOTAO =
-  'inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-chip border-2 border-fundo-2 px-4 text-base font-bold text-texto-escuro hover:bg-trilha aria-pressed:bg-fundo-2 aria-pressed:text-texto';
+  'inline-flex min-h-12 min-w-12 max-w-full cursor-pointer items-center justify-center text-center wrap-anywhere rounded-chip border-2 border-fundo-2 px-4 text-base font-bold text-texto-escuro hover:bg-trilha aria-pressed:bg-fundo-2 aria-pressed:text-texto';
 
 /**
  * Texto de conclusão da "Tabela por estado" para um grupo e um indicador (o `tk` do HTML): a média geral e, para cada

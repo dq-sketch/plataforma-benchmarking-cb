@@ -17,7 +17,7 @@ export default function Cabecalho() {
             <img src={logoScot} alt="Scot Consultoria" width={121} height={45} className="h-10 w-auto sm:h-12" />
           </a>
         </div>
-        <p className="font-titulo text-lg font-extrabold tracking-wide text-dourado uppercase sm:text-xl">
+        <p className="titulo-cabecalho font-titulo font-extrabold tracking-wide text-dourado uppercase sm:text-xl">
           Benchmarking Confina Brasil 2026
         </p>
       </div>

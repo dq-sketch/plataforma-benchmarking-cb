@@ -21,7 +21,7 @@ export function Legenda({ series, classes, formas = false }: LegendaProps) {
   return (
     <ul className="mb-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
       {series.map((nome, i) => (
-        <li key={`${i}-${nome}`} className="inline-flex items-center gap-1.5">
+        <li key={`${i}-${nome}`} className="inline-flex max-w-full items-center gap-1.5 wrap-anywhere">
           {formas ? (
             <svg viewBox="-7 -7 14 14" aria-hidden="true" data-amostra data-forma={formaDaSerie(i)} className="size-4 overflow-visible">
               <Marcador forma={formaDaSerie(i)} cx={0} cy={0} serie={classes?.[i] ?? i} />

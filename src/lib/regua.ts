@@ -56,8 +56,12 @@ const FOLGA = 0.04;
 export const DISTANCIA_MEDIA_MEDIANA = 14;
 const POS_MIN = 6;
 const POS_MAX = 94;
-/** Largura estimada de cada caractere do rótulo, em % da largura da régua (calibrada para 360 px de tela). */
-export const LARGURA_CARACTERE = 2;
+/**
+ * Largura estimada de cada caractere do rótulo, em % da largura da régua (calibrada para 360 px de tela). Era 2 com a Barlow; a Montserrat ocupa ~15%
+ * a mais (medido a 14 px: média de 2,5% da régua de 296 px por caractere, contra 2,1% da Barlow), por isso 2,4: com 2, "mín.", "mediana" e "máx."
+ * ficavam na mesma linha e se tocavam.
+ */
+export const LARGURA_CARACTERE = 2.4;
 /** Respiro mínimo entre dois rótulos da mesma linha. */
 const RESPIRO = 1;
 /** A partir desta largura estimada (% da régua) o rótulo não cabe numa linha e quebra em duas. */

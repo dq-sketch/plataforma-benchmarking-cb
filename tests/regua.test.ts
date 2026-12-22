@@ -79,12 +79,14 @@ describe('montarRegua: rótulos', () => {
     for (const v of [0, -1, Number.NaN]) expect(rotulo(montarRegua(estGmd, 1, v), 'voce')).toBeUndefined();
   });
 
-  it('GMD machos (média = mediana): mín., mediana e máx. na linha 1 e média na linha 2', () => {
+  // Com a Montserrat (mais larga que a Barlow) "mín. 1,3" (até ~21% da régua) e "mediana 1,6" (de ~20% a ~50%) se tocariam na linha 1:
+  // a mediana desce para a linha 2 e, como a média é quase igual a ela, para a 3 (LARGURA_CARACTERE 2,4, medida na Montserrat).
+  it('GMD machos (média = mediana): mín. e máx. na linha 1, mediana na linha 2 e média na linha 3', () => {
     const g = montarRegua(estGmd, 1, null);
     expect(rotulo(g, 'min')).toMatchObject({ linha: 1, texto: 'mín. 1,3' });
-    expect(rotulo(g, 'mediana')).toMatchObject({ linha: 1, texto: 'mediana 1,6' });
+    expect(rotulo(g, 'mediana')).toMatchObject({ linha: 2, texto: 'mediana 1,6' });
     expect(rotulo(g, 'max')).toMatchObject({ linha: 1, texto: 'máx. 2,2' });
-    expect(rotulo(g, 'media')).toMatchObject({ linha: 2, texto: 'média 1,6' });
+    expect(rotulo(g, 'media')).toMatchObject({ linha: 3, texto: 'média 1,6' });
     semSobreposicao(g);
   });
 

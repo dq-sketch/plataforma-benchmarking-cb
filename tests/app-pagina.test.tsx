@@ -338,7 +338,7 @@ describe('desempenho da digitação: capítulos em memo', () => {
 
 describe('letra grande do sistema (150% e 200% em 360 px): estrutura que evita rolagem horizontal', () => {
   it('as duas logos do cabeçalho quebram de linha em vez de estourar a tela', () => {
-    render(<App />);
+    const logos = screen.getByRole('banner').querySelector('img')!.closest('a')!.parentElement!; // img → link → contêiner das logos
     const logos = screen.getByRole('banner').querySelector('img')!.parentElement!;
     expect(logos.className).toContain('flex-wrap');
     expect(logos.querySelectorAll('img')).toHaveLength(2);

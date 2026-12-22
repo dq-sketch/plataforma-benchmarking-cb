@@ -11,6 +11,7 @@
 // ou mais, os cinco chips de tema cabem inteiros na barra (a Montserrat, mais larga, já chegou a cortar o último).
 // No celular (abaixo de 640 px de largura) os botões fixos são menores: com letra a 100% ficam lado a lado e juntos ocupam no máximo 9% da altura da
 // janela; com letra maior só empilham se não couberem lado a lado; em qualquer letra o texto não vaza de nenhum dos botões.
+// Em toda cena com os temas abertos confere que nenhum rótulo numérico visível de barra empilhada está cortado (os que não cabem ficam escondidos).
 // Em toda cena confere ainda o cabeçalho e o rodapé: as duas logos são links (nova aba, nome acessível com o destino, imagem do mesmo
 // tamanho) e o rodapé não tem nenhum parágrafo nem texto além do botão. As cenas `campos-alinhados*` conferem que as caixas dos
 // campos de uma mesma fileira ficam na mesma altura (±1 px) com e sem resultado calculado e com a memória de cálculo aberta, as
@@ -710,6 +711,44 @@ try {
       if (scrollWidth > innerWidth) {
         estourou = true;
         console.error(`ERRO: rolagem horizontal em ${cena.nome} ${largura}px (scrollWidth ${scrollWidth} > ${innerWidth})`);
+      }
+      // Rótulos numéricos das barras empilhadas: só aparecem quando cabem INTEIROS no segmento (o que não cabe fica escondido por CSS; o valor
+      // segue no `title` do segmento e no `aria-label` da barra). Um rótulo visível (dentro da altura do segmento) mais largo que o segmento
+      // está cortado, e isso é erro, em qualquer largura e letra (o caso crítico é 360 px com letra a 150% e 200%).
+      if (!cena.fechada) {
+        const rotulos = await pagina.evaluate(() => {
+          const segmentos = [...document.querySelectorAll('[data-barra] [data-segmento]')];
+          let visiveis = 0;
+          let escondidos = 0;
+          const cortados = [];
+          for (const seg of segmentos) {
+            const rotulo = seg.firstElementChild;
+            if (!rotulo) continue;
+            const s = seg.getBoundingClientRect();
+            const r = rotulo.getBoundingClientRect();
+            const dentro = r.top < s.bottom - 1 && r.bottom > s.top + 1 && getComputedStyle(rotulo).visibility !== 'hidden';
+            if (!dentro) {
+              escondidos += 1;
+              continue;
+            }
+            visiveis += 1;
+            if (r.width > s.width + 0.01 || seg.scrollWidth > seg.clientWidth) {
+              cortados.push(`"${rotulo.textContent}" ${r.width.toFixed(1)}px em segmento de ${s.width.toFixed(1)}px`);
+            }
+          }
+          return { segmentos: segmentos.length, visiveis, escondidos, cortados };
+        });
+        if (cena.busca === undefined && rotulos.segmentos === 0) {
+          estourou = true;
+          console.error(`ERRO: nenhuma barra empilhada encontrada em ${cena.nome} ${largura}px (a checagem dos rótulos não conferiu nada)`);
+        }
+        if (rotulos.cortados.length > 0) {
+          estourou = true;
+          console.error(`ERRO: ${rotulos.cortados.length} rótulo(s) de barra empilhada cortado(s) em ${cena.nome} ${largura}px (letra ${cena.fonte ?? 100}%): ${rotulos.cortados.slice(0, 5).join('; ')}`);
+        }
+        if (largura === 360 && cena.fonte >= 150) {
+          console.log(`  (rótulos das barras empilhadas: ${rotulos.visiveis} visíveis inteiros, ${rotulos.escondidos} escondidos por não caberem, 0 cortados)`);
+        }
       }
       for (const p of pequenos) {
         estourou = true;

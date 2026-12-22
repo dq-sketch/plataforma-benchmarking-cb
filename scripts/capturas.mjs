@@ -251,20 +251,20 @@ const CENAS = [
     // Botão "Voltar ao topo": com a página cheia (GO e TO, dados digitados), a 360 e 1280 px, e com letra em 200% a 360 px.
     nome: 'voltar-ao-topo',
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
-    larguras: [360, 1280],
+    larguras: [360, 768, 1280],
     voltarAoTopo: true,
   },
   {
     nome: 'voltar-ao-topo-fonte-200',
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
-    larguras: [360],
+    larguras: [360, 768, 1280],
     fonte: 200,
     voltarAoTopo: true,
   },
   {
     nome: 'voltar-ao-topo-fonte-150',
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
-    larguras: [360],
+    larguras: [360, 768, 1280],
     fonte: 150,
     voltarAoTopo: true,
   },
@@ -556,9 +556,10 @@ async function esperarServidor(url, processo) {
 const porta = await portaLivre();
 const url = `http://127.0.0.1:${porta}/`;
 // Roda o vite direto com o node (sem npx) e em grupo próprio, para encerrar o servidor de verdade no fim.
+// `--bypass-lock`: o vite recusa um segundo "preview" do mesmo projeto; a porta é livre e própria, então outro preview aberto não atrapalha.
 const servidor = spawn(
   process.execPath,
-  [resolve('node_modules', 'vite', 'bin', 'vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(porta), '--strictPort'],
+  [resolve('node_modules', 'vite', 'bin', 'vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(porta), '--strictPort', '--bypass-lock'],
   { stdio: 'ignore', detached: true },
 );
 
@@ -655,11 +656,24 @@ try {
         estourou = true;
         console.error(`ERRO: a barra não dá acesso aos temas ou tem controle fora dela em ${cena.nome} ${largura}px: ${JSON.stringify(barra)}`);
       }
-      if (cena.fonte && !barra.linkVisivel) {
+      // Com a Montserrat (mais larga que a Barlow) a lista de temas chegou a cortar o último chip a 1280 px: com a letra a 100% e tela de 1024 px ou mais,
+      // todos os cinco chips têm de caber inteiros na barra (sem rolar por dentro).
+      if (!cena.fonte && largura >= 1024) {
+        const lista = await pagina.evaluate(() => {
+          const ul = document.querySelector('nav[aria-label="Temas"] ul');
+          return { rola: ul.scrollWidth > ul.clientWidth + 1, scrollWidth: ul.scrollWidth, clientWidth: ul.clientWidth, chips: ul.querySelectorAll('a').length };
+        });
+        if (lista.rola || lista.chips !== 5) {
+          estourou = true;
+          console.error(`ERRO: a lista de temas da barra devia caber inteira (5 chips) em ${cena.nome} ${largura}px: ${JSON.stringify(lista)}`);
+        }
+      }
+      // Só na barra estreita (celular): em 768 e 1280 px a lista de temas segue à vista também com a letra ampliada.
+      if (cena.fonte && largura < 640 && !barra.linkVisivel) {
         estourou = true;
         console.error(`ERRO: com a letra em ${cena.fonte}% a barra devia mostrar o link "Temas" em ${cena.nome} ${largura}px: ${JSON.stringify(barra)}`);
       }
-      if (cena.fonte && barra.linkVisivel) {
+      if (cena.fonte && largura < 640 && barra.linkVisivel) {
         // O link "Temas" leva à linha "Abrir todos / Fechar todos" sem ela ficar atrás da barra.
         await pagina.locator('.barra-topo a[href="#temas"]').click();
         await pagina.waitForTimeout(800);

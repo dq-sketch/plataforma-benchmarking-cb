@@ -18,7 +18,8 @@ const NAO_CALCULADOS: readonly { o_que: string; porque: string }[] = [
   },
   {
     o_que: 'Custos (nutricional, operacional e diária)',
-    porque: 'o que cada fazenda inclui em cada custo é diferente, e o relatório não publica a lista de itens.',
+    porque:
+      'o que cada fazenda inclui em cada custo é diferente, e o relatório não publica a lista de itens. A única conta com custos é a soma dos dois que você informou, a “Diária total sugerida” (explicada abaixo).',
   },
   {
     o_que: 'Custo por @ produzida',
@@ -65,6 +66,20 @@ export default function MetodologiaCalculos() {
                 </li>
               ))}
             </ul>
+
+            <p className="mt-4 font-bold">Diária total sugerida</p>
+            <p className="mt-1" data-metodologia-diaria-total="">
+              Em “Custos da operação”, a plataforma soma o custo nutricional e o custo operacional que você digitou:{' '}
+              <span className="font-bold">diária total sugerida = custo nutricional + custo operacional</span>. Os dois estão na
+              mesma unidade (R$/cab./dia, com duas casas) e a soma só aparece quando os dois foram preenchidos com números
+              válidos; com um só, nada é somado. Ela muda sozinha quando você altera qualquer um dos dois, não depende da
+              caixa de cálculo, não preenche nem altera o campo “Diária” que você digitou e não entra na conferência dos números.
+            </p>
+            <p className="mt-2">
+              É uma sugestão, não substitui a diária que a sua propriedade declara. No relatório, a soma das médias da amostra
+              (R$ 14,67, Figura 60) é diferente da diária média declarada (R$ 14,44, Tabela 29), porque o critério de apuração
+              e de depreciação pode variar de uma propriedade para outra.
+            </p>
 
             <p className="mt-4 font-bold">O que é “aproximado” e quantas casas o resultado mostra</p>
             <p className="mt-1">

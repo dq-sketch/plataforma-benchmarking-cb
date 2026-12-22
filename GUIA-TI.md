@@ -363,7 +363,7 @@ a frase correspondente, e os testes avisam.
   atualizada ou retirada do ar sem afetar nenhum outro sistema.
 - **Não há pontuação composta** (nenhum "score"): a ferramenta só mostra a posição de cada número digitado em cada indicador.
 - **Os mapas** (Figuras 44, 46 e 53) e a conjuntura de mercado (tópico 2 do relatório) **não estão nesta versão**.
-- **Só calcula indicadores se o produtor marcar a caixa** de cálculo automático, e só os das fórmulas R1 a R10 (arroba de 15 kg, a confirmar com a Scot); **não calcula custos nem o custo por @**, e o digitado nunca é apagado. Fora a caixa, a única conta é a diferença percentual contra a média.
+- **Só calcula indicadores se o produtor marcar a caixa** de cálculo automático, e só os das fórmulas R1 a R10 (arroba de 15 kg, a confirmar com a Scot); **não calcula custos nem o custo por @**, e o digitado nunca é apagado. Fora a caixa, as únicas contas são a diferença percentual contra a média e a “Diária total sugerida” (custo nutricional + custo operacional digitados, em R$/cab./dia, só com os dois válidos; informativa, não preenche nem altera a diária digitada e não entra na conferência).
 - **Não diz em qual grupo do IEP o produtor está** (o relatório não publica os valores de corte), só a posição em relação às médias dos grupos.
 - **A ferramenta não tem estatísticas de uso** nem rastreamento (e a TI não deve acrescentá-los sem avisar o produtor: seção 8).
 - **Não está totalmente conferida contra o relatório oficial** (seção 9).

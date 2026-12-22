@@ -249,6 +249,14 @@ describe('MetodologiaCalculos: "Como a plataforma calcula"', () => {
       expect(t).toContain(nao);
     }
     expect(t).toContain('o relatório não publica');
+    // Custos: só a soma dos dois informados é feita (Diária total sugerida), com a ressalva factual do relatório.
+    expect(t).toContain('A única conta com custos é a soma dos dois que você informou');
+    expect(t).toContain('diária total sugerida = custo nutricional + custo operacional');
+    expect(t).toContain('mesma unidade (R$/cab./dia, com duas casas)');
+    expect(t).toContain('não preenche nem altera o campo “Diária” que você digitou');
+    expect(t).toContain('R$ 14,67, Figura 60');
+    expect(t).toContain('R$ 14,44, Tabela 29');
+    expect(t).toContain('É uma sugestão, não substitui a diária que a sua propriedade declara');
     expect(t).toContain('“aproximado”');
     expect(t).toContain('meia unidade da última casa');
     expect(t).toContain('não mostra mais casas do que os números digitados permitem');

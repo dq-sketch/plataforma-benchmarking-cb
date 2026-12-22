@@ -8,6 +8,7 @@ import AvisoPrivacidade from './AvisoPrivacidade';
 import BotoesEstados from './BotoesEstados';
 import CaixaMarcar from './CaixaMarcar';
 import CampoNumero from './CampoNumero';
+import DiariaTotalSugerida from './DiariaTotalSugerida';
 import { BOTAO_PRINCIPAL, BOTAO_SECUNDARIO } from './estilos';
 import LimparDados from './LimparDados';
 import MemoriaCalculo from './MemoriaCalculo';
@@ -216,22 +217,28 @@ export default function ComeceVoce({ estado, despachar }: Props) {
                 'custos',
                 'Custos da operação',
                 'Valem para toda a operação, sem separar machos e fêmeas.',
-                <fieldset className="mt-6">
-                  <legend className="text-base font-bold">Seu custo operacional inclui depreciação?</legend>
-                  <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-                    {DEPRECIACOES.map((d) => (
-                      <OpcaoRadio
-                        key={d.valor}
-                        nome={`${prefixo}-depreciacao`}
-                        valor={d.valor}
-                        rotulo={d.rotulo}
-                        marcado={estado.depreciacao === d.valor}
-                        aoMarcar={() => despachar({ tipo: 'definirDepreciacao', valor: d.valor })}
-                      />
-                    ))}
-                  </div>
-                  <NotaDepreciacao resposta={estado.depreciacao} />
-                </fieldset>,
+                <>
+                  <DiariaTotalSugerida
+                    nutricional={Object.hasOwn(estado.valores, 'custos.custo_nutricional') ? estado.valores['custos.custo_nutricional'] : ''}
+                    operacional={Object.hasOwn(estado.valores, 'custos.custo_operacional') ? estado.valores['custos.custo_operacional'] : ''}
+                  />
+                  <fieldset className="mt-6">
+                    <legend className="text-base font-bold">Seu custo operacional inclui depreciação?</legend>
+                    <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                      {DEPRECIACOES.map((d) => (
+                        <OpcaoRadio
+                          key={d.valor}
+                          nome={`${prefixo}-depreciacao`}
+                          valor={d.valor}
+                          rotulo={d.rotulo}
+                          marcado={estado.depreciacao === d.valor}
+                          aoMarcar={() => despachar({ tipo: 'definirDepreciacao', valor: d.valor })}
+                        />
+                      ))}
+                    </div>
+                    <NotaDepreciacao resposta={estado.depreciacao} />
+                  </fieldset>
+                </>,
               )}
               {grupo('extras', 'Operação e outros', 'Dados gerais da sua operação (capacidade, giros, raio de reposição e outros). Aparecem marcados em alguns gráficos.')}
 

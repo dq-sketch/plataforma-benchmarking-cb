@@ -61,6 +61,39 @@ function listar(dir) {
   });
 }
 
+/**
+ * A tipografia é a Montserrat (variável, subconjunto latin) EMPACOTADA: o CSS declara `@font-face` só dela, o `.woff2` que ele
+ * aponta existe na pasta e a licença (SIL OFL 1.1) vai junto, em `LICENCAS-FONTES.txt` na raiz. Devolve os problemas encontrados.
+ */
+export function conferirFonteEmpacotada(pasta) {
+  const problemas = [];
+  const arquivos = listar(pasta);
+  const css = arquivos.filter((a) => extname(a).toLowerCase() === '.css');
+  const declaracoes = css.flatMap((a) => [...readFileSync(a, 'utf8').matchAll(/@font-face\s*\{[^}]*\}/gi)].map((m) => ({ arquivo: a, bloco: m[0] })));
+  const familiaDe = (bloco) => bloco.match(/font-family\s*:\s*["']?([^;"'}]+)/i)?.[1].trim();
+  for (const d of declaracoes) {
+    if (familiaDe(d.bloco) !== 'Montserrat Variable') {
+      problemas.push(`${d.arquivo}: @font-face de fonte que não é a Montserrat Variable empacotada: ${familiaDe(d.bloco)}`);
+    }
+  }
+  const montserrat = declaracoes.filter((d) => familiaDe(d.bloco) === 'Montserrat Variable');
+  if (montserrat.length === 0) problemas.push('nenhum @font-face da Montserrat Variable no CSS do dist');
+  for (const d of montserrat) {
+    const alvo = d.bloco.match(/url\(\s*["']?([^"')\s]+\.woff2)["']?\s*\)/i)?.[1];
+    if (!alvo) problemas.push(`${d.arquivo}: o @font-face da Montserrat não aponta para um arquivo .woff2`);
+    else if (!existsSync(resolve(join(d.arquivo, '..'), alvo))) problemas.push(`${d.arquivo}: arquivo de fonte não encontrado no dist: ${alvo}`);
+  }
+  const licenca = join(pasta, 'LICENCAS-FONTES.txt');
+  if (!existsSync(licenca)) problemas.push('LICENCAS-FONTES.txt (licença OFL da Montserrat) ausente na raiz do dist');
+  else {
+    const texto = readFileSync(licenca, 'utf8');
+    if (!/Montserrat/.test(texto) || !/SIL OPEN FONT LICENSE Version 1\.1/.test(texto)) {
+      problemas.push('LICENCAS-FONTES.txt não traz a licença SIL OFL 1.1 da Montserrat');
+    }
+  }
+  return problemas;
+}
+
 /** Devolve os problemas de uma pasta publicada (lista vazia = tudo certo). Lança erro se não houver `index.html`. */
 export function verificarDist(pasta) {
   if (!existsSync(pasta) || !existsSync(join(pasta, 'index.html'))) {
@@ -93,6 +126,7 @@ export function verificarDist(pasta) {
       }
     }
   }
+  problemas.push(...conferirFonteEmpacotada(pasta));
   return problemas;
 }
 

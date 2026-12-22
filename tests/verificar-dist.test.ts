@@ -12,7 +12,9 @@ const DIST_REAL = join(process.cwd(), 'dist');
 const INDEX = '<!doctype html><html><head><script type="module" crossorigin src="./assets/app.js"></script><link rel="stylesheet" href="./assets/app.css"></head><body><div id="root"></div></body></html>';
 const BANNER_TAILWIND = '/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */\n';
 const JS_LIMPO = 'const a="http://www.w3.org/2000/svg",b=`https://react.dev/errors/${1}`;export{a,b};';
-const CSS_LIMPO = `${BANNER_TAILWIND}@font-face{font-family:Anton;src:url(./anton.woff2)format("woff2")}body{margin:0}`;
+const FONTE = 'montserrat-latin-wght-normal-abc123.woff2';
+const CSS_LIMPO = `${BANNER_TAILWIND}@font-face{font-family:Montserrat Variable;font-weight:100 900;src:url(./${FONTE})format("woff2-variations")}body{margin:0}`;
+const LICENCA = 'Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 http://scripts.sil.org/OFL';
 
 let pasta: string;
 beforeEach(() => {
@@ -21,6 +23,8 @@ beforeEach(() => {
   writeFileSync(join(pasta, 'index.html'), INDEX);
   writeFileSync(join(pasta, 'assets', 'app.js'), JS_LIMPO);
   writeFileSync(join(pasta, 'assets', 'app.css'), CSS_LIMPO);
+  writeFileSync(join(pasta, 'assets', FONTE), Buffer.from([0, 1, 2, 3]));
+  writeFileSync(join(pasta, 'LICENCAS-FONTES.txt'), LICENCA);
 });
 afterEach(() => rmSync(pasta, { recursive: true, force: true }));
 
@@ -43,10 +47,47 @@ describe('verificar-dist', () => {
   });
 
   it('LICENCAS-FONTES.txt na raiz, com endereços, passa', () => {
-    writeFileSync(join(pasta, 'LICENCAS-FONTES.txt'), 'Copyright (https://github.com/jpt/barlow) http://scripts.sil.org/OFL');
+    writeFileSync(join(pasta, 'LICENCAS-FONTES.txt'), LICENCA);
     const r = rodar();
     expect(r.saida).toContain('dist ok');
     expect(r.codigo).toBe(0);
+  });
+
+  describe('fonte Montserrat empacotada e licença', () => {
+    it('sem a licença na raiz → falha', () => {
+      rmSync(join(pasta, 'LICENCAS-FONTES.txt'));
+      const r = rodar();
+      expect(r.codigo).toBe(1);
+      expect(r.saida).toContain('LICENCAS-FONTES.txt');
+    });
+
+    it('licença que não é a OFL da Montserrat → falha', () => {
+      writeFileSync(join(pasta, 'LICENCAS-FONTES.txt'), 'Copyright 2020 The Anton Project Authors SIL OPEN FONT LICENSE Version 1.1');
+      expect(rodar().codigo).toBe(1);
+      writeFileSync(join(pasta, 'LICENCAS-FONTES.txt'), 'Montserrat, uso livre');
+      expect(rodar().codigo).toBe(1);
+    });
+
+    it('sem @font-face da Montserrat Variable no CSS → falha', () => {
+      writeFileSync(join(pasta, 'assets', 'app.css'), `${BANNER_TAILWIND}body{margin:0}`);
+      const r = rodar();
+      expect(r.codigo).toBe(1);
+      expect(r.saida).toContain('Montserrat Variable');
+    });
+
+    it('@font-face que aponta para um .woff2 que não está no dist → falha', () => {
+      rmSync(join(pasta, 'assets', FONTE));
+      const r = rodar();
+      expect(r.codigo).toBe(1);
+      expect(r.saida).toContain(FONTE);
+    });
+
+    it('@font-face de outra família (Anton, Barlow...) → falha', () => {
+      alterar('assets/app.css', '@font-face{font-family:Barlow;src:url(./barlow.woff2)format("woff2")}');
+      const r = rodar();
+      expect(r.codigo).toBe(1);
+      expect(r.saida).toContain('Barlow');
+    });
   });
 
   it('outro .txt com endereço externo → falha', () => {
@@ -69,7 +110,7 @@ describe('verificar-dist', () => {
   });
 
   it('endereço externo no CSS (fora do banner) → falha', () => {
-    alterar('assets/app.css', '@import url(https://fonts.googleapis.com/css2?family=Anton);');
+    alterar('assets/app.css', '@import url(https://fonts.googleapis.com/css2?family=Montserrat);');
     expect(rodar().codigo).toBe(1);
   });
 

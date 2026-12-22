@@ -5,6 +5,8 @@
 // Falha (código 1) se houver rolagem horizontal ou alvo de toque (botão, link, campo) menor que 44 px em qualquer largura,
 // se a barra fixa sair do topo ou cobrir o título do tema, se o tema atual da barra não for o certo, se a página fechada
 // desenhar figuras, ou se a busca não achar nada / não abrir o tema do resultado.
+// O botão "Acessar benchmarking completo" (flutuante à esquerda; do rodapé no fim da página) é conferido nas cenas do botão "Voltar para o topo":
+// no topo e no meio só o flutuante está à vista (sem cobrir o "Topo" nem a barra), no fim só o do rodapé, e ao subir o flutuante volta.
 // Uso: npm run build && node scripts/capturas.mjs
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -263,7 +265,7 @@ const ROTEIROS = {
     ok(/Calculado pela plataforma \(aproximado\): ≈ 5,9/.test(campo), 'o campo do CA devia dizer "Calculado pela plataforma (aproximado): ≈ 5,9"');
     await memoria.scrollIntoViewIfNeeded();
     await foto('memoria');
-    await pagina.addStyleTag({ content: '.barra-topo, .botao-topo { visibility: hidden !important; }' }); // as fotos de elemento não levam a barra fixa
+    await pagina.addStyleTag({ content: '.barra-topo, .botao-topo, .botao-benchmarking-flutuante { visibility: hidden !important; }' }); // as fotos de elemento não levam a barra fixa
     await painel.screenshot({ path: foto.caminho('painel') });
     console.log(`  (painel Comece por você) ${foto.caminho('painel')}`);
     const frases = await pagina.evaluate(() => [...document.querySelectorAll('.frase-voce')].map((p) => p.textContent.replace(/\s+/g, ' ')));
@@ -348,7 +350,7 @@ const ROTEIROS = {
     ok(/≈/.test(t) && /aproximado/.test(t), 'a EB calculada devia aparecer com "≈" e "aproximado" no bloco do IEP');
     ok(!/grupo de (baixa|média|alta) eficiência é o seu|você está no grupo|seu grupo é/i.test(t), 'o bloco nunca diz em qual grupo o produtor está');
     ok(/não publica os valores de corte dos grupos do IEP; por isso não dizemos em qual grupo/.test(t), 'faltou a nota de que o relatório não publica os cortes e o grupo não é dito');
-    await pagina.addStyleTag({ content: '.barra-topo, .botao-topo { visibility: hidden !important; }' }); // as fotos de elemento não levam a barra fixa
+    await pagina.addStyleTag({ content: '.barra-topo, .botao-topo, .botao-benchmarking-flutuante { visibility: hidden !important; }' }); // as fotos de elemento não levam a barra fixa
     await bloco.scrollIntoViewIfNeeded();
     await bloco.screenshot({ path: foto.caminho('bloco') });
     console.log(`  (bloco de posição no IEP) ${foto.caminho('bloco')}`);
@@ -656,6 +658,46 @@ try {
           await pagina.waitForTimeout(250); // o evento de rolagem chega no próximo quadro
         };
         await rolarPara(0);
+        // Botão "Acessar benchmarking completo": no topo da página só o flutuante está à vista (o do rodapé fica escondido).
+        const estadoBenchmarking = () => pagina.evaluate(() => {
+          const e = (c) => document.querySelector(c);
+          const info = (el) => {
+            const r = el.getBoundingClientRect();
+            const css = getComputedStyle(el);
+            const centro = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return {
+              visivel: css.visibility === 'visible' && Number(css.opacity) > 0.99, escondido: css.visibility === 'hidden' && Number(css.opacity) === 0,
+              l: r.left, r: r.right, t: r.top, b: r.bottom, largura: r.width, altura: r.height, naFrente: centro === el || el.contains(centro),
+              nome: el.getAttribute('aria-label'), texto: el.textContent.trim(), href: el.getAttribute('href'), alvo: el.getAttribute('target'), rel: el.getAttribute('rel'),
+            };
+          };
+          const topo = e('.botao-topo')?.getBoundingClientRect() ?? null;
+          const barra = e('.barra-topo').getBoundingClientRect();
+          const bate = (a) => topo !== null && !a.escondido && a.l < topo.right && a.r > topo.left && a.t < topo.bottom && a.b > topo.top;
+          const f = info(e('.botao-benchmarking-flutuante'));
+          const o = info(e('.botao-benchmarking-rodape'));
+          return {
+            f, o, fBateNoTopo: bate(f), oBateNoTopo: bate(o), sobreABarra: f.t < barra.bottom, larguraPagina: document.documentElement.scrollWidth, janela: window.innerWidth,
+            alturaJanela: window.innerHeight,
+            visiveisComEsseLink: document.querySelectorAll('a[href="https://materiais.confinabrasil.com/baixar-benchmarking-cb-2026"]:not([data-escondido])').length,
+          };
+        });
+        const NOME_BENCHMARKING = 'Acessar benchmarking completo (abre em nova aba)';
+        const LINK_BENCHMARKING = 'https://materiais.confinabrasil.com/baixar-benchmarking-cb-2026';
+        const conferirLink = (b, onde) => {
+          if (b.nome !== NOME_BENCHMARKING || b.texto !== 'Acessar benchmarking completo' || b.href !== LINK_BENCHMARKING || b.alvo !== '_blank' || b.rel !== 'noopener noreferrer') {
+            estourou = true;
+            console.error(`ERRO: o botão "Acessar benchmarking completo" (${onde}) está com nome, texto ou link errado em ${cena.nome} ${largura}px: ${JSON.stringify(b)}`);
+          }
+        };
+        const noInicio = await estadoBenchmarking();
+        conferirLink(noInicio.f, 'flutuante'); conferirLink(noInicio.o, 'rodapé');
+        if (!noInicio.f.visivel || !noInicio.o.escondido || noInicio.visiveisComEsseLink !== 1 || noInicio.f.altura < 48 || noInicio.f.l < 8 || noInicio.f.r > noInicio.janela - 8
+          || noInicio.f.b > noInicio.alturaJanela - 8 || !noInicio.f.naFrente || noInicio.larguraPagina > noInicio.janela) {
+          estourou = true;
+          console.error(`ERRO: no topo da página só o botão "Acessar benchmarking completo" flutuante devia estar à vista, inteiro e dentro da tela em ${cena.nome} ${largura}px: ${JSON.stringify(noInicio)}`);
+        }
+        await pagina.screenshot({ path: resolve(PASTA, `${cena.nome}-benchmarking-topo-${largura}.png`) });
         const noTopo = await pagina.locator('.botao-topo').count();
         await rolarPara(300);
         const pouco = await pagina.locator('.botao-topo').count();
@@ -682,23 +724,36 @@ try {
           estourou = true;
           console.error(`ERRO: o botão "Voltar para o topo" está mal posicionado ou mal nomeado em ${cena.nome} ${largura}px: ${JSON.stringify(geometria)}`);
         }
+        const noMeio = await estadoBenchmarking();
+        if (!noMeio.f.visivel || !noMeio.o.escondido || noMeio.visiveisComEsseLink !== 1 || noMeio.fBateNoTopo || !noMeio.f.naFrente || noMeio.f.r > noMeio.janela - 8
+          || noMeio.f.l < 8 || noMeio.sobreABarra || noMeio.f.altura < 48 || noMeio.larguraPagina > noMeio.janela) {
+          estourou = true;
+          console.error(`ERRO: no meio da página o botão "Acessar benchmarking completo" flutuante devia estar à vista, sem cobrir o "Topo" nem a barra, em ${cena.nome} ${largura}px: ${JSON.stringify(noMeio)}`);
+        }
         const vistaBotao = resolve(PASTA, `${cena.nome}-botao-${largura}.png`);
         await pagina.screenshot({ path: vistaBotao });
         console.log(`${cena.nome} (botão à vista) ${largura}px: ${vistaBotao}`);
-        // Não cobre o conteúdo no fim da página (rodapé) nem os botões de ação do painel (rolados para a borda inferior da tela).
+        // No fim da página (rodapé): o flutuante já se escondeu, o botão do rodapé está à vista e o "Topo" não cobre nenhum dos dois.
         await pagina.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-        const cobre = await pagina.evaluate(() => {
-          const b = document.querySelector('.botao-topo').getBoundingClientRect();
-          const bate = (r) => r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top;
-          return [...document.querySelectorAll('footer p')].filter((p) => bate(p.getBoundingClientRect())).map((p) => p.textContent.slice(0, 30));
-        });
-        if (cobre.length > 0) {
+        await pagina.waitForTimeout(600); // a troca dura 0,35 s
+        const noFim = await estadoBenchmarking();
+        conferirLink(noFim.o, 'rodapé, no fim');
+        if (!noFim.o.visivel || !noFim.f.escondido || noFim.visiveisComEsseLink !== 1 || noFim.oBateNoTopo || noFim.fBateNoTopo || !noFim.o.naFrente
+          || noFim.o.altura < 56 || noFim.o.l < 8 || noFim.o.r > noFim.janela - 8 || noFim.larguraPagina > noFim.janela) {
           estourou = true;
-          console.error(`ERRO: o botão "Voltar para o topo" cobre o rodapé em ${cena.nome} ${largura}px: ${JSON.stringify(cobre)}`);
+          console.error(`ERRO: no fim da página só o botão "Acessar benchmarking completo" do rodapé devia estar à vista, sem o "Topo" por cima, em ${cena.nome} ${largura}px: ${JSON.stringify(noFim)}`);
         }
         const fimDaPagina = resolve(PASTA, `${cena.nome}-fim-${largura}.png`);
         await pagina.screenshot({ path: fimDaPagina });
         console.log(`${cena.nome} (fim da página) ${largura}px: ${fimDaPagina}`);
+        // Subindo de volta: o do rodapé some e o flutuante volta (o inverso).
+        await rolarPara(2500);
+        await pagina.waitForTimeout(600);
+        const voltou = await estadoBenchmarking();
+        if (!voltou.f.visivel || !voltou.o.escondido || voltou.visiveisComEsseLink !== 1) {
+          estourou = true;
+          console.error(`ERRO: ao subir do rodapé o botão flutuante devia voltar e o do rodapé sumir em ${cena.nome} ${largura}px: ${JSON.stringify(voltou)}`);
+        }
         // "Ver meus índices técnicos", rolado até ficar logo acima da borda inferior da tela (onde alguém o tocaria), não pode ficar
         // coberto pelo botão do topo.
         for (const nomeBotao of ['Ver meus índices técnicos']) {
@@ -706,7 +761,12 @@ try {
           if ((await alvo.count()) === 0) continue;
           await alvo.first().evaluate((el) => {
             const r = el.getBoundingClientRect();
-            window.scrollBy({ top: r.bottom - window.innerHeight + 90, behavior: 'instant' });
+            // Logo acima do mais alto dos botões fixos de baixo que estão à vista ("Topo" e "Acessar benchmarking completo"; este sobe
+            // para cima do "Topo" em tela estreita com letra grande), com no mínimo 90 px de folga.
+            const ocupado = [...document.querySelectorAll('.botao-topo, .botao-benchmarking-flutuante')]
+              .filter((b) => getComputedStyle(b).visibility === 'visible')
+              .reduce((maior, b) => Math.max(maior, window.innerHeight - b.getBoundingClientRect().top), 0);
+            window.scrollBy({ top: r.bottom - window.innerHeight + Math.max(90, ocupado + 16), behavior: 'instant' });
           });
           await pagina.waitForTimeout(200);
           const sobreposto = await pagina.evaluate((nomeAlvo) => {
@@ -767,7 +827,7 @@ try {
       }
       if (cena.capitulos) {
         // A barra fixa cobriria o topo das fotos de seção: some só durante as fotos (não muda o layout).
-        await pagina.addStyleTag({ content: '.barra-topo, .botao-topo { visibility: hidden !important; }' });
+        await pagina.addStyleTag({ content: '.barra-topo, .botao-topo, .botao-benchmarking-flutuante { visibility: hidden !important; }' });
         for (const id of cena.capitulos) {
           const arquivoCap = resolve(PASTA, `${cena.nome}-${id}-${largura}.png`);
           await pagina.locator(`section#${id}`).screenshot({ path: arquivoCap });

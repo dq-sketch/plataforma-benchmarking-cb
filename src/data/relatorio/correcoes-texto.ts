@@ -133,6 +133,13 @@ export const CORRECOES_TEXTO: readonly CorrecaoTexto[] = [
     para: 'Raio médio por faixa de capacidade estática. Sua faixa, se informada, aparece em vermelho.',
     motivo: 'A página não reproduz a "regra de bolso" (regressão do raio por porte) nem estima o raio esperado: a nota fala só das barras por faixa.',
   },
+  // ---- rótulo de legenda das Figuras 27 e 28 (decisão do cliente, 2026-12-22) ----
+  {
+    id: 'rotulo-citado-como-criterio',
+    de: 'Critérios citados',
+    para: 'Citado como critério',
+    motivo: 'Nas Figuras 27 e 28 a pergunta era de múltipla resposta, sem limite de critérios (a soma passa de 100%); "Citado como critério" diz isso sem sugerir que só dois foram escolhidos, e combina com "Citado como principal" do tópico 3.6. Troca só o rótulo exato da legenda.',
+  },
   // ---- cor do marcador do produtor: no HTML do cliente era preto; agora o "Você" é um losango dourado com contorno preto ----
   {
     id: 'marcador-voce-losango-dourado',

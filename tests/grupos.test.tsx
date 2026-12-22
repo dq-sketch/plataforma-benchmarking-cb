@@ -4,9 +4,11 @@ import { Grupos } from '../src/components/graficos/Grupos';
 import { Legenda } from '../src/components/graficos/Legenda';
 import type { DadosBrutos } from '../src/data/relatorio/tipos';
 import figurasJson from '../src/data/relatorio/figuras.json';
+import { corrigirDados } from '../src/data/relatorio/correcoes-texto';
 import { larguraBarra, NOTA_AMOSTRA_REDUZIDA, type ItemGrupo } from '../src/lib/graficos';
 
-const dados = figurasJson as unknown as DadosBrutos;
+// Os mesmos dados que a página usa (com a lista nomeada de correções de texto aplicada).
+const dados = corrigirDados(figurasJson as unknown as DadosBrutos);
 
 /** Figura 27 (critérios de escolha de lote), com `cls` e `max` do HTML: 2 séries. */
 const fig27 = dados.figuras.find((f) => f.capitulo === 'manejo' && f.fig === 'Figura 27');
@@ -41,9 +43,9 @@ describe('Grupos com a Figura 27 real', () => {
       <Grupos itens={ITENS} series={SERIES} classes={opcoes.cls} ufsDestaque={[]} unidade="%" casas={1} max={opcoes.max} />,
     );
     expect(container.querySelectorAll('[role="img"]')).toHaveLength(14);
-    expect(screen.getByRole('img', { name: 'Peso inicial, Critérios citados: 91,2%' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Peso inicial, Citado como critério: 91,2%' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Peso inicial, Principal critério: 48,2%' })).toBeInTheDocument();
-    expect(screen.getByText('Critérios citados', { selector: 'li' })).toBeInTheDocument();
+    expect(screen.getByText('Citado como critério', { selector: 'li' })).toBeInTheDocument();
   });
 
   it('usa classes de cor do HTML (cls [1,0]): primeira série na cor 1, segunda na cor 0', () => {

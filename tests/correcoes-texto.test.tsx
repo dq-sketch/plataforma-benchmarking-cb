@@ -83,8 +83,29 @@ describe('lista única de correções de texto', () => {
       '.figuras[8].nota', // IEP, Tabela 24: sem a frase do "IEP pessoal" (exceção nomeada, Task 12)
       '.figuras[10].chamadas[1].args[0][0].l', // Tabelas 26 e 27: dieta R$ 12,81/dia (texto do relatório, revisão final)
       '.figuras[10].chamadas[1].args[0][2].l', // Tabelas 26 e 27: dieta R$ 12,61/dia
+      '.figuras[15].chamadas[0].args[1][0]', // Figura 27: rótulo da legenda "Citado como critério" (decisão do cliente, 2026-12-22)
+      '.figuras[16].chamadas[0].args[1][0]', // Figura 28: idem
       '.figuras[23].nota', // Figura 40: a nota da "regra de bolso" (exceção nomeada, Task 10)
     ]);
+  });
+});
+
+describe('Figuras 27 e 28: rótulo de legenda (decisão do cliente, 2026-12-22)', () => {
+  it.each(['Figura 27', 'Figura 28'])('%s mostra "Citado como critério" e "Principal critério", sem "Critérios citados" nem "dois principais"', (nome) => {
+    const f = figurasDoCapitulo('manejo').find((x) => x.fig === nome)!;
+    const { container } = render(<Renderizador figura={f} ctx={ctxCom([])} />);
+    const legenda = [...container.querySelectorAll('li')].map((li) => li.textContent);
+    expect(legenda).toContain('Citado como critério');
+    expect(legenda).toContain('Principal critério');
+    const t = container.textContent ?? '';
+    expect(t).not.toContain('Critérios citados');
+    expect(t).not.toContain('dois principais');
+  });
+
+  it('a correção troca só o rótulo exato: texto corrido em minúsculas e outras figuras ficam intactos', () => {
+    expect(corrigirTexto('Critérios citados')).toBe('Citado como critério');
+    expect(corrigirTexto('a soma dos percentuais dos critérios citados passa de 100%')).toBe('a soma dos percentuais dos critérios citados passa de 100%');
+    expect(corrigirTexto('Principal critério')).toBe('Principal critério');
   });
 });
 

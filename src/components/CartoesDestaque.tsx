@@ -23,7 +23,7 @@ export default function CartoesDestaque() {
         {DESTAQUES.map((d) => (
           <li key={d.id} className="area-verde rounded-chip border-b-4 border-linha p-4 sm:p-5">
             <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-titulo text-5xl leading-none font-normal tracking-wide break-words">{d.valor}</span>
+              <span className="font-titulo text-5xl leading-none font-extrabold tracking-wide break-words">{d.valor}</span>
               {d.unidade && <span className="text-lg font-bold">{d.unidade}</span>}
             </p>
             <p className="mt-2 text-lg">{d.legenda}</p>

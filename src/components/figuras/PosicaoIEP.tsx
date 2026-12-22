@@ -45,7 +45,7 @@ export function PosicaoIEP({ ctx }: { ctx: ContextoFigura }) {
   const algumValor = itens.some((i) => i.valor !== null);
   return (
     <section aria-labelledby={idTitulo} className="area-clara mt-4" data-posicao-iep="">
-      <h5 id={idTitulo} className="font-titulo text-xl leading-tight font-normal tracking-wide">
+      <h5 id={idTitulo} className="font-titulo text-xl leading-tight font-extrabold tracking-wide">
         Onde o seu valor fica em relação ao IEP
       </h5>
       <p className="mt-1 text-base">

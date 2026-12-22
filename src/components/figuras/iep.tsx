@@ -25,15 +25,15 @@ function GruposDeEficiencia({ ctx }: { ctx: ContextoFigura }) {
           <div key={g.id} className="flex flex-col gap-1.5 rounded-chip border-2 border-trilha p-2.5">
             <h5 className="text-base leading-tight font-bold">{`${g.nome[0].toUpperCase()}${g.nome.slice(1)}`}</h5>
             <div>
-              <span className="font-titulo text-3xl whitespace-nowrap">{formatarNumero(g.gmc, 1)}</span>
+              <span className="font-titulo text-3xl font-extrabold whitespace-nowrap">{formatarNumero(g.gmc, 1)}</span>
               <small className="block text-sm leading-tight">GMC, kg/dia</small>
             </div>
             <div>
-              <span className="font-titulo text-3xl whitespace-nowrap">{formatarNumero(g.eb, 1)}</span>
+              <span className="font-titulo text-3xl font-extrabold whitespace-nowrap">{formatarNumero(g.eb, 1)}</span>
               <small className="block text-sm leading-tight">EB, kg MS/@</small>
             </div>
             <div>
-              <span className={`font-titulo text-3xl whitespace-nowrap ${COR_DO_CUSTO[g.id]}`}>{formatarNumero(g.custo, 2)}</span>
+              <span className={`font-titulo text-3xl font-extrabold whitespace-nowrap ${COR_DO_CUSTO[g.id]}`}>{formatarNumero(g.custo, 2)}</span>
               <small className="block text-sm leading-tight">R$ por @ produzida</small>
             </div>
           </div>

@@ -213,7 +213,7 @@ describe('MemoriaCalculo: acessibilidade e estilo', () => {
       const fonte = readFileSync(`src/components/${arquivo}.tsx`, 'utf8');
       expect(fonte).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
       expect(fonte).not.toMatch(/\[\d+(\.\d+)?px\]|\bpx\b/);
-      expect(fonte).not.toMatch(/font-semibold|font-family|Barlow|Anton/);
+      expect(fonte).not.toMatch(/font-semibold|font-family|Montserrat|Barlow|Anton/);
       expect(fonte).not.toMatch(/dangerouslySetInnerHTML|innerHTML/);
     }
   });

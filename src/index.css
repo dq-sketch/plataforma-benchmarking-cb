@@ -1,6 +1,22 @@
 @import "tailwindcss";
 
 /*
+ * Montserrat (Google Fonts, SIL OFL 1.1), versão VARIÁVEL (eixo de peso 100 a 900) empacotada pelo pacote @fontsource-variable/montserrat:
+ * só o subconjunto latin (cobre o português do Brasil: acentos, ç, º, ª, ×, −, €), em arquivo local .woff2 copiado para dist/assets.
+ * Declarada aqui, e não pelo CSS do pacote, para NÃO empacotar os subconjuntos cirílico, vietnamita e latin-ext que a página não usa.
+ * Nenhum endereço externo: o navegador nunca fala com o servidor de fontes do Google.
+ */
+@font-face {
+  font-family: 'Montserrat Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
  * Único lugar do projeto onde ficam valores visuais (cores, fontes, raios).
  * Os arquivos .tsx só usam as classes abaixo (bg-fundo, text-texto, border-linha, font-titulo...).
  *
@@ -113,9 +129,9 @@
 }
 
 @theme {
-  /* Anton (títulos); Barlow empacotada. Bahnschrift só como primeira opção (não empacotada). */
-  --font-titulo: 'Anton', Impact, sans-serif;
-  --font-sans: Bahnschrift, 'Barlow', sans-serif;
+  /* Montserrat Variable empacotada (ver @font-face no topo) em tudo; só o sistema como reserva, nunca fonte externa. */
+  --font-titulo: 'Montserrat Variable', system-ui, sans-serif;
+  --font-sans: 'Montserrat Variable', system-ui, sans-serif;
   --radius-chip: 0.5rem;
   /* Largura (em rem, logo acompanha o tamanho da letra do aparelho) abaixo da qual um gráfico empilha o rótulo sobre a barra: `@max-estreito:`. */
   --container-estreito: 17rem;
@@ -161,7 +177,7 @@
   h1,
   h2 {
     font-family: var(--font-titulo);
-    font-weight: 400;
+    font-weight: 800;
     letter-spacing: 0.02em;
   }
   /* Foco padrão: escuro, para a página clara (o anel claro das áreas verdes está em `.area-verde`). */

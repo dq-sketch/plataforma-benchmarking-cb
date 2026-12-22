@@ -20,6 +20,6 @@ describe('valores visuais só em src/index.css', () => {
     const texto = readFileSync(arquivo, 'utf8');
     expect(texto.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
     expect(texto.match(/\[\d+(\.\d+)?px\]/g) ?? []).toEqual([]);
-    expect(texto.match(/\b(Anton|Barlow|Bahnschrift)\b/g) ?? []).toEqual([]);
+    expect(texto.match(/\b(Montserrat|Anton|Barlow|Bahnschrift)\b/g) ?? []).toEqual([]);
   });
 });

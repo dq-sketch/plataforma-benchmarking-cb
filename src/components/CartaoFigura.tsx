@@ -27,7 +27,7 @@ export function CartaoFigura({ fig, titulo, conclusao, children, nota }: CartaoF
       <p id={idFig} className="text-sm font-bold">
         {fig}
       </p>
-      <h4 id={idTitulo} className="mt-1 mb-3 font-titulo text-2xl leading-tight font-normal tracking-wide break-words sm:text-3xl">
+      <h4 id={idTitulo} className="mt-1 mb-3 font-titulo text-2xl leading-tight font-extrabold tracking-wide break-words sm:text-3xl">
         {titulo}
       </h4>
       {temConclusao && <p className="mb-4 text-lg">{conclusao}</p>}

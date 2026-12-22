@@ -89,7 +89,7 @@ export function BlocoReguas({ titulo, itens, ctx, rodape }: BlocoProps) {
   const idTitulo = useId();
   return (
     <section aria-labelledby={idTitulo} className="area-clara">
-      <h5 id={idTitulo} className="mb-1 font-titulo text-xl leading-tight font-normal tracking-wide">
+      <h5 id={idTitulo} className="mb-1 font-titulo text-xl leading-tight font-extrabold tracking-wide">
         {titulo}
       </h5>
       <div className="divide-y divide-trilha">

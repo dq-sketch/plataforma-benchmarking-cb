@@ -76,7 +76,7 @@ dist/
 └── assets/        (JavaScript, CSS, 1 fonte em .woff2 (Montserrat variável), 1 imagem .webp — 4 arquivos)
 ```
 
-Ao todo são 6 arquivos. Tamanho total: cerca de 505 KB (517.464 bytes; todos os KB deste guia são de 1.024 bytes). Ao abrir a página
+Ao todo são 6 arquivos. Tamanho total: cerca de 505 KB (517.613 bytes; todos os KB deste guia são de 1.024 bytes). Ao abrir a página
 o navegador baixa 5 arquivos: o `index.html`, 1 JavaScript (422 KB; cerca de 128 KB comprimido com gzip), 1 CSS (36 KB; cerca de
 8 KB comprimido), a fonte `.woff2` (Montserrat variável, só o conjunto latin, com todos os pesos de 100 a 900 em um único arquivo de cerca de 37 KB) e a imagem
 `.webp` do logotipo. Abrir os temas não baixa mais nenhuma fonte. O `LICENCAS-FONTES.txt` (5 KB) **não** é baixado pelo navegador: é só para constar no pacote. Não é preciso publicar mais nada: o código-fonte, a pasta `node_modules` e os documentos ficam de fora.

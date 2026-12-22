@@ -106,7 +106,7 @@ Se a equipe receber a pasta `dist/` pronta, pule para a seção 4. Para gerar do
 
    Deve responder `dist ok`. Esse comando falha se encontrar qualquer endereço externo (`http://`, `https://` ou `//servidor`) ou
    qualquer caminho começando por `/` no `index.html`. A única exceção são endereços que aparecem no código mas **não geram
-   requisição** (nomes de espaço XML `www.w3.org` e o texto de mensagem de erro do React em `react.dev/errors`).
+   requisição** (nomes de espaço XML `www.w3.org` e o texto de mensagem de erro do React em `react.dev/errors`) e os **três links de navegação do cliente**, que ficam em `src/data/links.ts` (Scot Consultoria, Confina Brasil e o relatório completo do benchmarking): abrem em nova aba só quando o produtor clica e não geram requisição. Qualquer outro endereço faz o comando falhar.
 
 ## 4. Como hospedar na Hostinger
 
@@ -244,7 +244,7 @@ a este guia e ao `README.md`.
 
 - **Nenhuma chamada de rede feita pela ferramenta.** Não há `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`,
   formulário, `iframe`, imagem ou script externos, nem `import()` por endereço, no código-fonte (`src/`, `index.html`) nem no
-  JavaScript gerado (`dist/assets/*.js`). As únicas ocorrências de `postMessage` e `navigator.` no JavaScript gerado são do próprio
+  JavaScript gerado (`dist/assets/*.js`). Há só três **links de navegação** (`<a href>` em nova aba, endereços em `src/data/links.ts`): as logos do cabeçalho (Scot Consultoria e Confina Brasil) e, a partir da etapa seguinte, o botão do relatório completo; abrir outro site só acontece quando o produtor clica, e `tests/privacidade.test.ts` e `npm run verificar-dist` barram qualquer outro endereço. As únicas ocorrências de `postMessage` e `navigator.` no JavaScript gerado são do próprio
   React (canal interno da página para agendar desenho; leitura, sem envio, de `navigator.connection`).
 - **Nenhum rastreador.** Não há Google Analytics/Tag Manager, Meta Pixel, Hotjar, Matomo, Plausible, Sentry, Clarity nem biblioteca
   parecida. As dependências em produção são só cinco, e nenhuma faz chamada de rede: `react`, `react-dom` e `scheduler` (desenho da
@@ -300,7 +300,7 @@ todas essas conferências.
   dele, o armazenamento fica com o estado vazio
   (`{"ufs":[],"depreciacao":null,"valores":{},"calcularAuto":false,"decisoes":{}}`).
 
-## 9. Aviso de integridade dos dados (importante)
+## 9. Integridade dos dados (importante)
 
 - **Somente o tópico 3.6** — as réguas e as tabelas por estado dos **indicadores técnicos e dos custos**, **exceto a mortalidade**
   (Tabela 38, que não está nesse tópico) — foi conferido, linha a linha, com o **relatório oficial** do Benchmarking Confina Brasil 2026. Essa conferência é automática: `npm run conferir-dados`
@@ -309,10 +309,8 @@ todas essas conferências.
   conferidos com o relatório**. Eles são conferidos apenas contra esse HTML: `npm run extrair-html -- --conferir` deve responder
   `extração conferida: 64 figuras em 11 capítulos, 44 cenários de texto, 0 diferenças`. O cliente vai trazer o restante dos dados
   para conferência.
-- A própria página diz isso no rodapé: *"Sobre os dados: os indicadores técnicos e os custos (tópico 3.6), exceto a mortalidade, foram conferidos com o
-  relatório oficial do Benchmarking Confina Brasil 2026. Os demais temas e a mortalidade reproduzem a releitura em gráficos do estudo
-  e ainda serão conferidos com o relatório."* O cartão da mortalidade (Tabela 38) traz, dentro dele, o aviso *"Dado do estudo do
-  Confina Brasil ainda não conferido com o relatório oficial (fora do tópico 3.6)."* Quando o restante for conferido, esse texto (arquivo `src/components/Rodape.tsx`) e esta seção devem ser atualizados.
+- A página **não traz mais** esse aviso no rodapé (decisão do cliente: o rodapé ficou sem texto). O cartão da mortalidade (Tabela 38) continua trazendo, dentro dele, o aviso *"Dado do estudo do
+  Confina Brasil ainda não conferido com o relatório oficial (fora do tópico 3.6)."* Quando o restante for conferido, atualize esta seção, o `README.md` e esse aviso do cartão.
 - Algumas frases do HTML foram corrigidas (português, siglas como GMD/GMC/MS, "Em GO" no lugar de "No GO", e a retirada de itens que a
   ferramenta decidiu não reproduzir, como percentuais estimados e a "regra de bolso" do raio de reposição). A lista completa e o motivo
   de cada correção estão em `src/data/relatorio/correcoes-texto.ts`.

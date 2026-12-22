@@ -6,7 +6,7 @@ A página inicial traz cartões de destaque com os números gerais do levantamen
 painel opcional "Quero comparar com o meu confinamento". O pecuarista digita os números dele; a comparação com a média da amostra é
 dita em percentual ("N% acima da média", "N% abaixo", "Igual à média") e, só se ele marcar a caixa, a plataforma calcula os indicadores
 que as fórmulas permitem (seção "Cálculo automático opcional") e confere se os números dele fecham entre si. React + TypeScript
-(strict) + Vite + Tailwind v4, sem servidor, sem login, sem chamadas externas. Os números digitados ficam só no navegador (`sessionStorage`; veja "Privacidade" abaixo).
+(strict) + Vite + Tailwind v4, sem servidor, sem login, sem chamadas externas (os únicos endereços externos são três links de navegação para os sites da Scot Consultoria e da Confina Brasil e para o relatório completo, em `src/data/links.ts`; abrem em nova aba e não fazem requisição). Os números digitados ficam só no navegador (`sessionStorage`; veja "Privacidade" abaixo).
 
 Quem vai publicar o site (TI): leia o [`GUIA-TI.md`](GUIA-TI.md). Este arquivo é para quem mexe no código.
 
@@ -24,7 +24,7 @@ Node.js 22.22.2 ou mais novo da série 22, 24.15 ou mais novo da série 24, ou 2
 | `npm run extrair-html` | regenera `src/data/relatorio/figuras.json` e `tests/fixtures/html-textos.json` a partir do HTML do cliente (`docs/fonte/confina-brasil-2026-em-graficos.html`) |
 | `npm run extrair-html -- --conferir` | só compara os dois arquivos versionados com uma extração nova; falha se diferirem |
 | `npm run build` | `tsc --noEmit` + `vite build` → pasta `dist/` |
-| `npm run verificar-dist` | confere o `dist/`: nenhum endereço externo (exceto o texto das licenças em `LICENCAS-FONTES.txt`, na raiz), nenhum caminho absoluto no `index.html` (aceita outra pasta: `node scripts/verificar-dist.mjs <pasta>`) |
+| `npm run verificar-dist` | confere o `dist/`: nenhum endereço externo (exceto o texto das licenças em `LICENCAS-FONTES.txt`, na raiz, e os três links de navegação do cliente, que ficam em `src/data/links.ts`), nenhum caminho absoluto no `index.html` (aceita outra pasta: `node scripts/verificar-dist.mjs <pasta>`) |
 | `node scripts/capturas.mjs` | (depois do build) tira capturas de tela em 360, 768 e 1280 px na pasta `capturas/` (ou na de `CAPTURAS_PASTA`), abrindo todos os temas antes das cenas por capítulo; inclui a página inicial fechada, a busca, a letra do sistema em 150% e 200%, o botão "Voltar para o topo" e as cenas do cálculo automático (calculado aproximado com a memória de cálculo, divergência relevante com o aviso consolidado, decisão "usar o calculado" e a Tabela 24 com a posição no IEP; a 360 e 1280 px e com letra grande). Além do abaixo, essas cenas conferem os textos ("≈", "aproximado", "calculado, aceito por você", a nota de que o grupo do IEP não é dito) e que o aviso cabe na tela. Falha se houver rolagem horizontal, alvo de toque menor que 44 px, barra do topo cobrindo título, tema atual da barra errado, barra sem acesso aos temas (chip inteiro ou link "Temas") ou busca que não abre o tema do resultado. Usa o Playwright, que **não** está no `package.json` (precisa estar instalado na máquina) |
 
 Antes de enviar uma mudança: `npm test && npm run typecheck && npm run conferir-dados && npm run extrair-html -- --conferir && npm run build && npm run verificar-dist`.
@@ -114,13 +114,11 @@ O texto que a página mostra ao produtor, no início de "Comece por você" (com 
 
 Em computador compartilhado, use Limpar meus dados antes de sair; reabrir a aba fechada ou restaurar a sessão do navegador pode trazer os números de volta.
 
-A ferramenta não faz nenhuma chamada de rede, não usa cookies, `localStorage` nem rastreadores, e só guarda na `sessionStorage` (por aba) os números, os estados, a depreciação, a caixa de cálculo e as decisões, nunca identidade. O que a ferramenta **não** controla: o site que hospeda a página (WordPress/Hostinger) pode ter registros de acesso e rastreadores próprios, que não incluem os números digitados; e quem usa o navegador do aparelho pode ler a `sessionStorage` ali mesmo. A TI **não acrescente** rastreadores ou estatísticas dentro da ferramenta nem na página que a hospeda sem avisar o produtor (e o desenvolvimento, para reescrever o texto). Detalhes: `GUIA-TI.md`, seção 8. O texto fica em `src/components/AvisoPrivacidade.tsx`; mantenha os três iguais.
+A ferramenta não faz nenhuma chamada de rede (os links das logos, e o do relatório completo, só abrem outro site quando o produtor clica), não usa cookies, `localStorage` nem rastreadores, e só guarda na `sessionStorage` (por aba) os números, os estados, a depreciação, a caixa de cálculo e as decisões, nunca identidade. O que a ferramenta **não** controla: o site que hospeda a página (WordPress/Hostinger) pode ter registros de acesso e rastreadores próprios, que não incluem os números digitados; e quem usa o navegador do aparelho pode ler a `sessionStorage` ali mesmo. A TI **não acrescente** rastreadores ou estatísticas dentro da ferramenta nem na página que a hospeda sem avisar o produtor (e o desenvolvimento, para reescrever o texto). Detalhes: `GUIA-TI.md`, seção 8. O texto fica em `src/components/AvisoPrivacidade.tsx`; mantenha os três iguais.
 
 ## Integridade dos dados
 
-O rodapé da página mostra este aviso, que vale também para o `GUIA-TI.md` (seção 9):
-
-> Sobre os dados: os indicadores técnicos e os custos (tópico 3.6), exceto a mortalidade, foram conferidos com o relatório oficial do Benchmarking Confina Brasil 2026. Os demais temas e a mortalidade reproduzem a releitura em gráficos do estudo e ainda serão conferidos com o relatório.
+A página não traz mais aviso de integridade nem crédito no rodapé (decisão do cliente: o rodapé ficou sem esses textos). O que foi conferido, e que vale também para o `GUIA-TI.md` (seção 9), é:
 
 Só o tópico 3.6 é conferido linha a linha contra o relatório oficial (`npm run conferir-dados`). Os demais capítulos e a mortalidade (Tabela 38, que o relatório oficial não traz no tópico 3.6) reproduzem a releitura em gráficos do cliente e são conferidos apenas contra esse HTML (`npm run extrair-html -- --conferir`). O cartão da mortalidade avisa isso dentro dele.
 

@@ -546,6 +546,18 @@
   .empilhado-barra-absoluta {
     width: calc((100% - var(--reserva-total)) * var(--frac, 0));
   }
+  /*
+   * Rótulo numérico dentro do segmento: só aparece se cabe INTEIRO (medido pelo navegador, com a letra ampliada e a fonte real).
+   * O segmento quebra linha e o `::before` (largura 0, altura toda do segmento) ocupa a primeira linha: se o número é mais largo
+   * que o segmento, ele passa para a segunda linha, que o `overflow-hidden` do segmento esconde; se cabe, fica centrado como antes.
+   * O texto continua no DOM, no `title` do segmento e no `aria-label` da barra (leitores de tela leem o valor completo).
+   */
+  .segmento-rotulado::before {
+    content: '';
+    flex: none;
+    width: 0;
+    height: 100%;
+  }
   .anel-destaque {
     outline: 0.15rem solid var(--cor-destaque-estado);
     outline-offset: 0.125rem;

@@ -118,7 +118,7 @@ export function Empilhado({
                         data-valor={v}
                         title={`${rotuloAcessivel(nomeDaSerie(s))} ${texto(v)}`}
                         style={{ flexGrow: pesoSegmento(v, total), flexShrink: 1, flexBasis: '0%' }}
-                        className={`flex min-w-0 items-center justify-center overflow-hidden rounded-sm ${fundoDaSerie(corDaSerie(s))} ${textoSobreSerie(corDaSerie(s))}`}
+                        className={`segmento-rotulado flex min-w-0 flex-wrap content-start items-center justify-center overflow-hidden rounded-sm ${fundoDaSerie(corDaSerie(s))} ${textoSobreSerie(corDaSerie(s))}`}
                       >
                         {mostra && (
                           <span className="text-xs font-medium tracking-tighter whitespace-nowrap tabular-nums">{texto(v)}</span>

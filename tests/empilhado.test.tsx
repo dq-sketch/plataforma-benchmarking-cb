@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Empilhado } from '../src/components/graficos/Empilhado';
 import figurasJson from '../src/data/relatorio/figuras.json';
@@ -95,6 +96,28 @@ describe('Empilhado com a Figura 36 real (vias de reposição)', () => {
       'aria-label',
       'PR: Compra de boi magro 5,5%, Compra de bezerro 94,1%, Boitel 0,4%',
     );
+  });
+
+  it('rótulo que passa do filtro por fração fica no DOM, dentro de um segmento que esconde o que não cabe (medido pelo navegador)', () => {
+    const { container } = render(<Empilhado linhas={VIAS} series={SERIES36} ufsDestaque={[]} minimoRotulo={5} />);
+    const [curto, longo] = segmentos(barraDe(container, 'PR'));
+    // O número continua como texto do segmento (e no `title`), mesmo quando a tela estreita não tem espaço para mostrá-lo.
+    expect(curto.textContent).toBe('5,5%');
+    expect(curto).toHaveAttribute('title', 'Compra de boi magro 5,5%');
+    expect(longo.textContent).toBe('94,1%');
+    for (const seg of [curto, longo]) {
+      expect(seg).toHaveClass('segmento-rotulado', 'flex-wrap', 'content-start', 'overflow-hidden');
+    }
+  });
+
+  it('a regra que esconde o rótulo mais largo que o segmento existe no CSS e não usa largura fixa em pixels', () => {
+    const css = readFileSync('src/index.css', 'utf8');
+    const regra = css.match(/\.segmento-rotulado::before\s*\{([^}]*)\}/);
+    expect(regra).not.toBeNull();
+    // Item de largura 0 e altura toda do segmento: empurra o número para uma 2ª linha (cortada) quando ele é mais largo que o segmento.
+    expect(regra![1]).toMatch(/width:\s*0\s*;/);
+    expect(regra![1]).toMatch(/height:\s*100%/);
+    expect(regra![1]).not.toMatch(/\d\s*px/);
   });
 
   it('`minimoRotulo` muda o corte', () => {

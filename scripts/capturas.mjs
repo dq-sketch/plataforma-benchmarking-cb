@@ -7,6 +7,10 @@
 // desenhar figuras, ou se a busca não achar nada / não abrir o tema do resultado.
 // O botão "Acessar benchmarking completo" (flutuante à esquerda; do rodapé no fim da página) é conferido nas cenas do botão "Voltar para o topo":
 // no topo e no meio só o flutuante está à vista (sem cobrir o "Topo" nem a barra), no fim só o do rodapé, e ao subir o flutuante volta.
+// Em toda cena confere ainda o cabeçalho e o rodapé: as duas logos são links (nova aba, nome acessível com o destino, imagem do mesmo
+// tamanho) e o rodapé não tem nenhum parágrafo nem texto além do botão. As cenas `campos-alinhados*` conferem que as caixas dos
+// campos de uma mesma fileira ficam na mesma altura (±1 px) com e sem resultado calculado e com a memória de cálculo aberta, as
+// `diaria-total*` conferem a "Diária total sugerida" (14,67 com 12,50 + 2,17; ausente com um só componente ou um inválido).
 // Uso: npm run build && node scripts/capturas.mjs
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -79,6 +83,10 @@ const VALORES_IEP = {
   'machos.peso_entrada': '380', 'machos.peso_saida': '545,5', 'machos.dias_cocho': '95', 'machos.cms': '10,2', 'machos.rc': '54,5',
   'machos.gmc': '0,95', 'custos.custo_arroba': '250',
 };
+// Alinhamento dos campos: machos com PE 300, PS 500, DIAS 100 e CMS 12 (GMD e CA saem calculados, lado a lado, ao marcar a caixa).
+const VALORES_ALINHAMENTO = { 'machos.peso_entrada': '300', 'machos.peso_saida': '500', 'machos.dias_cocho': '100', 'machos.cms': '12' };
+// Diária total sugerida: custos nutricional e operacional válidos (soma 14,67) ou só um deles.
+const VALORES_DIARIA = { 'custos.custo_nutricional': '12,50', 'custos.custo_operacional': '2,17' };
 const COM_CALCULO = (valores) => ({ ufs: ['GO', 'TO'], depreciacao: 'sim', valores, calcularAuto: true, decisoes: {} });
 // Ids dos cinco temas da barra fixa (ver `src/lib/temas.ts`) e dos 11 capítulos que ficam dentro deles.
 const TEMAS = ['perfil', 'desempenho', 'cadeia', 'manejo-nutricao', 'gestao-pessoas'];
@@ -89,7 +97,7 @@ const TODOS_OS_CAPITULOS = ['manejo', 'indices', 'custos', 'reposicao', 'venda',
 // de busca antes das conferências; `ir` (id de tema) clica no link da barra e confere que o título do tema não fica atrás dela;
 // `vista` grava também só o que cabe na tela naquele ponto; `voltarAoTopo` confere o botão "Voltar para o topo" (some no topo, aparece
 // depois de rolar, não cobre a barra, o rodapé nem "Ver meus índices técnicos", rola ao topo e leva o foco ao título);
-// `roteiro` ('aproximado', 'divergencia', 'decisao', 'iep') abre o cálculo automático/aviso/memória/IEP, confere os textos e grava fotos
+// `roteiro` ('aproximado', 'divergencia', 'decisao', 'iep', 'alinhamento', 'diariaTotal', 'diariaAusente') abre o cálculo automático/aviso/memória/IEP, confere os textos e grava fotos
 // (as cenas dele guardam `calcularAuto: true`).
 const CENAS = [
   // Página inicial como o visitante a encontra: cartões de destaque, busca, "Comece por você" e os cinco temas fechados.
@@ -204,6 +212,40 @@ const CENAS = [
     roteiro: 'iep',
   },
   {
+    // Campos alinhados: cálculo automático ligado (GMD e CA calculados, vizinhos), memória de cálculo aberta, depois sem a caixa.
+    nome: 'campos-alinhados',
+    armazenado: COM_CALCULO(VALORES_ALINHAMENTO),
+    roteiro: 'alinhamento',
+  },
+  {
+    nome: 'campos-alinhados-fonte-200',
+    armazenado: COM_CALCULO(VALORES_ALINHAMENTO),
+    larguras: [360],
+    fonte: 200,
+    roteiro: 'alinhamento',
+  },
+  {
+    // Diária total sugerida = nutricional + operacional (12,50 + 2,17 = 14,67 R$/cab./dia); muda, some e não toca na "Diária" digitada.
+    nome: 'diaria-total',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES_DIARIA },
+    larguras: [360, 1280],
+    roteiro: 'diariaTotal',
+  },
+  {
+    nome: 'diaria-total-fonte-200',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES_DIARIA },
+    larguras: [360],
+    fonte: 200,
+    roteiro: 'diariaTotal',
+  },
+  {
+    // Só um dos dois componentes: nada que pareça um total.
+    nome: 'diaria-total-ausente',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: { 'custos.custo_nutricional': '12,50' } },
+    larguras: [360, 1280],
+    roteiro: 'diariaAusente',
+  },
+  {
     // Botão "Voltar para o topo": com a página cheia (GO e TO, dados digitados), a 360 e 1280 px, e com letra em 200% a 360 px.
     nome: 'voltar-ao-topo',
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
@@ -244,6 +286,33 @@ const CENAS = [
     periodo: true,
   },
 ];
+
+// Alinhamento: em cada grade de campos (`[data-campo-item]` são filhos diretos dela), as caixas (`input[data-campo]`) de uma mesma
+// fileira têm o mesmo `top` (±1 px). Em coluna única não há comparação lateral (cada campo está sozinho na fileira).
+function medirAlinhamento(pagina) {
+  return pagina.evaluate(() => {
+    const falhas = [];
+    const tops = {};
+    let comparadas = 0;
+    let maxColunas = 0;
+    const grades = new Set([...document.querySelectorAll('[data-campo-item]')].map((i) => i.parentElement));
+    for (const grade of grades) {
+      const colunas = getComputedStyle(grade).gridTemplateColumns.split(' ').filter(Boolean).length;
+      maxColunas = Math.max(maxColunas, colunas);
+      const caixas = [...grade.querySelectorAll(':scope > [data-campo-item] input[data-campo]')];
+      for (const c of caixas) tops[c.getAttribute('data-campo')] = c.getBoundingClientRect().top + window.scrollY;
+      if (colunas < 2) continue;
+      for (let i = 0; i < caixas.length; i += colunas) {
+        const fileira = caixas.slice(i, i + colunas);
+        if (fileira.length < 2) continue;
+        comparadas += 1;
+        const t = fileira.map((c) => c.getBoundingClientRect().top);
+        if (Math.max(...t) - Math.min(...t) > 1) falhas.push(`${fileira.map((c) => c.getAttribute('data-campo')).join(' / ')}: topos ${t.map((x) => x.toFixed(1)).join(' / ')}`);
+      }
+    }
+    return { falhas, tops, comparadas, maxColunas, campos: Object.keys(tops).length };
+  });
+}
 
 // Roteiros do cálculo automático e da posição no IEP. Cada um recebe a página já aberta (todos os temas abertos, letra simulada),
 // confere textos e geometria com `ok` (marca erro e segue) e grava fotos com `foto(sufixo, alvo?)`.
@@ -340,6 +409,93 @@ const ROTEIROS = {
     ok(frases.some((t) => /^Você \(calculado, aceito por você\): 1,3/.test(t)), `a frase devia dizer "Você (calculado, aceito por você): 1,3": ${JSON.stringify(frases.slice(0, 4))}`);
     await memoria.scrollIntoViewIfNeeded();
     await foto('memoria');
+  },
+
+  alinhamento: async ({ pagina, largura, ok, foto }) => {
+    const painel = pagina.locator('section#comece');
+    const conferir = async (etapa) => {
+      const a = await medirAlinhamento(pagina);
+      ok(a.campos === 29, `${etapa}: devia haver 29 caixas nas grades (há ${a.campos})`);
+      if (a.maxColunas >= 2) ok(a.comparadas >= 8, `${etapa}: poucas fileiras comparadas (${a.comparadas})`);
+      for (const f of a.falhas) ok(false, `${etapa}: caixas da mesma fileira desalinhadas (${f})`);
+      const rola = await pagina.evaluate(() => document.documentElement.scrollWidth);
+      ok(rola <= largura, `${etapa}: rolagem horizontal (${rola} > ${largura})`);
+      return a;
+    };
+    // Resultado calculado nos dois campos vizinhos (GMD e CA dos machos).
+    const calculados = await painel.locator('[data-mensagem] p', { hasText: /^Calculado pela plataforma/ }).allInnerTexts();
+    ok(calculados.length >= 2, `devia haver dois campos "Calculado pela plataforma" (há ${calculados.length}: ${JSON.stringify(calculados)})`);
+    ok(calculados.every((t) => !/Fórmula|÷|×|=/.test(t)), `o texto sob o valor calculado não repete a fórmula: ${JSON.stringify(calculados)}`);
+    const antes = await conferir('com resultados calculados');
+    await foto('calculados');
+    // Abrir a memória de cálculo do GMD só cresce para baixo: as caixas da fileira dele e das de cima não se mexem.
+    await pagina.getByRole('button', { name: /Ver como foi calculado.*Ganho médio diário.*machos/ }).click();
+    await painel.locator('[data-memoria-calculo]').first().waitFor();
+    const depois = await conferir('com a memória de cálculo aberta');
+    const limite = antes.tops['machos.gmd'] + 1;
+    for (const [chave, topo] of Object.entries(antes.tops)) {
+      if (topo <= limite && Math.abs(depois.tops[chave] - topo) > 1) ok(false, `abrir a memória deslocou a caixa ${chave} (${topo.toFixed(1)} -> ${depois.tops[chave].toFixed(1)})`);
+    }
+    await painel.locator('[data-memoria-calculo]').first().scrollIntoViewIfNeeded();
+    await foto('memoria');
+    // Sem resultado calculado (caixa desmarcada): as mesmas conferências.
+    await pagina.getByRole('checkbox').first().uncheck();
+    await pagina.waitForTimeout(150);
+    ok((await painel.locator('[data-mensagem] p', { hasText: /^Calculado pela plataforma/ }).count()) === 0, 'sem a caixa de cálculo nenhum campo devia mostrar "Calculado pela plataforma"');
+    await conferir('sem resultados calculados');
+    await foto('sem-calculo');
+  },
+
+  diariaTotal: async ({ pagina, ok, foto }) => {
+    const painel = pagina.locator('section#comece');
+    const nutricional = pagina.locator('input[data-campo="custos.custo_nutricional"]');
+    const operacional = pagina.locator('input[data-campo="custos.custo_operacional"]');
+    const diaria = pagina.locator('input[data-campo="custos.diaria"]');
+    const linha = painel.locator('[data-diaria-total]');
+    const texto = async () => ((await linha.count()) === 0 ? null : (await linha.innerText()).replace(/\s+/g, ' '));
+    let t = await texto();
+    ok(t !== null && /Diária total sugerida: 14,67 R\$\/cab\.\/dia/.test(t), `12,50 + 2,17 devia mostrar "Diária total sugerida: 14,67 R$/cab./dia": ${t}`);
+    ok(t !== null && /Calculado pela plataforma/.test(t), `a Diária total sugerida devia dizer "Calculado pela plataforma": ${t}`);
+    ok((await diaria.inputValue()) === '', 'a Diária (campo próprio) devia continuar vazia: a sugestão não a preenche');
+    await linha.scrollIntoViewIfNeeded();
+    await foto('com-os-dois');
+    // Muda um componente: atualiza sozinha (12,50 + 3,5 = 16,00).
+    await operacional.fill('3,5');
+    t = await texto();
+    ok(t !== null && /Diária total sugerida: 16,00 R\$\/cab\.\/dia/.test(t), `ao mudar o operacional para 3,5 devia mostrar 16,00: ${t}`);
+    await nutricional.fill('10');
+    t = await texto();
+    ok(t !== null && /Diária total sugerida: 13,50 R\$\/cab\.\/dia/.test(t), `ao mudar o nutricional para 10 devia mostrar 13,50: ${t}`);
+    // Falta um dos componentes (ou é inválido): nada que pareça total.
+    for (const [campo, valor] of [[operacional, ''], [operacional, 'abc'], [operacional, '0']]) {
+      await campo.fill(valor);
+      t = await texto();
+      const corpo = (await pagina.locator('body').innerText()).replace(/\s+/g, ' ');
+      ok(t === null && !/Diária total/.test(corpo), `com o operacional "${valor}" a Diária total sugerida devia sumir: ${t}`);
+    }
+    await operacional.fill('2,17');
+    await nutricional.fill('12,50');
+    ok(/14,67/.test((await texto()) ?? ''), 'voltando aos dois valores a soma devia voltar a 14,67');
+    // Valor digitado nunca é sobrescrito: a Diária digitada (14,44) fica como está e a soma continua 14,67.
+    await diaria.fill('14,44');
+    t = await texto();
+    ok((await diaria.inputValue()) === '14,44' && /14,67/.test(t ?? ''), `a Diária digitada devia ficar 14,44 e a soma 14,67: ${t}`);
+    const a = await medirAlinhamento(pagina);
+    for (const f of a.falhas) ok(false, `caixas da mesma fileira desalinhadas com a Diária total sugerida (${f})`);
+    await linha.scrollIntoViewIfNeeded();
+    await foto('diaria-digitada');
+  },
+
+  diariaAusente: async ({ pagina, ok, foto }) => {
+    const painel = pagina.locator('section#comece');
+    const operacional = pagina.locator('input[data-campo="custos.custo_operacional"]');
+    const corpo = async () => (await pagina.locator('body').innerText()).replace(/\s+/g, ' ');
+    ok((await painel.locator('[data-diaria-total]').count()) === 0 && !/Diária total/.test(await corpo()), 'só com o nutricional (12,50) não podia aparecer "Diária total sugerida" nem soma parcial');
+    await operacional.fill('abc');
+    ok((await painel.locator('[data-diaria-total]').count()) === 0 && !/Diária total/.test(await corpo()), 'com o operacional inválido ("abc") não podia aparecer "Diária total sugerida"');
+    await operacional.fill('');
+    await operacional.scrollIntoViewIfNeeded();
+    await foto('so-um');
   },
 
   iep: async ({ pagina, ok, foto }) => {
@@ -533,6 +689,34 @@ try {
       for (const p of pequenos) {
         estourou = true;
         console.error(`ERRO: alvo de toque menor que ${ALVO_MINIMO}px em ${cena.nome} ${largura}px: ${p}`);
+      }
+      // Logos do cabeçalho: dois links (nova aba, nome acessível com o destino) com a imagem no tamanho de sempre (h-10; h-12 a partir de 640 px).
+      // Rodapé: nenhum parágrafo nem texto além do botão "Acessar benchmarking completo".
+      const cabecalho = await pagina.evaluate(() => {
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const links = [...document.querySelectorAll('header a[href]')].map((a) => {
+          const img = a.querySelector('img');
+          const r = img?.getBoundingClientRect();
+          return { href: a.getAttribute('href'), alvo: a.getAttribute('target'), rel: a.getAttribute('rel'), nome: a.getAttribute('aria-label'), alt: img?.getAttribute('alt') ?? null, altura: r?.height ?? 0, rem, filhos: a.children.length };
+        });
+        const rodape = document.querySelector('footer');
+        return { links, rodapeParagrafos: rodape.querySelectorAll('p').length, rodapeTexto: rodape.textContent.replace(/\s+/g, ' ').trim() };
+      });
+      const logosEsperadas = [
+        ['https://confinabrasil.com/', 'Confina Brasil', 'Confina Brasil (abre o site em nova aba)'],
+        ['https://www.scotconsultoria.com.br/', 'Scot Consultoria', 'Scot Consultoria (abre o site em nova aba)'],
+      ];
+      const alturaLogo = (largura >= 640 ? 3 : 2.5) * (cabecalho.links[0]?.rem ?? 16);
+      if (cabecalho.links.length !== 2 || logosEsperadas.some(([href, alt, nome], i) => {
+        const l = cabecalho.links[i];
+        return l.href !== href || l.alvo !== '_blank' || !/\bnoopener\b/.test(l.rel ?? '') || !/\bnoreferrer\b/.test(l.rel ?? '') || l.nome !== nome || l.alt !== alt || l.filhos !== 1 || Math.abs(l.altura - alturaLogo) > 1;
+      })) {
+        estourou = true;
+        console.error(`ERRO: as logos do cabeçalho devem ser links (nova aba, rel noopener noreferrer, nome acessível com o destino, imagem de ${alturaLogo}px de altura) em ${cena.nome} ${largura}px: ${JSON.stringify(cabecalho.links)}`);
+      }
+      if (cabecalho.rodapeParagrafos !== 0 || cabecalho.rodapeTexto !== 'Acessar benchmarking completo') {
+        estourou = true;
+        console.error(`ERRO: o rodapé devia ter só o botão "Acessar benchmarking completo", sem parágrafo nem outro texto, em ${cena.nome} ${largura}px: ${JSON.stringify({ p: cabecalho.rodapeParagrafos, texto: cabecalho.rodapeTexto })}`);
       }
       if (cena.busca) {
         // Escolhe a primeira figura da lista: o tema dela (fechado) abre sozinho e a figura fica à vista, abaixo da barra.

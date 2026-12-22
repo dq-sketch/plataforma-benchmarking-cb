@@ -12,13 +12,13 @@ const UNIDADE = 'R$/cab./dia';
 
 /**
  * "Diária total sugerida": soma informativa dos dois custos que o produtor digitou. Só aparece com os DOIS válidos (nunca
- * uma soma parcial) e não preenche nem altera nenhum campo. A região viva existe sempre, para o leitor de tela anunciar o
- * resultado quando ele surgir; vazia, não ocupa espaço.
+ * uma soma parcial) e não preenche nem altera nenhum campo. Não é região viva (anunciaria cada total
+ * intermediário a cada tecla): o texto fica no lugar certo da leitura por navegação; vazio, o contêiner não ocupa espaço.
  */
 export default function DiariaTotalSugerida({ nutricional, operacional }: Props) {
   const total = diariaTotalSugerida(nutricional, operacional);
   return (
-    <div data-diaria-total-regiao="" aria-live="polite" aria-atomic="true">
+    <div data-diaria-total-regiao="">
       {total !== null && (
         <div data-diaria-total="" className="mt-6 max-w-3xl border-l-4 border-dashed border-ouro-escuro pl-2">
           <p className="text-base font-bold">

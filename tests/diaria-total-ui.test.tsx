@@ -30,13 +30,20 @@ describe('Diária total sugerida (soma da nutricional com a operacional)', () =>
     expect(el.textContent).toContain('Soma do custo nutricional e do custo operacional que você informou.');
   });
 
-  it('sem nenhum dos dois: nada aparece, mas a região viva já existe (para o leitor de tela anunciar quando surgir)', async () => {
+  it('sem nenhum dos dois: nada aparece (contêiner vazio, sem texto de total) e, com os dois, o texto está lá, sem região viva', async () => {
     render(<Painel inicial={comValores({})} />);
     await userEvent.setup().click(screen.getByRole('button', { name: /Quero comparar com o meu confinamento/ }));
     expect(linha()).toBeNull();
     expect(regiao()).not.toBeNull();
-    expect(regiao()).toHaveAttribute('aria-live', 'polite');
     expect(regiao()!.textContent).toBe('');
+    expect(regiao()).not.toHaveAttribute('aria-live');
+    expect(document.body.textContent).not.toMatch(/Diária total/i);
+    const user = userEvent.setup();
+    await user.type(nutricional(), '12,50');
+    expect(linha()).toBeNull();
+    await user.type(operacional(), '2,17');
+    expect(regiao()!.textContent).toContain('Diária total sugerida: 14,67 R$/cab./dia');
+    expect(regiao()).not.toHaveAttribute('aria-live');
   });
 
   it.each([

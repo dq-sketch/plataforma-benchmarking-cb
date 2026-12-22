@@ -4,6 +4,7 @@ import Busca, { ID_BUSCA } from './components/Busca';
 import Cabecalho from './components/Cabecalho';
 import CartoesDestaque from './components/CartoesDestaque';
 import ComeceVoce from './components/ComeceVoce';
+import BotaoBenchmarkingCompleto from './components/BotaoBenchmarkingCompleto';
 import Rodape from './components/Rodape';
 import Tema from './components/Tema';
 import VoltarAoTopo, { ID_INICIO } from './components/VoltarAoTopo';
@@ -11,6 +12,7 @@ import { DADOS } from './components/figuras/definir';
 import { criarContexto } from './lib/selecao';
 import { TEMAS, temaDoAlvo } from './lib/temas';
 import { useCapituloAtivo } from './lib/useCapituloAtivo';
+import { useRodapeNaJanela } from './lib/useRolagem';
 import { useAbrirPeloEndereco, useTemasAbertos } from './lib/useTemasAbertos';
 import { ESTADO_INICIAL, carregarEstado, reduzir, salvarEstado } from './state/pagina';
 
@@ -46,6 +48,7 @@ export default function App() {
   const { abertos, alternar, abrir, abrirTodos, fecharTodos } = useTemasAbertos();
   useAbrirPeloEndereco(abrir);
   const ativo = useCapituloAtivo('comece', IDS_TEMAS);
+  const noRodape = useRodapeNaJanela();
 
   const irParaMeusDados = useCallback(() => {
     const painel = document.getElementById('comece');
@@ -72,6 +75,7 @@ export default function App() {
   return (
     <>
       <Cabecalho />
+      <BotaoBenchmarkingCompleto variante="flutuante" escondido={noRodape} />
       <BarraTopo temas={TEMAS} ativo={ativo} ufs={estado.ufs} aoAbrirTema={abrir} aoIrParaMeusDados={irParaMeusDados}
         aoBuscar={irParaBusca}
       />
@@ -99,7 +103,7 @@ export default function App() {
           <Tema key={t.id} tema={t} aberto={abertos.has(t.id)} aoAlternar={() => alternar(t.id)} ctx={ctx} />
         ))}
       </main>
-      <Rodape />
+      <Rodape noRodape={noRodape} />
       <VoltarAoTopo />
     </>
   );

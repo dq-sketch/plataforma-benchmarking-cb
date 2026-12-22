@@ -38,3 +38,47 @@ export function useRolouAlem(distancia: number | (() => number)): boolean {
 
   return alem;
 }
+
+/** Id do `<footer>` (a faixa verde do fim da página): é a geometria dele que decide qual das duas versões do botão do benchmarking completo aparece. */
+export const ID_RODAPE = 'rodape-da-pagina';
+
+/**
+ * Qualquer parte do rodapé já entrou na janela? `topoDoRodape` é o `getBoundingClientRect().top` do rodapé (relativo à janela) e
+ * `alturaDaJanela` o `innerHeight`. Só a geometria importa: vale com os temas abertos ou fechados e se a página mudar de altura.
+ */
+export function rodapeVisivel(topoDoRodape: number, alturaDaJanela: number): boolean {
+  return topoDoRodape < alturaDaJanela;
+}
+
+/**
+ * `true` enquanto alguma parte do rodapé (`#rodape-da-pagina`) está na janela. Reavalia ao rolar, ao redimensionar a janela e
+ * quando a altura da página muda (abrir/fechar temas, resultado calculado que aparece) por meio de `ResizeObserver`, quando existe.
+ * Só atualiza o estado quando a resposta muda.
+ */
+export function useRodapeNaJanela(): boolean {
+  const [naJanela, setNaJanela] = useState(false);
+
+  useEffect(() => {
+    let atual = false;
+    const conferir = () => {
+      const rodape = document.getElementById(ID_RODAPE);
+      const agora = rodape !== null && rodapeVisivel(rodape.getBoundingClientRect().top, window.innerHeight);
+      if (agora !== atual) {
+        atual = agora;
+        setNaJanela(agora);
+      }
+    };
+    conferir(); // página recarregada no fim: já nasce certo
+    window.addEventListener('scroll', conferir, { passive: true });
+    window.addEventListener('resize', conferir, { passive: true });
+    const observador = typeof ResizeObserver === 'function' ? new ResizeObserver(conferir) : null;
+    observador?.observe(document.body);
+    return () => {
+      window.removeEventListener('scroll', conferir);
+      window.removeEventListener('resize', conferir);
+      observador?.disconnect();
+    };
+  }, []);
+
+  return naJanela;
+}

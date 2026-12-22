@@ -7,6 +7,8 @@
 // desenhar figuras, ou se a busca não achar nada / não abrir o tema do resultado.
 // O botão "Acessar benchmarking completo" (flutuante à esquerda; do rodapé no fim da página) é conferido nas cenas do botão "Voltar ao topo":
 // no topo e no meio só o flutuante está à vista (sem cobrir o "Voltar ao topo" nem a barra), no fim só o do rodapé, e ao subir o flutuante volta.
+// No celular (abaixo de 640 px de largura) os botões fixos são menores: com letra a 100% ficam lado a lado e juntos ocupam no máximo 9% da altura da
+// janela; com letra maior só empilham se não couberem lado a lado; em qualquer letra o texto não vaza de nenhum dos botões.
 // Em toda cena confere ainda o cabeçalho e o rodapé: as duas logos são links (nova aba, nome acessível com o destino, imagem do mesmo
 // tamanho) e o rodapé não tem nenhum parágrafo nem texto além do botão. As cenas `campos-alinhados*` conferem que as caixas dos
 // campos de uma mesma fileira ficam na mesma altura (±1 px) com e sem resultado calculado e com a memória de cálculo aberta, as
@@ -257,6 +259,13 @@ const CENAS = [
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
     larguras: [360],
     fonte: 200,
+    voltarAoTopo: true,
+  },
+  {
+    nome: 'voltar-ao-topo-fonte-150',
+    armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
+    larguras: [360],
+    fonte: 150,
     voltarAoTopo: true,
   },
   {
@@ -853,6 +862,7 @@ try {
               visivel: css.visibility === 'visible' && Number(css.opacity) > 0.99, escondido: css.visibility === 'hidden' && Number(css.opacity) === 0,
               l: r.left, r: r.right, t: r.top, b: r.bottom, largura: r.width, altura: r.height, naFrente: centro === el || el.contains(centro),
               nome: el.getAttribute('aria-label'), texto: el.textContent.trim(), href: el.getAttribute('href'), alvo: el.getAttribute('target'), rel: el.getAttribute('rel'),
+              vaza: el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight, // o texto passou da caixa do botão
             };
           };
           const topo = e('.botao-topo')?.getBoundingClientRect() ?? null;
@@ -914,6 +924,29 @@ try {
           estourou = true;
           console.error(`ERRO: no meio da página o botão "Acessar benchmarking completo" flutuante devia estar à vista, sem cobrir o "Voltar ao topo" nem a barra, em ${cena.nome} ${largura}px: ${JSON.stringify(noMeio)}`);
         }
+        // Texto dentro dos botões fixos em qualquer letra; no celular com letra a 100%, lado a lado e no máximo 9% da altura da janela.
+        const fixos = await pagina.evaluate(() => {
+          const r = (c) => document.querySelector(c).getBoundingClientRect();
+          const f = r('.botao-benchmarking-flutuante');
+          const t = r('.botao-topo');
+          const topoDoMaisAlto = Math.min(f.top, t.top);
+          return {
+            vazaTopo: (() => { const e = document.querySelector('.botao-topo'); return e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight; })(),
+            ladoALado: f.right <= t.left && Math.abs(f.bottom - t.bottom) < 1,
+            ocupado: window.innerHeight - topoDoMaisAlto, janela: window.innerHeight,
+            folga: t.top - f.bottom, // empilhado: respiro entre os dois (negativo = sobrepostos); exigido >= 4 px
+          };
+        });
+        const celular = largura < 640;
+        if (noMeio.f.vaza || fixos.vazaTopo || noInicio.f.vaza || (!fixos.ladoALado && fixos.folga < 4)) {
+          estourou = true;
+          console.error(`ERRO: texto vazando de um botão fixo ou botões fixos colados em ${cena.nome} ${largura}px: ${JSON.stringify({ fixos, fVazaMeio: noMeio.f.vaza, fVazaTopo: noInicio.f.vaza })}`);
+        }
+        if (celular && !cena.fonte && (!fixos.ladoALado || fixos.ocupado > fixos.janela * 0.09)) {
+          estourou = true;
+          console.error(`ERRO: no celular com letra a 100% os botões fixos devem ficar lado a lado e ocupar no máximo 9% da altura da janela em ${cena.nome} ${largura}px: ${JSON.stringify(fixos)}`);
+        }
+        console.log(`${cena.nome} (botões fixos) ${largura}px: ocupam ${fixos.ocupado}px de ${fixos.janela}px (${((fixos.ocupado / fixos.janela) * 100).toFixed(1)}%), ${fixos.ladoALado ? 'lado a lado' : 'empilhados'}`);
         const vistaBotao = resolve(PASTA, `${cena.nome}-botao-${largura}.png`);
         await pagina.screenshot({ path: vistaBotao });
         console.log(`${cena.nome} (botão à vista) ${largura}px: ${vistaBotao}`);

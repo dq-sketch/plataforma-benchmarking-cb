@@ -64,7 +64,7 @@ Pedido do cliente (oito itens; só na branch `claude/hopeful-ride-egvgq1`, sem p
 - **Diária total sugerida** (`lib/diariaTotal.ts`, `components/DiariaTotalSugerida.tsx`): nutricional + operacional digitados, R$/cab./dia, soma exata em inteiros (12,50 + 2,17 = 14,67), só com os DOIS válidos; **informativa** (Ruling 23): não preenche nem altera "Diária", fora da conferência/IEP, sem `aria-live`. Ressalva na metodologia: soma das médias 14,67 (Figura 60) × diária média declarada 14,44 (Tabela 29): o critério dos dois não é garantido igual. Commits `7f45aeb`, `1cfd1ac`, `4b4d8f4`.
 - **Rodapé sem texto** (decisão do cliente, Ruling 24): os dois parágrafos saíram, sem substituto; só o botão. **Logos** do cabeçalho viram links em nova aba (`rel="noopener noreferrer"`, nome acessível com o destino, mesmo tamanho). Os três endereços externos ficam em `src/data/links.ts` e são os únicos liberados em `tests/privacidade.test.ts` e `scripts/verificar-dist.mjs`. Commits `674fbbb`, `531190d`, `b380a00`, `771f3c3`, `f185fc8`.
 - **Botão "Acessar benchmarking completo"** (Ruling 22): pílula verde com contorno dourado no canto inferior esquerdo; ao chegar ao rodapé (aberto ou fechado) ele some com uma transição e o botão do rodapé aparece, e o inverso ao subir; escondido, sai de Tab e da leitura; movimento reduzido só muda a opacidade. Commits `0fd727d`, `110e2df`, `18dca87`.
-- **Figuras 27 e 28 — NÃO alteradas** (Ruling 21; pergunta ao cliente no §7).
+- **Figuras 27 e 28 — rótulo "Citado como critério"** (Ruling 21, resolvida pelo cliente em 2026-12-22; ver §7).
 - **Capturas**: cenas novas em `scripts/capturas.mjs` (commits `d3838ee`, `4128957`).
 
 ## 5. Rodada de correções finais (B3/B5/B6) — CONCLUÍDA (2026-12-21), anterior à etapa 4A

@@ -72,14 +72,14 @@ marcada. O produtor continua digitando tudo o que quiser; o digitado nunca é ap
 ```
 dist/
 ├── index.html
-├── LICENCAS-FONTES.txt   (licenças das fontes Anton e Barlow; publique junto)
-└── assets/        (JavaScript, CSS, 4 fontes em .woff2 + 4 em .woff, 1 imagem .webp — 11 arquivos)
+├── LICENCAS-FONTES.txt   (licença da fonte Montserrat, SIL OFL 1.1; publique junto)
+└── assets/        (JavaScript, CSS, 1 fonte em .woff2 (Montserrat variável), 1 imagem .webp — 4 arquivos)
 ```
 
-Ao todo são 13 arquivos. Tamanho total: cerca de 628 KB (642.967 bytes; todos os KB deste guia são de 1.024 bytes). Com os temas
-fechados (como a página abre) o navegador baixa 7 arquivos: o `index.html`, 1 JavaScript (421 KB; cerca de 128 KB comprimido com
-gzip), 1 CSS (34 KB; cerca de 8 KB comprimido), 3 fontes `.woff2` e a imagem `.webp` do logotipo. Ao abrir os temas, a 4ª fonte
-(Barlow 500, `.woff2`) passa a ser baixada, e são 8 arquivos. As 4 fontes `.woff2` somam cerca de 84 KB. O `LICENCAS-FONTES.txt` (10,4 KB) **não** é baixado pelo navegador: é só para constar no pacote. Não é preciso publicar mais nada: o código-fonte, a pasta `node_modules` e os documentos ficam de fora.
+Ao todo são 6 arquivos. Tamanho total: cerca de 505 KB (516.682 bytes; todos os KB deste guia são de 1.024 bytes). Ao abrir a página
+o navegador baixa 5 arquivos: o `index.html`, 1 JavaScript (422 KB; cerca de 128 KB comprimido com gzip), 1 CSS (35 KB; cerca de
+8 KB comprimido), a fonte `.woff2` (Montserrat variável, só o conjunto latin, com todos os pesos de 100 a 900 em um único arquivo de cerca de 37 KB) e a imagem
+`.webp` do logotipo. Abrir os temas não baixa mais nenhuma fonte. O `LICENCAS-FONTES.txt` (5 KB) **não** é baixado pelo navegador: é só para constar no pacote. Não é preciso publicar mais nada: o código-fonte, a pasta `node_modules` e os documentos ficam de fora.
 
 ## 3. Como gerar a pasta `dist/`
 
@@ -185,8 +185,8 @@ Abra a página publicada, com as Ferramentas do Desenvolvedor do navegador (tecl
 4. Digite `sanidade` na busca e escolha um resultado do tipo "Figura": o tema dela abre e a figura aparece abaixo da barra.
 5. Aba **Console**: nenhuma mensagem de erro (vermelha) nem aviso.
 6. Aba **Rede (Network)**, recarregando a página: **todas** as requisições devem ser do seu próprio domínio
-   (`confinabrasil.com/benchmarking/...`). Na primeira visita, com os temas fechados, são 7: `index.html`, 1 `.js`, 1 `.css`, 3 fontes
-   `.woff2` e 1 imagem `.webp` (a 4ª fonte vem ao abrir os temas). Qualquer requisição para outro domínio indica que algo foi alterado nos arquivos.
+   (`confinabrasil.com/benchmarking/...`). Na primeira visita são 5: `index.html`, 1 `.js`, 1 `.css`, 1 fonte
+   `.woff2` (Montserrat) e 1 imagem `.webp`. Qualquer requisição para outro domínio indica que algo foi alterado nos arquivos.
 7. Marque a caixa de cálculo automático, digite peso de entrada `380`, peso de saída `545` e dias de cocho `95` (machos): sob o campo do GMD aparece "Calculado pela plataforma: 1,74 …". Digite então GMD `1,9` (diferente do calculado) e toque em "Conferir meus números": abre o aviso com a divergência (informado 1,9, calculado 1,74). A comparação com a média vem em percentual ("N% acima/abaixo da média"). Role a página: o botão "Voltar ao topo" aparece no canto e volta ao início, e o botão "Acessar benchmarking completo" fica no canto inferior esquerdo até o fim da página, onde passa para dentro do rodapé. Em "Custos da operação", digite custo nutricional `12,50` e operacional `2,17`: aparece "Diária total sugerida: 14,67 R$/cab./dia" (some se um dos dois for apagado). Os links das logos e o do botão abrem em nova aba.
 8. Recarregue a página: os números e os estados continuam lá. Clique em **Limpar meus dados** e depois em **Sim, apagar**: tudo
    volta a ficar vazio.
@@ -248,7 +248,7 @@ a este guia e ao `README.md`.
   React (canal interno da página para agendar desenho; leitura, sem envio, de `navigator.connection`).
 - **Nenhum rastreador.** Não há Google Analytics/Tag Manager, Meta Pixel, Hotjar, Matomo, Plausible, Sentry, Clarity nem biblioteca
   parecida. As dependências em produção são só cinco, e nenhuma faz chamada de rede: `react`, `react-dom` e `scheduler` (desenho da
-  página) e as fontes `@fontsource/anton` e `@fontsource/barlow` (só arquivos de fonte copiados para `dist/`).
+  página) e a fonte `@fontsource-variable/montserrat` (só o arquivo de fonte Montserrat, subconjunto latin, copiado para `dist/`).
 - **Sem cookies, `localStorage`, `IndexedDB`, cache do navegador, `service worker` nem `window.name`.** O único armazenamento é a
   `sessionStorage` (chave `confina-benchmarking-2026-pagina`), que existe só enquanto a aba está aberta e nunca é compartilhada com
   outra aba. Todo acesso a ela fica dentro de `try/catch`.
@@ -293,8 +293,8 @@ barrar o acréscimo dentro da ferramenta. Alterar à mão o `index.html` ou os a
 todas essas conferências.
 
 - **Sem cookies.** Verificado no teste: `document.cookie` vazio e nenhum cookie no navegador.
-- **Sem chamadas externas.** As fontes (Anton e Barlow) e as imagens estão dentro do pacote. Não há Google Fonts, CDN nem API.
-  As licenças das fontes (SIL Open Font License 1.1) estão em `LICENCAS-FONTES.txt`, na raiz do `dist/`; o arquivo deve ser publicado junto com o resto.
+- **Sem chamadas externas.** A fonte (Montserrat, variável, do Google Fonts, mas hospedada aqui dentro) e as imagens estão dentro do pacote. Não há Google Fonts, CDN nem API.
+  A licença da fonte (SIL Open Font License 1.1, Copyright 2011 The Montserrat Project Authors) estão em `LICENCAS-FONTES.txt`, na raiz do `dist/`; o arquivo deve ser publicado junto com o resto.
   (É o único arquivo que cita endereços de sites, só como texto da licença; o `verificar-dist` o ignora pelo nome exato, e só na raiz.)
 - Recarregar a página mantém os dados; fechar a aba faz o navegador descartá-los (mas reabrir a aba fechada ou restaurar a sessão pode trazê-los de volta). O botão **Limpar meus dados** (com confirmação) apaga tudo na hora; depois
   dele, o armazenamento fica com o estado vazio
@@ -348,7 +348,7 @@ a frase correspondente, e os testes avisam.
 | Página em branco; Console com erro de CORS / `origin 'null'` | `iframe` com atributo `sandbox` | Remova o `sandbox` (seção 5). |
 | Página em branco; Console diz que o módulo foi bloqueado por tipo MIME | O servidor entrega `.js` com tipo errado **(não verificado; possível em servidores mal configurados)** | O tipo correto é `text/javascript`; peça ao suporte da hospedagem ou ajuste no `.htaccess`. |
 | Aparece a versão antiga depois de atualizar | Cache do navegador, do plugin de cache ou da CDN | Limpe o cache; confirme que o `index.html` novo foi enviado (seção 7). |
-| Letras trocadas por uma fonte comum | Arquivos `.woff2` não enviados | Confira em Rede (Network) se as fontes carregam (código 200; 3 na abertura e a 4ª ao abrir os temas). |
+| Letras trocadas por uma fonte comum | Arquivos `.woff2` não enviados | Confira em Rede (Network) se a fonte `montserrat-latin-wght-normal-….woff2` carrega (código 200). |
 | Números sumiram ao recarregar | Navegador bloqueando armazenamento (modo privado/`iframe` com cookies de terceiros bloqueados) | Comportamento esperado; a ferramenta continua funcionando só na memória. |
 | `npm run verificar-dist` falha | Alguém adicionou um endereço externo ou um caminho absoluto | A mensagem diz o arquivo e o endereço; remova a causa e gere de novo. |
 | Uma figura mostra "Não foi possível desenhar este gráfico." | Erro isolado naquela figura; a página continua funcionando | Avise o desenvolvimento, informando o tema e a figura. |

@@ -12,9 +12,9 @@ Ferramenta **estática e independente** (React + TypeScript + Vite + Tailwind v4
 
 ## 3. Estado da verificação (fim da rodada de ajustes de 2026-12-22, branch `claude/hopeful-ride-egvgq1`)
 Rodada completa em 2026-12-22 no código final da rodada (commits `79ad60b..4128957` + documentação; BASE `25fa3f9`), SEM push:
-- `npm test`: **66 arquivos, 3468 testes passando**. `npm run typecheck`: limpo.
+- `npm test`: **67 arquivos, 3501 testes passando**. `npm run typecheck`: limpo.
 - `npm run conferir-dados`: `dados conferidos: 0 divergências`. `npm run extrair-html -- --conferir`: `extração conferida: 64 figuras em 11 capítulos, 44 cenários de texto, 0 diferenças`.
-- `npm run build && npm run verificar-dist`: `dist ok`. `dist/`: 13 arquivos, 642.967 bytes (cerca de 628 KB; JS 421 KB, 128 KB com gzip).
+- `npm run build && npm run verificar-dist`: `dist ok`. `dist/`: 6 arquivos, 516.682 bytes (cerca de 505 KB; JS 422 KB, 128 KB com gzip).
 - `node scripts/capturas.mjs`: exit 0, nenhuma linha ERRO (a 360, 768 e 1280 px e com letra em 150% e 200%; cenas novas: campos alinhados com e sem resultado calculado e com a memória aberta, Diária total sugerida com os dois componentes, com um só e com a "Diária" digitada, links das logos e rodapé sem texto, botão "Acessar benchmarking completo" no topo, no meio, no rodapé e ao subir).
 - Os números da etapa 4B (62 arquivos / 3384 testes) e da 4A (49 / 3.002) estão superados.
 

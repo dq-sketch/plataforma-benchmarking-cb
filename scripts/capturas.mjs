@@ -7,6 +7,8 @@
 // desenhar figuras, ou se a busca não achar nada / não abrir o tema do resultado.
 // O botão "Acessar benchmarking completo" (flutuante à esquerda; do rodapé no fim da página) é conferido nas cenas do botão "Voltar ao topo":
 // no topo e no meio só o flutuante está à vista (sem cobrir o "Voltar ao topo" nem a barra), no fim só o do rodapé, e ao subir o flutuante volta.
+// Os botões fixos são conferidos a 360, 768 e 1280 px com letra a 100%, 150% e 200% (nunca sobrepostos, texto sem vazar). Com a letra a 100% e tela de 1024 px
+// ou mais, os cinco chips de tema cabem inteiros na barra (a Montserrat, mais larga, já chegou a cortar o último).
 // No celular (abaixo de 640 px de largura) os botões fixos são menores: com letra a 100% ficam lado a lado e juntos ocupam no máximo 9% da altura da
 // janela; com letra maior só empilham se não couberem lado a lado; em qualquer letra o texto não vaza de nenhum dos botões.
 // Em toda cena confere ainda o cabeçalho e o rodapé: as duas logos são links (nova aba, nome acessível com o destino, imagem do mesmo

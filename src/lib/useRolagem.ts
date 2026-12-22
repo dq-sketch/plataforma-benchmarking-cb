@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-/** O botão "Voltar para o topo" aparece depois de rolar mais de 1,5 altura de tela... */
+/** O botão "Voltar ao topo" aparece depois de rolar mais de 1,5 altura de tela... */
 export const DISTANCIA_EM_TELAS = 1.5;
 /** ...ou mais de 800 px, o que for MENOR (numa tela alta, 1,5 tela seria longe demais). */
 export const DISTANCIA_MAXIMA_PX = 800;

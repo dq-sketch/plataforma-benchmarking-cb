@@ -7,7 +7,7 @@ import VoltarAoTopo, { ID_INICIO } from '../src/components/VoltarAoTopo';
 import { DISTANCIA_MAXIMA_PX, DISTANCIA_EM_TELAS, distanciaParaMostrar, useRolouAlem } from '../src/lib/useRolagem';
 import { ESTADO_INICIAL } from '../src/state/pagina';
 
-const NOME = 'Voltar para o topo da página';
+const NOME = 'Voltar ao topo da página';
 const botao = () => screen.queryByRole('button', { name: NOME });
 
 function rolarPara(y: number) {
@@ -133,13 +133,13 @@ describe('VoltarAoTopo', () => {
     rolarPara(601);
     expect(botao()).toBeInTheDocument();
   });
-  it('tem nome acessível, é um botão que não envia formulário, com texto "Topo" visível e seta decorativa', () => {
+  it('tem nome acessível, é um botão que não envia formulário, com texto "Voltar ao topo" visível e seta decorativa', () => {
     render(<Pagina />);
     rolarPara(2000);
     const b = botao()!;
     expect(b.tagName).toBe('BUTTON');
     expect(b).toHaveAttribute('type', 'button');
-    expect(b).toHaveTextContent('Topo');
+    expect(b).toHaveTextContent('Voltar ao topo');
     const svg = b.querySelector('svg')!;
     expect(svg).toHaveAttribute('aria-hidden', 'true');
     expect(svg).toHaveAttribute('focusable', 'false');
@@ -260,8 +260,8 @@ describe('estilos do botão (src/index.css)', () => {
     expect(b).toMatch(/position:\s*fixed/);
     expect(b).toMatch(/right:/);
     expect(b).toMatch(/bottom:[^;]*env\(safe-area-inset-bottom\)/);
-    expect(b).toMatch(/min-height:\s*3rem/);
-    expect(b).toMatch(/min-width:\s*3rem/);
+    expect(b).toMatch(/min-height:\s*3\.5rem/);
+    expect(b).toMatch(/min-width:\s*3\.5rem/);
   });
   it('fica acima do conteúdo e da barra fixa e ABAIXO do diálogo do aviso (z-50)', () => {
     const barra = Number(readFileSync('src/components/BarraTopo.tsx', 'utf8').match(/sticky top-0 z-(\d+)/)?.[1]);

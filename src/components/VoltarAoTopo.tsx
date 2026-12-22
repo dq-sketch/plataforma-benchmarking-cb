@@ -3,7 +3,7 @@ import { distanciaParaMostrar, useRolouAlem } from '../lib/useRolagem';
 /** Id do início da página (o título principal, com `tabIndex={-1}`): é para onde o foco vai depois de voltar ao topo. */
 export const ID_INICIO = 'inicio-da-pagina';
 
-const NOME = 'Voltar para o topo da página';
+const NOME = 'Voltar ao topo da página';
 
 /** Rolagem suave só para quem não pediu menos movimento; sem `matchMedia`, imediata. */
 function comportamento(): ScrollBehavior {
@@ -30,10 +30,10 @@ export default function VoltarAoTopo() {
 
   return (
     <button type="button" aria-label={NOME} onClick={voltar} className="botao-topo font-bold">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="size-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 20V5M5 12l7-7 7 7" />
       </svg>
-      <span>Topo</span>
+      <span>Voltar ao topo</span>
     </button>
   );
 }

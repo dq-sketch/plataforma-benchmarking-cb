@@ -319,7 +319,7 @@ describe('estilos (src/index.css)', () => {
     expect(b).toMatch(/left:\s*1rem/);
     expect(b).not.toMatch(/right:/);
     expect(b).toMatch(/bottom:[^;]*env\(safe-area-inset-bottom\)/);
-    expect(bloco('.botao-benchmarking')).toMatch(/min-height:\s*3rem/);
+    expect(bloco('.botao-benchmarking')).toMatch(/min-height:\s*3\.5rem/);
   });
   it('fica na camada 30: acima do conteúdo e da barra (20), abaixo do diálogo (50)', () => {
     const barra = Number(readFileSync('src/components/BarraTopo.tsx', 'utf8').match(/sticky top-0 z-(\d+)/)?.[1]);
@@ -327,7 +327,7 @@ describe('estilos (src/index.css)', () => {
     expect(z(bloco('.botao-benchmarking-flutuante'))).toBeGreaterThan(barra);
     expect(z(bloco('.botao-benchmarking-flutuante'))).toBeLessThan(z(bloco('.aviso-fundo')));
   });
-  it('a largura máxima deixa o "Topo" livre e, em tela muito estreita (letra grande), o botão sobe para cima do "Topo"', () => {
+  it('a largura máxima deixa o "Voltar ao topo" livre e, em tela muito estreita (letra grande), o botão sobe para cima do "Voltar ao topo"', () => {
     const b = bloco('.botao-benchmarking-flutuante');
     expect(b).toMatch(/max-width:[^;]*100vw/);
     expect(b).toMatch(/--largura-botao-topo/);
@@ -362,11 +362,15 @@ describe('estilos (src/index.css)', () => {
     expect(foco).toMatch(/box-shadow:[^;]*var\(--cor-tinta\)/);
   });
   it('a rolagem por foco (Tab) deixa folga embaixo para um campo não parar atrás dos botões fixos', () => {
-    expect(css).toMatch(/html\s*\{[^}]*scroll-padding-bottom:\s*calc\(5\.5rem/);
+    expect(css).toMatch(/html\s*\{[^}]*scroll-padding-bottom:\s*calc\(6\.5rem/);
+  });
+  it('a caixa alta é só visual (CSS), nas duas versões: o texto-fonte e o nome acessível seguem em minúsculas', () => {
+    expect(bloco('.botao-benchmarking')).toMatch(/text-transform:\s*uppercase/);
+    expect(readFileSync('src/components/BotaoBenchmarkingCompleto.tsx', 'utf8')).not.toMatch(/ACESSAR|toUpperCase/);
   });
   it('o botão do rodapé fica centralizado e maior', () => {
     const r = bloco('.botao-benchmarking-rodape');
-    expect(r).toMatch(/min-height:\s*3\.5rem/);
+    expect(r).toMatch(/min-height:\s*4\.25rem/);
     expect(r).not.toMatch(/position:\s*fixed/);
   });
 });

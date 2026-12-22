@@ -36,7 +36,7 @@ describe('rodapé: faixa verde só com o botão do benchmarking completo', () =>
     expect(rodape.innerHTML.match(/https?:\/\/[^"\s]+/g)).toEqual(['https://materiais.confinabrasil.com/baixar-benchmarking-cb-2026']);
   });
 
-  it('mantém o espaço inferior para o botão "Topo" não cobrir nada', () => {
+  it('mantém o espaço inferior para o botão "Voltar ao topo" não cobrir nada', () => {
     const { container } = render(<App />);
     const miolo = container.querySelector('footer > div')!;
     expect(miolo.className).toMatch(/\bpb-24\b/);

@@ -43,15 +43,26 @@ export function useRolouAlem(distancia: number | (() => number)): boolean {
 export const ID_RODAPE = 'rodape-da-pagina';
 
 /**
- * Qualquer parte do rodapé já entrou na janela? `topoDoRodape` é o `getBoundingClientRect().top` do rodapé (relativo à janela) e
- * `alturaDaJanela` o `innerHeight`. Só a geometria importa: vale com os temas abertos ou fechados e se a página mudar de altura.
+ * O conteúdo do rodapé já entrou na janela? `topoDoRodape` é onde ele começa (relativo à janela: topo do recipiente + `padding-top`,
+ * ver `inicioDoConteudoDoRodape`) e `alturaDaJanela` o `innerHeight`. Só a geometria importa: vale com os temas abertos ou fechados e se a página mudar de altura.
  */
 export function rodapeVisivel(topoDoRodape: number, alturaDaJanela: number): boolean {
   return topoDoRodape < alturaDaJanela;
 }
 
 /**
- * `true` enquanto alguma parte do rodapé (`#rodape-da-pagina`) está na janela. Reavalia ao rolar, ao redimensionar a janela e
+ * Onde começa o CONTEÚDO do rodapé (relativo à janela): topo do primeiro filho + o `padding-top` dele, que é onde fica o botão. Mede
+ * o recipiente, nunca o `<a>` (o `translateY` do botão escondido criaria histerese): assim a troca só acontece quando o botão do
+ * rodapé está prestes a aparecer, sem faixa de rolagem em que nenhum dos dois botões esteja à vista.
+ */
+function inicioDoConteudoDoRodape(rodape: HTMLElement): number {
+  const miolo = rodape.firstElementChild ?? rodape;
+  const recuo = parseFloat(window.getComputedStyle(miolo).paddingTop) || 0;
+  return miolo.getBoundingClientRect().top + recuo;
+}
+
+/**
+ * `true` enquanto o conteúdo do rodapé (`#rodape-da-pagina`) está na janela. Reavalia ao rolar, ao redimensionar a janela e
  * quando a altura da página muda (abrir/fechar temas, resultado calculado que aparece) por meio de `ResizeObserver`, quando existe.
  * Só atualiza o estado quando a resposta muda.
  */
@@ -62,7 +73,7 @@ export function useRodapeNaJanela(): boolean {
     let atual = false;
     const conferir = () => {
       const rodape = document.getElementById(ID_RODAPE);
-      const agora = rodape !== null && rodapeVisivel(rodape.getBoundingClientRect().top, window.innerHeight);
+      const agora = rodape !== null && rodapeVisivel(inicioDoConteudoDoRodape(rodape), window.innerHeight);
       if (agora !== atual) {
         atual = agora;
         setNaJanela(agora);

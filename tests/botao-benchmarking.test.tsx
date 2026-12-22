@@ -26,7 +26,7 @@ beforeEach(() => {
   topoDoRodape = 5000;
   Object.defineProperty(window, 'innerHeight', { value: ALTURA_DA_JANELA, configurable: true, writable: true });
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    const topo = this.id === ID_RODAPE ? topoDoRodape : 0;
+    const topo = this.parentElement?.id === ID_RODAPE ? topoDoRodape : 0; // o recipiente do rodapé (1º filho do <footer>)
     return { top: topo, bottom: topo + 200, left: 0, right: 100, width: 100, height: 200, x: 0, y: topo, toJSON: () => ({}) };
   });
 });
@@ -57,7 +57,9 @@ describe('useRodapeNaJanela', () => {
     return (
       <>
         <p data-testid="s">{String(noRodape)}</p>
-        <footer id={ID_RODAPE}>rodapé</footer>
+        <footer id={ID_RODAPE}>
+          <div>rodapé</div>
+        </footer>
       </>
     );
   }
@@ -85,6 +87,25 @@ describe('useRodapeNaJanela', () => {
       fireEvent.resize(window);
     });
     expect(screen.getByTestId('s')).toHaveTextContent('true');
+  });
+  it('mede o início do CONTEÚDO do rodapé: topo do recipiente + padding-top (onde fica o botão), não o topo do <footer>', () => {
+    function ComRecuo() {
+      return (
+        <>
+          <p data-testid="s">{String(useRodapeNaJanela())}</p>
+          <footer id={ID_RODAPE}>
+            <div style={{ paddingTop: '40px' }}>rodapé</div>
+          </footer>
+        </>
+      );
+    }
+    topoDoRodape = 680; // 680 < 700, mas o botão só começa em 680 + 40 = 720
+    render(<ComRecuo />);
+    expect(screen.getByTestId('s')).toHaveTextContent('false');
+    rolarAteRodape(659); // 659 + 40 = 699 < 700
+    expect(screen.getByTestId('s')).toHaveTextContent('true');
+    rolarAteRodape(660); // 700 não é menor que 700
+    expect(screen.getByTestId('s')).toHaveTextContent('false');
   });
   it('sem rodapé na página, fica falso (e não dá erro)', () => {
     function SemRodape() {
@@ -126,7 +147,9 @@ describe('useRodapeNaJanela', () => {
       return (
         <>
           <p>{String(useRodapeNaJanela())}</p>
-          <footer id={ID_RODAPE} />
+          <footer id={ID_RODAPE}>
+            <div />
+          </footer>
         </>
       );
     }
@@ -223,6 +246,17 @@ describe('troca entre o botão flutuante e o do rodapé, na página', () => {
       const noRodape = rodapeVisivel(topo, ALTURA_DA_JANELA);
       expect(escondido(flutuante())).toBe(noRodape);
       expect(escondido(doRodape())).toBe(!noRodape);
+      expect(links().filter((a) => !escondido(a))).toHaveLength(1);
+    }
+  });
+  it('nunca há faixa de rolagem sem nenhum botão à vista: de 0 a innerHeight e além, exatamente um dos dois está visível', () => {
+    render(<App />);
+    for (let topo = ALTURA_DA_JANELA + 60; topo >= -20; topo--) {
+      rolarAteRodape(topo);
+      expect(links().filter((a) => !escondido(a))).toHaveLength(1);
+    }
+    for (let topo = -20; topo <= ALTURA_DA_JANELA + 60; topo++) {
+      rolarAteRodape(topo);
       expect(links().filter((a) => !escondido(a))).toHaveLength(1);
     }
   });

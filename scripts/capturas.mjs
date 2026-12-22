@@ -5,8 +5,8 @@
 // Falha (código 1) se houver rolagem horizontal ou alvo de toque (botão, link, campo) menor que 44 px em qualquer largura,
 // se a barra fixa sair do topo ou cobrir o título do tema, se o tema atual da barra não for o certo, se a página fechada
 // desenhar figuras, ou se a busca não achar nada / não abrir o tema do resultado.
-// O botão "Acessar benchmarking completo" (flutuante à esquerda; do rodapé no fim da página) é conferido nas cenas do botão "Voltar para o topo":
-// no topo e no meio só o flutuante está à vista (sem cobrir o "Topo" nem a barra), no fim só o do rodapé, e ao subir o flutuante volta.
+// O botão "Acessar benchmarking completo" (flutuante à esquerda; do rodapé no fim da página) é conferido nas cenas do botão "Voltar ao topo":
+// no topo e no meio só o flutuante está à vista (sem cobrir o "Voltar ao topo" nem a barra), no fim só o do rodapé, e ao subir o flutuante volta.
 // Em toda cena confere ainda o cabeçalho e o rodapé: as duas logos são links (nova aba, nome acessível com o destino, imagem do mesmo
 // tamanho) e o rodapé não tem nenhum parágrafo nem texto além do botão. As cenas `campos-alinhados*` conferem que as caixas dos
 // campos de uma mesma fileira ficam na mesma altura (±1 px) com e sem resultado calculado e com a memória de cálculo aberta, as
@@ -95,7 +95,7 @@ const TODOS_OS_CAPITULOS = ['manejo', 'indices', 'custos', 'reposicao', 'venda',
 // `html { font-size: N% }` depois de abrir a página (tudo no projeto é em rem, então é o que o aparelho faria).
 // `armazenado` pré-enche o sessionStorage; `fechada` deixa os temas fechados (como a página nasce); `busca` digita a consulta no campo
 // de busca antes das conferências; `ir` (id de tema) clica no link da barra e confere que o título do tema não fica atrás dela;
-// `vista` grava também só o que cabe na tela naquele ponto; `voltarAoTopo` confere o botão "Voltar para o topo" (some no topo, aparece
+// `vista` grava também só o que cabe na tela naquele ponto; `voltarAoTopo` confere o botão "Voltar ao topo" (some no topo, aparece
 // depois de rolar, não cobre a barra, o rodapé nem "Ver meus índices técnicos", rola ao topo e leva o foco ao título);
 // `roteiro` ('aproximado', 'divergencia', 'decisao', 'iep', 'alinhamento', 'diariaTotal', 'diariaAusente') abre o cálculo automático/aviso/memória/IEP, confere os textos e grava fotos
 // (as cenas dele guardam `calcularAuto: true`).
@@ -246,7 +246,7 @@ const CENAS = [
     roteiro: 'diariaAusente',
   },
   {
-    // Botão "Voltar para o topo": com a página cheia (GO e TO, dados digitados), a 360 e 1280 px, e com letra em 200% a 360 px.
+    // Botão "Voltar ao topo": com a página cheia (GO e TO, dados digitados), a 360 e 1280 px, e com letra em 200% a 360 px.
     nome: 'voltar-ao-topo',
     armazenado: { ufs: ['GO', 'TO'], depreciacao: 'sim', valores: VALORES },
     larguras: [360, 1280],
@@ -887,7 +887,7 @@ try {
         const pouco = await pagina.locator('.botao-topo').count();
         if (noTopo !== 0 || pouco !== 0) {
           estourou = true;
-          console.error(`ERRO: o botão "Voltar para o topo" devia estar ausente no topo e depois de rolar 300 px em ${cena.nome} ${largura}px (${noTopo}, ${pouco})`);
+          console.error(`ERRO: o botão "Voltar ao topo" devia estar ausente no topo e depois de rolar 300 px em ${cena.nome} ${largura}px (${noTopo}, ${pouco})`);
         }
         await rolarPara(2500);
         await pagina.waitForSelector('.botao-topo');
@@ -904,20 +904,20 @@ try {
           };
         });
         if (geometria.largura < 48 || geometria.altura < 48 || geometria.direita < 8 || geometria.baixo < 8 || geometria.sobreABarra || !geometria.naFrente
-          || geometria.nome !== 'Voltar para o topo da página' || geometria.texto !== 'Topo' || geometria.larguraPagina > innerWidth) {
+          || geometria.nome !== 'Voltar ao topo da página' || geometria.texto !== 'Voltar ao topo' || geometria.larguraPagina > innerWidth) {
           estourou = true;
-          console.error(`ERRO: o botão "Voltar para o topo" está mal posicionado ou mal nomeado em ${cena.nome} ${largura}px: ${JSON.stringify(geometria)}`);
+          console.error(`ERRO: o botão "Voltar ao topo" está mal posicionado ou mal nomeado em ${cena.nome} ${largura}px: ${JSON.stringify(geometria)}`);
         }
         const noMeio = await estadoBenchmarking();
         if (!noMeio.f.visivel || !noMeio.o.escondido || noMeio.visiveisComEsseLink !== 1 || noMeio.fBateNoTopo || !noMeio.f.naFrente || noMeio.f.r > noMeio.janela - 8
           || noMeio.f.l < 8 || noMeio.sobreABarra || noMeio.f.altura < 48 || noMeio.larguraPagina > noMeio.janela) {
           estourou = true;
-          console.error(`ERRO: no meio da página o botão "Acessar benchmarking completo" flutuante devia estar à vista, sem cobrir o "Topo" nem a barra, em ${cena.nome} ${largura}px: ${JSON.stringify(noMeio)}`);
+          console.error(`ERRO: no meio da página o botão "Acessar benchmarking completo" flutuante devia estar à vista, sem cobrir o "Voltar ao topo" nem a barra, em ${cena.nome} ${largura}px: ${JSON.stringify(noMeio)}`);
         }
         const vistaBotao = resolve(PASTA, `${cena.nome}-botao-${largura}.png`);
         await pagina.screenshot({ path: vistaBotao });
         console.log(`${cena.nome} (botão à vista) ${largura}px: ${vistaBotao}`);
-        // No fim da página (rodapé): o flutuante já se escondeu, o botão do rodapé está à vista e o "Topo" não cobre nenhum dos dois.
+        // No fim da página (rodapé): o flutuante já se escondeu, o botão do rodapé está à vista e o "Voltar ao topo" não cobre nenhum dos dois.
         await pagina.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
         await pagina.waitForTimeout(600); // a troca dura 0,35 s
         const noFim = await estadoBenchmarking();
@@ -925,7 +925,7 @@ try {
         if (!noFim.o.visivel || !noFim.f.escondido || noFim.visiveisComEsseLink !== 1 || noFim.oBateNoTopo || noFim.fBateNoTopo || !noFim.o.naFrente
           || noFim.o.altura < 56 || noFim.o.l < 8 || noFim.o.r > noFim.janela - 8 || noFim.larguraPagina > noFim.janela) {
           estourou = true;
-          console.error(`ERRO: no fim da página só o botão "Acessar benchmarking completo" do rodapé devia estar à vista, sem o "Topo" por cima, em ${cena.nome} ${largura}px: ${JSON.stringify(noFim)}`);
+          console.error(`ERRO: no fim da página só o botão "Acessar benchmarking completo" do rodapé devia estar à vista, sem o "Voltar ao topo" por cima, em ${cena.nome} ${largura}px: ${JSON.stringify(noFim)}`);
         }
         const fimDaPagina = resolve(PASTA, `${cena.nome}-fim-${largura}.png`);
         await pagina.screenshot({ path: fimDaPagina });
@@ -945,8 +945,8 @@ try {
           if ((await alvo.count()) === 0) continue;
           await alvo.first().evaluate((el) => {
             const r = el.getBoundingClientRect();
-            // Logo acima do mais alto dos botões fixos de baixo que estão à vista ("Topo" e "Acessar benchmarking completo"; este sobe
-            // para cima do "Topo" em tela estreita com letra grande), com no mínimo 90 px de folga.
+            // Logo acima do mais alto dos botões fixos de baixo que estão à vista ("Voltar ao topo" e "Acessar benchmarking completo"; este sobe
+            // para cima do "Voltar ao topo" em tela estreita com letra grande), com no mínimo 90 px de folga.
             const ocupado = [...document.querySelectorAll('.botao-topo, .botao-benchmarking-flutuante')]
               .filter((b) => getComputedStyle(b).visibility === 'visible')
               .reduce((maior, b) => Math.max(maior, window.innerHeight - b.getBoundingClientRect().top), 0);
@@ -969,7 +969,7 @@ try {
           console.log(`${cena.nome} ("${nomeBotao}" perto da borda) ${largura}px: ${arquivoBotao} ${JSON.stringify(sobreposto)}`);
           if (sobreposto?.cobreOCentro) {
             estourou = true;
-            console.error(`ERRO: o botão "Voltar para o topo" cobre o centro de "${nomeBotao}" em ${cena.nome} ${largura}px`);
+            console.error(`ERRO: o botão "Voltar ao topo" cobre o centro de "${nomeBotao}" em ${cena.nome} ${largura}px`);
           }
         }
         // Clicar: rola ao topo, o botão some e o foco vai ao título principal.
@@ -989,7 +989,7 @@ try {
         }));
         if (depois.y !== 0 || depois.botoes !== 0 || depois.foco !== 'H1' || depois.focoId !== 'inicio-da-pagina') {
           estourou = true;
-          console.error(`ERRO: depois de clicar em "Voltar para o topo" a página não voltou ao topo com o foco no título em ${cena.nome} ${largura}px: ${JSON.stringify(depois)}`);
+          console.error(`ERRO: depois de clicar em "Voltar ao topo" a página não voltou ao topo com o foco no título em ${cena.nome} ${largura}px: ${JSON.stringify(depois)}`);
         }
       }
       if (cena.roteiro) {
